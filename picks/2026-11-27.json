@@ -1,117 +1,12 @@
 {
  "date": "2026-11-27",
- "generatedAt": "2026-11-27T08:40:32.903Z",
+ "generatedAt": "2026-11-29T23:40:51.735Z",
  "shortBan": true,
  "us": {
-  "available": false
+  "available": true,
+  "predGap": 1.23
  },
  "picks": [
-  {
-   "code": "2330",
-   "name": "台積電",
-   "market": "上市",
-   "kind": "daytrade",
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 2,195.00（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 2195,
-    "stop": 2230,
-    "t1": 2145,
-    "t2": 2095,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.43
-   },
-   "estOpen": null,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 4.6%",
-    "20 日均成交 1002 億"
-   ]
-  },
-  {
-   "code": "2357",
-   "name": "華碩",
-   "market": "上市",
-   "kind": "daytrade",
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 808.00（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 808,
-    "stop": 823,
-    "t1": 786,
-    "t2": 762,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.47
-   },
-   "estOpen": null,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 5.8%",
-    "20 日均成交 29.6 億",
-    "近 5 日量增 1.3 倍"
-   ]
-  },
-  {
-   "code": "3034",
-   "name": "聯詠",
-   "market": "上市",
-   "kind": "daytrade",
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 448.00（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 448,
-    "stop": 455.5,
-    "t1": 436,
-    "t2": 423.5,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.6
-   },
-   "estOpen": null,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 5.6%",
-    "20 日均成交 19.8 億",
-    "近 5 日量增 1.2 倍"
-   ]
-  },
-  {
-   "code": "2884",
-   "name": "玉山金",
-   "market": "上市",
-   "kind": "daytrade",
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 40.90（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 40.9,
-    "stop": 41.5,
-    "t1": 39.95,
-    "t2": 38.95,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.58
-   },
-   "estOpen": null,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 4.8%",
-    "20 日均成交 19.4 億"
-   ]
-  },
   {
    "code": "2412",
    "name": "中華電",
@@ -131,7 +26,7 @@
     "valid": true,
     "rr": 1
    },
-   "estOpen": null,
+   "estOpen": 166,
    "reasons": [
     "多頭趨勢，月線向上",
     "每日波動 3.0%",
@@ -143,26 +38,104 @@
    "code": "1477",
    "name": "聚陽",
    "market": "上市",
-   "kind": "swing",
+   "kind": "daytrade",
    "plan": {
-    "id": "sw2",
-    "label": "做多・突破買",
+    "id": "dt1",
+    "label": "做多・突破",
     "side": "long",
-    "type": "swing",
+    "when": "價格站上 238.50（壓力位）並且量增時買進",
+    "entry": 238.5,
+    "stop": 236,
+    "t1": 241.5,
+    "t2": 245.5,
+    "type": "daytrade",
     "rec": "good",
-    "when": "收盤站上 20 日高點 237.50 時買進",
-    "entry": 238,
-    "stop": 218.5,
-    "t1": 276,
-    "t2": 295,
     "valid": true,
-    "rr": 1.95
+    "rr": 1.2
    },
-   "estOpen": null,
+   "estOpen": 236,
    "reasons": [
-    "帶量突破 20 日高點",
-    "成交量為均量 1.6 倍",
-    "RSI 72"
+    "多頭趨勢，月線向上",
+    "每日波動 3.1%",
+    "20 日均成交 5.4 億"
+   ]
+  },
+  {
+   "code": "1476",
+   "name": "儒鴻",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 364.50（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 364.5,
+    "stop": 359,
+    "t1": 372.5,
+    "t2": 381,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.45
+   },
+   "estOpen": 370.5,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 4.6%",
+    "20 日均成交 11.4 億"
+   ]
+  },
+  {
+   "code": "2330",
+   "name": "台積電",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 2,195.00（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 2195,
+    "stop": 2230,
+    "t1": 2145,
+    "t2": 2095,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.43
+   },
+   "estOpen": 2205,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 4.6%",
+    "20 日均成交 1001 億"
+   ]
+  },
+  {
+   "code": "9933",
+   "name": "中鼎",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 53.30（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 53.3,
+    "stop": 52.1,
+    "t1": 55.1,
+    "t2": 57,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.5
+   },
+   "estOpen": 54.5,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 6.9%",
+    "20 日均成交 10.9 億"
    ]
   },
   {
@@ -184,7 +157,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": null,
+   "estOpen": 292.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
@@ -210,7 +183,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": null,
+   "estOpen": 60.1,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.5 個 ATR",
@@ -236,7 +209,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": null,
+   "estOpen": 111.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.9 個 ATR",
@@ -244,8 +217,8 @@
    ]
   },
   {
-   "code": "9933",
-   "name": "中鼎",
+   "code": "2471",
+   "name": "資通",
    "market": "上市",
    "kind": "swing",
    "plan": {
@@ -254,19 +227,46 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "目前在 10 日線（54.11）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 54.1,
-    "stop": 49.75,
-    "t1": 62.7,
-    "t2": 67,
+    "when": "目前在 10 日線（64.84）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "entry": 64,
+    "stop": 58.8,
+    "t1": 74.2,
+    "t2": 79.3,
     "valid": true,
-    "rr": 1.98
+    "rr": 1.96
    },
-   "estOpen": null,
+   "estOpen": 64.2,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 -0.0 個 ATR",
-    "RSI 64"
+    "距 10 日線 -0.1 個 ATR",
+    "RSI 59"
+   ]
+  },
+  {
+   "code": "4931",
+   "name": "新盛力",
+   "market": "上櫃",
+   "kind": "swing",
+   "plan": {
+    "id": "sw3",
+    "label": "做空・反彈空",
+    "side": "short",
+    "type": "swing",
+    "rec": "good",
+    "when": "反彈到 10 日線附近 141.50 過不去時融券賣出",
+    "entry": 141.5,
+    "stop": 153,
+    "t1": 119,
+    "t2": 107.5,
+    "valid": true,
+    "rr": 1.96
+   },
+   "estOpen": 140,
+   "reasons": [
+    "空頭趨勢中反彈",
+    "距 10 日線 0.3 個 ATR",
+    "RSI 36",
+    "需融券"
    ]
   }
  ]
