@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T21:30:47.179Z",
+ "generatedAt": "2026-11-30T23:58:33.272Z",
  "window": 20,
  "start": "2026-11-23",
  "progress": 5,
@@ -17,28 +17,28 @@
    "pf": 2.03
   },
   "swing": {
-   "signals": 9,
-   "n": 4,
-   "fillRate": 44,
+   "signals": 12,
+   "n": 5,
+   "fillRate": 42,
    "winRate": 0,
    "avgWinR": null,
-   "avgLossR": -1.55,
-   "expR": -1.548,
-   "expRet": -12.505,
+   "avgLossR": -1.47,
+   "expR": -1.47,
+   "expRet": -11.942,
    "pf": 0,
-   "hold": 0.8
+   "hold": 1.2
   },
   "swingOpen": {
-   "n": 11,
-   "R": 3.26
+   "n": 10,
+   "R": 5.75
   },
-  "totalR": -4.25
+  "totalR": -5.41
  },
  "backtest": {
-  "daytradeExpR": -0.074,
-  "daytradeWin": 42.9,
-  "swingExpR": 0.204,
-  "swingWin": 48.5
+  "daytradeExpR": -0.082,
+  "daytradeWin": 41.9,
+  "swingExpR": 0.209,
+  "swingWin": 48.6
  },
  "days": [
   {
@@ -247,13 +247,13 @@
      "t1": 329,
      "t2": 352,
      "status": "open",
-     "R": 0.28,
-     "ret": 2.25,
+     "R": 0.99,
+     "ret": 8.04,
      "reason": "open",
-     "hold": 0,
+     "hold": 1,
      "fill": 284,
      "exits": null,
-     "lastClose": 291.5,
+     "lastClose": 308,
      "orb": null
     },
     {
@@ -287,13 +287,13 @@
      "t1": 76,
      "t2": 81.2,
      "status": "open",
-     "R": -0.35,
-     "ret": -2.81,
+     "R": 0.01,
+     "ret": 0.08,
      "reason": "open",
-     "hold": 0,
+     "hold": 1,
      "fill": 65.6,
      "exits": null,
-     "lastClose": 64,
+     "lastClose": 65.9,
      "orb": null
     },
     {
@@ -507,7 +507,7 @@
      "stop": 258.5,
      "t1": 326,
      "t2": 348.5,
-     "status": "waiting",
+     "status": "nofill",
      "R": null,
      "ret": null,
      "reason": null,
@@ -527,7 +527,7 @@
      "stop": 167,
      "t1": 178,
      "t2": 182,
-     "status": "waiting",
+     "status": "nofill",
      "R": null,
      "ret": null,
      "reason": null,
@@ -548,13 +548,13 @@
      "t1": 112,
      "t2": 113.5,
      "status": "open",
-     "R": 0.72,
-     "ret": 0.99,
+     "R": 1.22,
+     "ret": 1.67,
      "reason": "open",
-     "hold": 1,
+     "hold": 2,
      "fill": 109.5,
      "exits": null,
-     "lastClose": 111,
+     "lastClose": 111.5,
      "orb": null
     },
     {
@@ -568,13 +568,13 @@
      "t1": 75.8,
      "t2": 81.1,
      "status": "open",
-     "R": -0.29,
-     "ret": -2.36,
+     "R": 0.07,
+     "ret": 0.54,
      "reason": "open",
-     "hold": 1,
+     "hold": 2,
      "fill": 65.3,
      "exits": null,
-     "lastClose": 64,
+     "lastClose": 65.9,
      "orb": null
     },
     {
@@ -588,13 +588,13 @@
      "t1": 230.5,
      "t2": 246,
      "status": "open",
-     "R": -0.23,
-     "ret": -1.91,
+     "R": 0.68,
+     "ret": 5.75,
      "reason": "open",
-     "hold": 1,
+     "hold": 2,
      "fill": 195,
      "exits": null,
-     "lastClose": 192,
+     "lastClose": 207,
      "orb": null
     }
    ]
@@ -770,13 +770,13 @@
      "t1": 61.7,
      "t2": 66,
      "status": "open",
-     "R": 0.3,
-     "ret": 2.46,
+     "R": 1.26,
+     "ret": 10.42,
      "reason": "open",
-     "hold": 2,
+     "hold": 3,
      "fill": 52.6,
      "exits": null,
-     "lastClose": 54.1,
+     "lastClose": 58.3,
      "orb": null
     },
     {
@@ -790,13 +790,13 @@
      "t1": 179,
      "t2": 187,
      "status": "open",
-     "R": 0.17,
-     "ret": 0.84,
+     "R": 0.11,
+     "ret": 0.53,
      "reason": "open",
-     "hold": 2,
+     "hold": 3,
      "fill": 163.5,
      "exits": null,
-     "lastClose": 165.5,
+     "lastClose": 165,
      "orb": null
     },
     {
@@ -1081,13 +1081,13 @@
      "t1": 181,
      "t2": 164,
      "status": "open",
-     "R": 0.95,
-     "ret": 7.18,
+     "R": 0.38,
+     "ret": 2.86,
      "reason": "open",
-     "hold": 3,
+     "hold": 4,
      "fill": 231.5,
      "exits": null,
-     "lastClose": 214,
+     "lastClose": 224,
      "orb": null
     },
     {
@@ -1101,13 +1101,13 @@
      "t1": 18.35,
      "t2": 16.6,
      "status": "open",
-     "R": 1.56,
-     "ret": 12.4,
+     "R": 0.9,
+     "ret": 7.11,
      "reason": "open",
-     "hold": 3,
+     "hold": 4,
      "fill": 22.7,
      "exits": null,
-     "lastClose": 19.8,
+     "lastClose": 21,
      "orb": null
     },
     {
@@ -1121,13 +1121,13 @@
      "t1": 3205,
      "t2": 2900,
      "status": "open",
-     "R": 1.14,
-     "ret": 8.76,
+     "R": 0.13,
+     "ret": 0.98,
      "reason": "open",
-     "hold": 3,
+     "hold": 4,
      "fill": 4050,
      "exits": null,
-     "lastClose": 3680,
+     "lastClose": 3995,
      "orb": null
     }
    ]
@@ -1321,14 +1321,19 @@
      "stop": 116.5,
      "t1": 90.3,
      "t2": 81.7,
-     "status": "open",
-     "R": -0.99,
-     "ret": -8.29,
-     "reason": "open",
-     "hold": 2,
+     "status": "filled",
+     "R": -1.16,
+     "ret": -9.69,
+     "reason": "stop",
+     "hold": 3,
      "fill": 107.5,
-     "exits": null,
-     "lastClose": 116,
+     "exits": [
+      {
+       "px": 117.5,
+       "w": 1
+      }
+     ],
+     "lastClose": null,
      "orb": null
     },
     {
