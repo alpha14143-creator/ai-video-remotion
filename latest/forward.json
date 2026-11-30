@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T06:52:45.332Z",
+ "generatedAt": "2026-11-30T08:38:32.160Z",
  "window": 20,
  "start": "2026-11-23",
  "progress": 6,
@@ -35,10 +35,10 @@
   "totalR": -5.03
  },
  "backtest": {
-  "daytradeExpR": -0.082,
-  "daytradeWin": 41.9,
-  "swingExpR": 0.206,
-  "swingWin": 48.6
+  "daytradeExpR": -0.074,
+  "daytradeWin": 42.9,
+  "swingExpR": 0.204,
+  "swingWin": 48.5
  },
  "days": [
   {
@@ -1714,5 +1714,10 @@
    ]
   }
  ],
- "pending": []
+ "pending": [
+  {
+   "dataDate": "2026-11-30",
+   "n": 10
+  }
+ ]
 }

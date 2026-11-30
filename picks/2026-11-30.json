@@ -1,0 +1,274 @@
+{
+ "date": "2026-11-30",
+ "generatedAt": "2026-11-30T08:31:06.159Z",
+ "shortBan": true,
+ "us": {
+  "available": false
+ },
+ "picks": [
+  {
+   "code": "2618",
+   "name": "長榮航",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt1",
+    "label": "做多・突破",
+    "side": "long",
+    "when": "價格站上 51.30（壓力位）並且量增時買進",
+    "entry": 51.3,
+    "stop": 50.5,
+    "t1": 52.5,
+    "t2": 53.8,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.5
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 5.2%",
+    "20 日均成交 19.4 億",
+    "近 5 日量增 1.5 倍"
+   ]
+  },
+  {
+   "code": "2412",
+   "name": "中華電",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 163.00（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 163,
+    "stop": 161.5,
+    "t1": 165.5,
+    "t2": 168,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.67
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 3.1%",
+    "20 日均成交 47.6 億",
+    "近 5 日量增 1.9 倍"
+   ]
+  },
+  {
+   "code": "1477",
+   "name": "聚陽",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 232.00（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 232,
+    "stop": 229.5,
+    "t1": 235.5,
+    "t2": 239.5,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.4
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 3.2%",
+    "20 日均成交 5.8 億"
+   ]
+  },
+  {
+   "code": "2357",
+   "name": "華碩",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 829.00（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 829,
+    "stop": 843,
+    "t1": 807,
+    "t2": 785,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.57
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 5.5%",
+    "20 日均成交 30.6 億",
+    "近 5 日量增 1.2 倍"
+   ]
+  },
+  {
+   "code": "3034",
+   "name": "聯詠",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 463.00（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 463,
+    "stop": 470.5,
+    "t1": 451,
+    "t2": 439,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.6
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 5.3%",
+    "20 日均成交 20.1 億",
+    "近 5 日量增 1.3 倍"
+   ]
+  },
+  {
+   "code": "2471",
+   "name": "資通",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 63.60 不破時分批買進",
+    "entry": 63.6,
+    "stop": 58.5,
+    "t1": 73.7,
+    "t2": 78.8,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.4 個 ATR",
+    "RSI 59"
+   ]
+  },
+  {
+   "code": "7765",
+   "name": "中華資安",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 287.50 不破時分批買進",
+    "entry": 287.5,
+    "stop": 264,
+    "t1": 333,
+    "t2": 356,
+    "valid": true,
+    "rr": 1.94
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.8 個 ATR",
+    "RSI 65"
+   ]
+  },
+  {
+   "code": "1476",
+   "name": "儒鴻",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 373.00 不破時分批買進",
+    "entry": 373,
+    "stop": 355,
+    "t1": 408.5,
+    "t2": 426,
+    "valid": true,
+    "rr": 1.97
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.2 個 ATR",
+    "RSI 66"
+   ]
+  },
+  {
+   "code": "2468",
+   "name": "華經",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 65.60 不破時分批買進",
+    "entry": 65.6,
+    "stop": 60.3,
+    "t1": 76.1,
+    "t2": 81.3,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.2 個 ATR",
+    "RSI 51"
+   ]
+  },
+  {
+   "code": "2466",
+   "name": "冠西電",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 390.50 不破時分批買進",
+    "entry": 390.5,
+    "stop": 359,
+    "t1": 452.5,
+    "t2": 484,
+    "valid": true,
+    "rr": 1.97
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.2 個 ATR",
+    "RSI 54"
+   ]
+  }
+ ]
+}
