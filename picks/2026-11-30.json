@@ -1,10 +1,10 @@
 {
  "date": "2026-11-30",
- "generatedAt": "2026-11-30T23:46:29.050Z",
+ "generatedAt": "2026-12-01T16:09:16.205Z",
  "shortBan": true,
  "us": {
   "available": true,
-  "predGap": 1.97
+  "predGap": 1.56
  },
  "picks": [
   {
@@ -80,7 +80,7 @@
     "valid": true,
     "rr": 1.4
    },
-   "estOpen": 238,
+   "estOpen": 237.5,
    "reasons": [
     "多頭趨勢，月線向上",
     "每日波動 3.2%",
@@ -132,7 +132,7 @@
     "valid": true,
     "rr": 1.58
    },
-   "estOpen": 59,
+   "estOpen": 58.9,
    "reasons": [
     "多頭趨勢，月線向上",
     "每日波動 6.7%",
@@ -158,7 +158,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 66.3,
+   "estOpen": 66.2,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.4 個 ATR",
@@ -184,7 +184,7 @@
     "valid": true,
     "rr": 1.94
    },
-   "estOpen": 310,
+   "estOpen": 309.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.8 個 ATR",
@@ -210,37 +210,11 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 67.2,
+   "estOpen": 67.1,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
     "RSI 51"
-   ]
-  },
-  {
-   "code": "8099",
-   "name": "大世科",
-   "market": "上櫃",
-   "kind": "swing",
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "拉回到 10 日線附近 151.50 不破時分批買進",
-    "entry": 151.5,
-    "stop": 139,
-    "t1": 175,
-    "t2": 187.5,
-    "valid": true,
-    "rr": 1.88
-   },
-   "estOpen": 162,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 +0.5 個 ATR",
-    "RSI 57"
    ]
   },
   {
@@ -262,11 +236,37 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": 23.05,
+   "estOpen": 23,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.7 個 ATR",
     "RSI 50"
+   ]
+  },
+  {
+   "code": "6690",
+   "name": "安碁資訊",
+   "market": "上櫃",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 194.50 不破時分批買進",
+    "entry": 194.5,
+    "stop": 178.5,
+    "t1": 225.5,
+    "t2": 241,
+    "valid": true,
+    "rr": 1.94
+   },
+   "estOpen": 208,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.7 個 ATR",
+    "RSI 56"
    ]
   }
  ]
