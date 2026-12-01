@@ -1,0 +1,274 @@
+{
+ "date": "2026-12-01",
+ "generatedAt": "2026-12-01T11:49:22.662Z",
+ "shortBan": true,
+ "us": {
+  "available": false
+ },
+ "picks": [
+  {
+   "code": "2618",
+   "name": "長榮航",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 46.90（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 46.9,
+    "stop": 46.1,
+    "t1": 48.2,
+    "t2": 49.5,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.63
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 5.4%",
+    "20 日均成交 20.1 億",
+    "近 5 日量增 1.3 倍"
+   ]
+  },
+  {
+   "code": "2884",
+   "name": "玉山金",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 39.75（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 39.75,
+    "stop": 40.35,
+    "t1": 38.8,
+    "t2": 37.8,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.58
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 5.0%",
+    "20 日均成交 19.8 億"
+   ]
+  },
+  {
+   "code": "2882",
+   "name": "國泰金",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 105.50（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 105.5,
+    "stop": 107.5,
+    "t1": 103,
+    "t2": 99.8,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.25
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 5.4%",
+    "20 日均成交 45.0 億",
+    "近 5 日量增 1.6 倍"
+   ]
+  },
+  {
+   "code": "2892",
+   "name": "第一金",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 39.10（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 39.1,
+    "stop": 39.8,
+    "t1": 38,
+    "t2": 36.85,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.57
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 5.9%",
+    "20 日均成交 20.8 億",
+    "近 5 日量增 2.0 倍"
+   ]
+  },
+  {
+   "code": "2615",
+   "name": "萬海",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 103.00（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 103,
+    "stop": 105,
+    "t1": 100.5,
+    "t2": 97.3,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.25
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 5.8%",
+    "20 日均成交 20.8 億",
+    "近 5 日量增 1.6 倍"
+   ]
+  },
+  {
+   "code": "3715",
+   "name": "定穎投控",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 168.00 時買進",
+    "entry": 168.5,
+    "stop": 155,
+    "t1": 195,
+    "t2": 208.5,
+    "valid": true,
+    "rr": 1.96
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 3.1 倍",
+    "RSI 63"
+   ]
+  },
+  {
+   "code": "7765",
+   "name": "中華資安",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 338.00 時買進",
+    "entry": 338.5,
+    "stop": 311,
+    "t1": 392.5,
+    "t2": 419.5,
+    "valid": true,
+    "rr": 1.96
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 2.0 倍",
+    "RSI 69"
+   ]
+  },
+  {
+   "code": "6870",
+   "name": "騰雲",
+   "market": "上櫃",
+   "kind": "swing",
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 555.00 時買進",
+    "entry": 556,
+    "stop": 511,
+    "t1": 644,
+    "t2": 689,
+    "valid": true,
+    "rr": 1.96
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 1.7 倍",
+    "RSI 61"
+   ]
+  },
+  {
+   "code": "2355",
+   "name": "敬鵬",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 71.60 時買進",
+    "entry": 71.7,
+    "stop": 65.9,
+    "t1": 83.1,
+    "t2": 88.9,
+    "valid": true,
+    "rr": 1.97
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 1.5 倍",
+    "RSI 63"
+   ]
+  },
+  {
+   "code": "6148",
+   "name": "驊宏資",
+   "market": "上櫃",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 49.20 不破時分批買進",
+    "entry": 49.2,
+    "stop": 45.25,
+    "t1": 57,
+    "t2": 61,
+    "valid": true,
+    "rr": 1.97
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.2 個 ATR",
+    "RSI 47"
+   ]
+  }
+ ]
+}
