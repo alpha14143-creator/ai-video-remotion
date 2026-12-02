@@ -1,38 +1,38 @@
 {
- "generatedAt": "2026-12-02T03:39:45.646Z",
+ "generatedAt": "2026-12-02T05:46:34.248Z",
  "window": 20,
  "start": "2026-11-23",
- "progress": 7,
- "lastTradeDate": "2026-12-01",
+ "progress": 8,
+ "lastTradeDate": "2026-12-02",
  "summary": {
   "daytrade": {
-   "signals": 35,
-   "n": 9,
-   "fillRate": 26,
-   "winRate": 66.7,
+   "signals": 40,
+   "n": 13,
+   "fillRate": 33,
+   "winRate": 46.2,
    "avgWinR": 1.41,
-   "avgLossR": -1.05,
-   "expR": 0.594,
-   "expRet": 0.876,
-   "pf": 2.7
+   "avgLossR": -0.96,
+   "expR": 0.137,
+   "expRet": 0.206,
+   "pf": 1.27
   },
   "swing": {
-   "signals": 17,
-   "n": 7,
-   "fillRate": 41,
-   "winRate": 0,
-   "avgWinR": null,
+   "signals": 24,
+   "n": 10,
+   "fillRate": 42,
+   "winRate": 30,
+   "avgWinR": 2.39,
    "avgLossR": -1.28,
-   "expR": -1.281,
-   "expRet": -10.371,
-   "pf": 0,
-   "hold": 1.7
+   "expR": -0.181,
+   "expRet": -2.62,
+   "pf": 0.8,
+   "hold": 2.3
   },
   "swingOpen": {
-   "n": 10,
-   "R": 9.51
+   "n": 12,
+   "R": 2.9
   },
-  "totalR": -3.62
+  "totalR": -0.03
  },
  "backtest": {
   "daytradeExpR": -0.034,
@@ -41,6 +41,293 @@
   "swingWin": 48.4
  },
  "days": [
+  {
+   "dataDate": "2026-12-01",
+   "tradeDate": "2026-12-02",
+   "usPredGap": 0.96,
+   "rows": [
+    {
+     "code": "2618",
+     "name": "長榮航",
+     "kind": "daytrade",
+     "label": "做多・回測支撐",
+     "side": "long",
+     "entry": 46.9,
+     "stop": 46.1,
+     "t1": 48.2,
+     "t2": 49.5,
+     "status": "filled",
+     "R": -0.07,
+     "ret": -0.12,
+     "reason": "close",
+     "hold": null,
+     "fill": 46.9,
+     "exits": [
+      {
+       "px": 46.95,
+       "w": 1
+      }
+     ],
+     "lastClose": null,
+     "orb": {
+      "status": "nofill",
+      "side": null,
+      "fill": null,
+      "stop": null,
+      "exits": null,
+      "R": null,
+      "reason": null,
+      "H": 48,
+      "L": 46.9
+     }
+    },
+    {
+     "code": "1476",
+     "name": "儒鴻",
+     "kind": "daytrade",
+     "label": "做多・突破",
+     "side": "long",
+     "entry": 395,
+     "stop": 389.5,
+     "t1": 404,
+     "t2": 413.5,
+     "status": "filled",
+     "R": -1.16,
+     "ret": -1.62,
+     "reason": "stop",
+     "hold": null,
+     "fill": 395,
+     "exits": [
+      {
+       "px": 389.5,
+       "w": 1
+      }
+     ],
+     "lastClose": null,
+     "orb": {
+      "status": "nofill",
+      "side": null,
+      "fill": null,
+      "stop": null,
+      "exits": null,
+      "R": null,
+      "reason": null,
+      "H": 400.5,
+      "L": 386.5
+     }
+    },
+    {
+     "code": "9933",
+     "name": "中鼎",
+     "kind": "daytrade",
+     "label": "做多・突破",
+     "side": "long",
+     "entry": 60.1,
+     "stop": 58.9,
+     "t1": 61.9,
+     "t2": 63.8,
+     "status": "filled",
+     "R": -1.11,
+     "ret": -2.22,
+     "reason": "stop",
+     "hold": null,
+     "fill": 60.1,
+     "exits": [
+      {
+       "px": 58.9,
+       "w": 1
+      }
+     ],
+     "lastClose": null,
+     "orb": {
+      "status": "nofill",
+      "side": null,
+      "fill": null,
+      "stop": null,
+      "exits": null,
+      "R": null,
+      "reason": null,
+      "H": 61.1,
+      "L": 58.7
+     }
+    },
+    {
+     "code": "1477",
+     "name": "聚陽",
+     "kind": "daytrade",
+     "label": "做多・突破",
+     "side": "long",
+     "entry": 247.5,
+     "stop": 245,
+     "t1": 251.5,
+     "t2": 255.5,
+     "status": "filled",
+     "R": -1.23,
+     "ret": -1.24,
+     "reason": "stop",
+     "hold": null,
+     "fill": 247.5,
+     "exits": [
+      {
+       "px": 245,
+       "w": 1
+      }
+     ],
+     "lastClose": null,
+     "orb": {
+      "status": "filled",
+      "side": "long",
+      "fill": 249.5,
+      "stop": 241,
+      "exits": [
+       {
+        "px": 250,
+        "w": 1
+       }
+      ],
+      "R": -0.01,
+      "reason": "close",
+      "H": 249.5,
+      "L": 241
+     }
+    },
+    {
+     "code": "2884",
+     "name": "玉山金",
+     "kind": "daytrade",
+     "label": "做空・反彈遇壓",
+     "side": "short",
+     "entry": 39.75,
+     "stop": 40.35,
+     "t1": 38.8,
+     "t2": 37.8,
+     "status": "nofill",
+     "R": null,
+     "ret": null,
+     "reason": null,
+     "hold": null,
+     "fill": null,
+     "exits": null,
+     "lastClose": null,
+     "orb": {
+      "status": "filled",
+      "side": "long",
+      "fill": 39.349998474121094,
+      "stop": 38.95000076293945,
+      "exits": [
+       {
+        "px": 38.95,
+        "w": 1
+       }
+      ],
+      "R": -1.22,
+      "reason": "stop",
+      "H": 39.35,
+      "L": 38.95
+     }
+    },
+    {
+     "code": "3715",
+     "name": "定穎投控",
+     "kind": "swing",
+     "label": "做多・突破買",
+     "side": "long",
+     "entry": 168.5,
+     "stop": 155,
+     "t1": 195,
+     "t2": 208.5,
+     "status": "open",
+     "R": -0.75,
+     "ret": -5.95,
+     "reason": "open",
+     "hold": 0,
+     "fill": 170,
+     "exits": null,
+     "lastClose": 160.5,
+     "orb": null
+    },
+    {
+     "code": "7765",
+     "name": "中華資安",
+     "kind": "swing",
+     "label": "做多・突破買",
+     "side": "long",
+     "entry": 338.5,
+     "stop": 311,
+     "t1": 392.5,
+     "t2": 419.5,
+     "status": "open",
+     "R": -1.01,
+     "ret": -7.84,
+     "reason": "open",
+     "hold": 0,
+     "fill": 354,
+     "exits": null,
+     "lastClose": 327.5,
+     "orb": null
+    },
+    {
+     "code": "6870",
+     "name": "騰雲",
+     "kind": "swing",
+     "label": "做多・突破買",
+     "side": "long",
+     "entry": 556,
+     "stop": 511,
+     "t1": 644,
+     "t2": 689,
+     "status": "open",
+     "R": 0.48,
+     "ret": 3.76,
+     "reason": "open",
+     "hold": 0,
+     "fill": 578,
+     "exits": null,
+     "lastClose": 602,
+     "orb": null
+    },
+    {
+     "code": "2355",
+     "name": "敬鵬",
+     "kind": "swing",
+     "label": "做多・突破買",
+     "side": "long",
+     "entry": 71.7,
+     "stop": 65.9,
+     "t1": 83.1,
+     "t2": 88.9,
+     "status": "open",
+     "R": -0.92,
+     "ret": -7.23,
+     "reason": "open",
+     "hold": 0,
+     "fill": 74.2,
+     "exits": null,
+     "lastClose": 69.1,
+     "orb": null
+    },
+    {
+     "code": "6148",
+     "name": "驊宏資",
+     "kind": "swing",
+     "label": "做多・拉回買",
+     "side": "long",
+     "entry": 49.2,
+     "stop": 45.25,
+     "t1": 57,
+     "t2": 61,
+     "status": "open",
+     "R": -0.44,
+     "ret": -3.52,
+     "reason": "open",
+     "hold": 0,
+     "fill": 49.2,
+     "exits": null,
+     "lastClose": 47.65,
+     "orb": null
+    }
+   ]
+  },
   {
    "dataDate": "2026-11-30",
    "tradeDate": "2026-12-01",
@@ -317,13 +604,13 @@
      "t1": 24.65,
      "t2": 25.9,
      "status": "open",
-     "R": -0.11,
-     "ret": -0.6,
+     "R": -0.39,
+     "ret": -2.18,
      "reason": "open",
-     "hold": 0,
+     "hold": 1,
      "fill": 22.15,
      "exits": null,
-     "lastClose": 22.1,
+     "lastClose": 21.75,
      "orb": null
     },
     {
@@ -536,7 +823,7 @@
      "stop": 263,
      "t1": 331.5,
      "t2": 354.5,
-     "status": "waiting",
+     "status": "nofill",
      "R": null,
      "ret": null,
      "reason": null,
@@ -556,7 +843,7 @@
      "stop": 51.8,
      "t1": 65.4,
      "t2": 69.9,
-     "status": "waiting",
+     "status": "nofill",
      "R": null,
      "ret": null,
      "reason": null,
@@ -576,7 +863,7 @@
      "stop": 108.5,
      "t1": 113,
      "t2": 114.5,
-     "status": "waiting",
+     "status": "nofill",
      "R": null,
      "ret": null,
      "reason": null,
@@ -596,7 +883,7 @@
      "stop": 58.8,
      "t1": 74.2,
      "t2": 79.3,
-     "status": "waiting",
+     "status": "nofill",
      "R": null,
      "ret": null,
      "reason": null,
@@ -838,14 +1125,23 @@
      "stop": 261,
      "t1": 329,
      "t2": 352,
-     "status": "open",
-     "R": 2.1,
-     "ret": 16.99,
-     "reason": "open",
-     "hold": 2,
+     "status": "filled",
+     "R": 2.44,
+     "ret": 19.8,
+     "reason": "t2",
+     "hold": 3,
      "fill": 284,
-     "exits": null,
-     "lastClose": 338,
+     "exits": [
+      {
+       "px": 329,
+       "w": 0.5
+      },
+      {
+       "px": 354,
+       "w": 0.5
+      }
+     ],
+     "lastClose": null,
      "orb": null
     },
     {
@@ -879,13 +1175,13 @@
      "t1": 76,
      "t2": 81.2,
      "status": "open",
-     "R": 1.23,
-     "ret": 9.95,
+     "R": 1.72,
+     "ret": 13.9,
      "reason": "open",
-     "hold": 2,
+     "hold": 3,
      "fill": 65.6,
      "exits": null,
-     "lastClose": 72.4,
+     "lastClose": 74,
      "orb": null
     },
     {
@@ -1139,14 +1435,23 @@
      "stop": 108,
      "t1": 112,
      "t2": 113.5,
-     "status": "open",
-     "R": 1.38,
-     "ret": 1.9,
-     "reason": "open",
-     "hold": 3,
+     "status": "filled",
+     "R": 1.88,
+     "ret": 2.58,
+     "reason": "t2",
+     "hold": 4,
      "fill": 109.5,
-     "exits": null,
-     "lastClose": 112,
+     "exits": [
+      {
+       "px": 112,
+       "w": 0.5
+      },
+      {
+       "px": 113.5,
+       "w": 0.5
+      }
+     ],
+     "lastClose": null,
      "orb": null
     },
     {
@@ -1160,13 +1465,13 @@
      "t1": 75.8,
      "t2": 81.1,
      "status": "open",
-     "R": 1.29,
-     "ret": 10.46,
+     "R": 1.76,
+     "ret": 14.27,
      "reason": "open",
-     "hold": 3,
+     "hold": 4,
      "fill": 65.3,
      "exits": null,
-     "lastClose": 72.4,
+     "lastClose": 74,
      "orb": null
     },
     {
@@ -1179,14 +1484,23 @@
      "stop": 182.5,
      "t1": 230.5,
      "t2": 246,
-     "status": "open",
-     "R": 1.92,
-     "ret": 16.23,
-     "reason": "open",
-     "hold": 3,
+     "status": "filled",
+     "R": 2.84,
+     "ret": 24.02,
+     "reason": "t2",
+     "hold": 4,
      "fill": 195,
-     "exits": null,
-     "lastClose": 227.5,
+     "exits": [
+      {
+       "px": 239.5,
+       "w": 0.5
+      },
+      {
+       "px": 246,
+       "w": 0.5
+      }
+     ],
+     "lastClose": null,
      "orb": null
     }
    ]
@@ -1362,13 +1676,13 @@
      "t1": 61.7,
      "t2": 66,
      "status": "open",
-     "R": 1.44,
-     "ret": 11.94,
+     "R": 1.37,
+     "ret": 11.37,
      "reason": "open",
-     "hold": 4,
+     "hold": 5,
      "fill": 52.6,
      "exits": null,
-     "lastClose": 59.1,
+     "lastClose": 58.8,
      "orb": null
     },
     {
@@ -1382,13 +1696,13 @@
      "t1": 179,
      "t2": 187,
      "status": "open",
-     "R": -0.2,
-     "ret": -0.99,
+     "R": -0.39,
+     "ret": -1.9,
      "reason": "open",
-     "hold": 4,
+     "hold": 5,
      "fill": 163.5,
      "exits": null,
-     "lastClose": 162.5,
+     "lastClose": 161,
      "orb": null
     },
     {
@@ -1673,13 +1987,13 @@
      "t1": 181,
      "t2": 164,
      "status": "open",
-     "R": -0.05,
-     "ret": -0.38,
+     "R": 0.38,
+     "ret": 2.86,
      "reason": "open",
-     "hold": 5,
+     "hold": 6,
      "fill": 231.5,
      "exits": null,
-     "lastClose": 231.5,
+     "lastClose": 224,
      "orb": null
     },
     {
@@ -1693,13 +2007,13 @@
      "t1": 18.35,
      "t2": 16.6,
      "status": "open",
-     "R": 0.51,
-     "ret": 4.03,
+     "R": 1.09,
+     "ret": 8.65,
      "reason": "open",
-     "hold": 5,
+     "hold": 6,
      "fill": 22.7,
      "exits": null,
-     "lastClose": 21.7,
+     "lastClose": 20.65,
      "orb": null
     },
     {
@@ -2031,10 +2345,5 @@
    ]
   }
  ],
- "pending": [
-  {
-   "dataDate": "2026-12-01",
-   "n": 10
-  }
- ]
+ "pending": []
 }
