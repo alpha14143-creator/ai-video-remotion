@@ -1,0 +1,274 @@
+{
+ "date": "2026-12-02",
+ "generatedAt": "2026-12-02T21:37:24.329Z",
+ "shortBan": true,
+ "us": {
+  "available": true,
+  "predGap": -0.24
+ },
+ "picks": [
+  {
+   "code": "2884",
+   "name": "玉山金",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 39.45（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 39.45,
+    "stop": 40.05,
+    "t1": 38.5,
+    "t2": 37.55,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.58
+   },
+   "estOpen": 39.05,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 5.0%",
+    "20 日均成交 19.5 億"
+   ]
+  },
+  {
+   "code": "2618",
+   "name": "長榮航",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 46.35（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 46.35,
+    "stop": 45.55,
+    "t1": 47.65,
+    "t2": 48.95,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.62
+   },
+   "estOpen": 46.8,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 5.6%",
+    "20 日均成交 20.6 億",
+    "近 5 日量增 1.3 倍"
+   ]
+  },
+  {
+   "code": "3293",
+   "name": "鈊象",
+   "market": "上櫃",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt1",
+    "label": "做多・突破",
+    "side": "long",
+    "when": "價格站上 832.00（壓力位）並且量增時買進",
+    "entry": 832,
+    "stop": 822,
+    "t1": 846,
+    "t2": 862,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.4
+   },
+   "estOpen": 816,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 3.7%",
+    "20 日均成交 13.5 億"
+   ]
+  },
+  {
+   "code": "1477",
+   "name": "聚陽",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt1",
+    "label": "做多・突破",
+    "side": "long",
+    "when": "價格站上 253.00（壓力位）並且量增時買進",
+    "entry": 253,
+    "stop": 250,
+    "t1": 257,
+    "t2": 261.5,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.33
+   },
+   "estOpen": 249,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 3.4%",
+    "20 日均成交 6.3 億",
+    "近 5 日量增 1.2 倍"
+   ]
+  },
+  {
+   "code": "1476",
+   "name": "儒鴻",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 378.00（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 378,
+    "stop": 372,
+    "t1": 386.5,
+    "t2": 396,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.42
+   },
+   "estOpen": 384.5,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 4.7%",
+    "20 日均成交 12.3 億"
+   ]
+  },
+  {
+   "code": "6870",
+   "name": "騰雲",
+   "market": "上櫃",
+   "kind": "swing",
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 606.00 時買進",
+    "entry": 607,
+    "stop": 558,
+    "t1": 704,
+    "t2": 752,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": 605,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 2.3 倍",
+    "RSI 68"
+   ]
+  },
+  {
+   "code": "2468",
+   "name": "華經",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 65.70 不破時分批買進",
+    "entry": 65.7,
+    "stop": 60.4,
+    "t1": 76.2,
+    "t2": 81.4,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": 68.9,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.4 個 ATR",
+    "RSI 51"
+   ]
+  },
+  {
+   "code": "9933",
+   "name": "中鼎",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 55.20 不破時分批買進",
+    "entry": 55.2,
+    "stop": 50.7,
+    "t1": 63.9,
+    "t2": 68.3,
+    "valid": true,
+    "rr": 1.93
+   },
+   "estOpen": 58.5,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.9 個 ATR",
+    "RSI 67"
+   ]
+  },
+  {
+   "code": "2466",
+   "name": "冠西電",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 388.00 不破時分批買進",
+    "entry": 388,
+    "stop": 357,
+    "t1": 450,
+    "t2": 481,
+    "valid": true,
+    "rr": 2
+   },
+   "estOpen": 410.5,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.5 個 ATR",
+    "RSI 47"
+   ]
+  },
+  {
+   "code": "1402",
+   "name": "遠東新",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw3",
+    "label": "做空・反彈空",
+    "side": "short",
+    "type": "swing",
+    "rec": "good",
+    "when": "反彈到 10 日線附近 26.20 過不去時融券賣出",
+    "entry": 26.2,
+    "stop": 27.45,
+    "t1": 23.7,
+    "t2": 22.45,
+    "valid": true,
+    "rr": 2
+   },
+   "estOpen": 26,
+   "reasons": [
+    "空頭趨勢中反彈",
+    "距 10 日線 0.3 個 ATR",
+    "RSI 37",
+    "需融券"
+   ]
+  }
+ ]
+}
