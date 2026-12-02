@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T18:15:37.178Z",
+ "generatedAt": "2026-12-02T18:34:52.859Z",
  "window": 20,
  "start": "2026-11-23",
  "progress": 8,
@@ -35,8 +35,8 @@
   "totalR": -7.32
  },
  "backtest": {
-  "daytradeExpR": -0.059,
-  "daytradeWin": 43.1,
+  "daytradeExpR": -0.069,
+  "daytradeWin": 42.9,
   "swingExpR": 0.206,
   "swingWin": 48.4
  },
@@ -44,7 +44,7 @@
   {
    "dataDate": "2026-12-01",
    "tradeDate": "2026-12-02",
-   "usPredGap": 0.75,
+   "usPredGap": 0.7,
    "rows": [
     {
      "code": "2618",

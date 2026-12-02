@@ -1,10 +1,10 @@
 {
  "date": "2026-12-01",
- "generatedAt": "2026-12-02T18:14:27.856Z",
+ "generatedAt": "2026-12-02T18:33:38.777Z",
  "shortBan": true,
  "us": {
   "available": true,
-  "predGap": 0.75
+  "predGap": 0.7
  },
  "picks": [
   {
@@ -183,7 +183,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 339,
+   "estOpen": 338.5,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 2.0 倍",
@@ -209,7 +209,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 555,
+   "estOpen": 554,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 1.6 倍",

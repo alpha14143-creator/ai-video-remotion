@@ -1,6 +1,6 @@
 {
  "date": "2026-12-01",
- "generatedAt": "2026-12-02T18:14:27.856Z",
+ "generatedAt": "2026-12-02T18:33:38.777Z",
  "market": {
   "close": 41540.04,
   "chg": 1.02,
@@ -17,36 +17,36 @@
     "sym": "^SOX",
     "name": "費城半導體",
     "date": "2026-12-02",
-    "close": 9711.48,
-    "chg": -1.74
+    "close": 9685.78,
+    "chg": -2
    },
    {
     "sym": "^IXIC",
     "name": "那斯達克",
     "date": "2026-12-02",
-    "close": 24719.11,
-    "chg": -0.33
+    "close": 24697.28,
+    "chg": -0.41
    },
    {
     "sym": "^GSPC",
     "name": "標普 500",
     "date": "2026-12-02",
-    "close": 7417.37,
-    "chg": 0.18
+    "close": 7410.6,
+    "chg": 0.09
    },
    {
     "sym": "^DJI",
     "name": "道瓊",
     "date": "2026-12-02",
-    "close": 51338.51,
-    "chg": 0.79
+    "close": 51308.08,
+    "chg": 0.73
    },
    {
     "sym": "TSM",
     "name": "台積電 ADR",
     "date": "2026-12-02",
-    "close": 373.73,
-    "chg": -1.21
+    "close": 373.04,
+    "chg": -1.4
    }
   ],
   "fx": 32.96,
@@ -59,8 +59,8 @@
     "beta": 0.236,
     "r": 0.72,
     "n": 60,
-    "move": 2.89,
-    "pred": 0.8
+    "move": 2.62,
+    "pred": 0.73
    },
    {
     "sym": "^IXIC",
@@ -68,8 +68,8 @@
     "beta": 0.544,
     "r": 0.72,
     "n": 60,
-    "move": 0.98,
-    "pred": 0.65
+    "move": 0.89,
+    "pred": 0.6
    },
    {
     "sym": "^GSPC",
@@ -77,8 +77,8 @@
     "beta": 0.76,
     "r": 0.73,
     "n": 60,
-    "move": 0.99,
-    "pred": 0.86
+    "move": 0.9,
+    "pred": 0.79
    },
    {
     "sym": "TSM",
@@ -86,19 +86,19 @@
     "beta": 0.267,
     "r": 0.73,
     "n": 60,
-    "move": 2.29,
-    "pred": 0.71
+    "move": 2.1,
+    "pred": 0.66
    }
   ],
   "available": true,
-  "predGap": 0.75,
-  "predLow": 0.65,
-  "predHigh": 0.86,
-  "predIndex": 41853,
+  "predGap": 0.7,
+  "predLow": 0.6,
+  "predHigh": 0.79,
+  "predIndex": 41829,
   "hitRate": 78,
   "hitN": 36,
   "avgR": 0.73,
-  "adrPremium": 8.1
+  "adrPremium": 7.9
  },
  "shortBan": true,
  "candidates": {
@@ -531,7 +531,7 @@
     "rr": 1.96
    },
    "beta": 0.3,
-   "estOpen": 339,
+   "estOpen": 338.5,
    "usNotes": [
     "✅ 和美股方向一致"
    ],
@@ -597,7 +597,7 @@
     "rr": 1.96
    },
    "beta": 0.87,
-   "estOpen": 555,
+   "estOpen": 554,
    "usNotes": [
     "✅ 和美股方向一致"
    ],
