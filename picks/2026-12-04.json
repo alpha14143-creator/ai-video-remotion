@@ -1,0 +1,274 @@
+{
+ "date": "2026-12-04",
+ "generatedAt": "2026-12-04T11:32:55.562Z",
+ "shortBan": true,
+ "us": {
+  "available": false
+ },
+ "picks": [
+  {
+   "code": "1477",
+   "name": "聚陽",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 250.50（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 250.5,
+    "stop": 247.5,
+    "t1": 254.5,
+    "t2": 259.5,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.33
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 3.7%",
+    "20 日均成交 6.4 億",
+    "近 5 日量增 1.2 倍"
+   ]
+  },
+  {
+   "code": "2471",
+   "name": "資通",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt1",
+    "label": "做多・突破",
+    "side": "long",
+    "when": "價格站上 90.60（壓力位）並且量增時買進",
+    "entry": 90.6,
+    "stop": 88.5,
+    "t1": 93.9,
+    "t2": 96.2,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.57
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 7.7%",
+    "20 日均成交 10.3 億",
+    "近 5 日量增 1.3 倍"
+   ]
+  },
+  {
+   "code": "7765",
+   "name": "中華資安",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt1",
+    "label": "做多・突破",
+    "side": "long",
+    "when": "價格站上 410.00（壓力位）並且量增時買進",
+    "entry": 410,
+    "stop": 400,
+    "t1": 426,
+    "t2": 442,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.6
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 7.9%",
+    "20 日均成交 9.9 億",
+    "近 5 日量增 1.3 倍"
+   ]
+  },
+  {
+   "code": "3029",
+   "name": "零壹",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt1",
+    "label": "做多・突破",
+    "side": "long",
+    "when": "價格站上 153.50（壓力位）並且量增時買進",
+    "entry": 153.5,
+    "stop": 150,
+    "t1": 158,
+    "t2": 162.5,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.29
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 6.3%",
+    "20 日均成交 7.5 億",
+    "近 5 日量增 1.3 倍"
+   ]
+  },
+  {
+   "code": "2884",
+   "name": "玉山金",
+   "market": "上市",
+   "kind": "daytrade",
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 40.65（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 40.65,
+    "stop": 41.25,
+    "t1": 39.65,
+    "t2": 38.7,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.67
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 5.0%",
+    "20 日均成交 19.1 億"
+   ]
+  },
+  {
+   "code": "6150",
+   "name": "撼訊",
+   "market": "上櫃",
+   "kind": "swing",
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 89.40 時買進",
+    "entry": 89.5,
+    "stop": 82.3,
+    "t1": 103.5,
+    "t2": 110.5,
+    "valid": true,
+    "rr": 1.94
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 1.8 倍",
+    "RSI 56"
+   ]
+  },
+  {
+   "code": "3293",
+   "name": "鈊象",
+   "market": "上櫃",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 794.00 不破時分批買進",
+    "entry": 794,
+    "stop": 739,
+    "t1": 904,
+    "t2": 960,
+    "valid": true,
+    "rr": 2
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.2 個 ATR",
+    "RSI 57"
+   ]
+  },
+  {
+   "code": "1476",
+   "name": "儒鴻",
+   "market": "上市",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 374.00 不破時分批買進",
+    "entry": 374,
+    "stop": 356,
+    "t1": 409,
+    "t2": 426.5,
+    "valid": true,
+    "rr": 1.94
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.1 個 ATR",
+    "RSI 43"
+   ]
+  },
+  {
+   "code": "6925",
+   "name": "意藍",
+   "market": "上櫃",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 123.50 不破時分批買進",
+    "entry": 123.5,
+    "stop": 113.5,
+    "t1": 143,
+    "t2": 153,
+    "valid": true,
+    "rr": 1.95
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.6 個 ATR",
+    "RSI 57"
+   ]
+  },
+  {
+   "code": "3491",
+   "name": "昇達科",
+   "market": "上櫃",
+   "kind": "swing",
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 1,515.00 不破時分批買進",
+    "entry": 1515,
+    "stop": 1390,
+    "t1": 1755,
+    "t2": 1875,
+    "valid": true,
+    "rr": 1.92
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.6 個 ATR",
+    "RSI 57"
+   ]
+  }
+ ]
+}
