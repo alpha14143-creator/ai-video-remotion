@@ -122,6 +122,7 @@
   <section class="tab" id="tab-picks">
     <div id="healthMini"></div>
     <div id="fwMini"></div>
+    <div id="liveBox"></div>
     <div id="usBox"></div>
     <div class="seg" id="pickSeg" style="display:none">
       <button data-k="" class="on">全部</button>
@@ -224,6 +225,7 @@
 
   <!-- ========== 回測成績 ========== -->
   <section class="tab" id="tab-backtest">
+    <div id="fwLive"></div>
     <div id="fwBox"></div>
     <div id="btBox" style="display:none"></div>
   </section>
@@ -514,6 +516,7 @@ function renderPicks() {
     這是技術面的機械篩選，不是投資建議。</p>`;
   $('picksBox').innerHTML = html;
   d.picks.filter(pk => pk.kind === 'daytrade').forEach(pk => orbCalc(pk.code));
+  if (typeof renderLive === 'function') renderLive();
 }
 function openPlanFromPick(code) {
   const pk = picksData.picks.find(p => p.code === code);
@@ -1002,6 +1005,7 @@ function orbCard(pk) {
     </div>
     <div class="muted small" id="orbSrc-${pk.code}" style="margin-top:4px">${saved.user ? '✏️ 你自己填的價格' : auto ? `🤖 已自動帶入（${tpeTxt(orbAuto.generatedAt)} 更新，資料約延遲 20 分鐘）` : '⏳ 約 10:00 自動帶入'}</div>
     <div id="orbRes-${pk.code}" style="margin-top:8px"></div>
+    <div id="orbLive-${pk.code}"></div>
     ${ban ? '<div class="muted small">禁空令期間只做多（只在往上突破時買進）。</div>' : ''}
     <div class="plan-f"><span>昨收 ${pxFmt(pk.x.last.close)}${pk.estOpen ? ` ・ 預估開盤 ${pxFmt(pk.estOpen)}` : ''}</span>
       <button class="sm" onclick="orbToJournal('${pk.code}')">帶入紀錄</button></div>
@@ -1190,7 +1194,8 @@ const fwQty = r => sizeFor({ type: fwType(r), side: r.side, entry: r.entry, stop
 function fwMoney(r) {
   const qty = fwQty(r);
   if (r.fill == null || !qty) return r.R == null ? null : r.R * riskAmt(); // 舊資料沒有成交價時用比例估算
-  const exitPx = r.status === 'open' ? r.lastClose : r.exits.reduce((s, e) => s + e.px * e.w, 0);
+  const done = (r.exits || []).reduce((s, e) => s + e.px * e.w, 0), doneW = (r.exits || []).reduce((s, e) => s + e.w, 0);
+  const exitPx = r.status === 'open' ? done + (1 - doneW) * r.lastClose : done;
   return calc({ type: fwType(r), side: r.side, qty, etf: PlanCore.isEtf(r.code) ? '1' : '0',
     openDate: '2000-01-01', closeDate: '2000-01-01', openPrice: r.fill, closePrice: exitPx }).net;
 }
@@ -1375,6 +1380,73 @@ function renderTestlog() {
   </div>`;
 }
 
+/* ================= 盤中即時（data/live.json，每 5 分鐘更新） ================= */
+let liveData = null;
+// 只在「今天是交易日、而且報價是今天的」才顯示盤中資料
+const liveToday = () => liveData && liveData.date === today() && liveData.taiex && liveData.taiex.date === today() ? liveData : null;
+async function loadLive() {
+  try { const r = await fetch('data/live.json?t=' + Date.now(), { cache:'no-store' }); liveData = r.ok ? await r.json() : null; } catch { liveData = null; }
+  renderLive();
+}
+// 盤中（台北 08:55～14:00、週一到週五）網頁開著時，每分鐘重新讀一次
+setInterval(() => {
+  const t = tpe(new Date());
+  if (document.visibilityState === 'visible' && t.dow >= 1 && t.dow <= 5 && t.hm >= '08:55' && t.hm <= '14:00') loadLive();
+}, 60000);
+const liveSrcTxt = lv => `${lv.taiex.time || ''}・${esc(lv.taiex.source || '')}${lv.barsAsOf ? `・進出場依 5 分 K（到 ${lv.barsAsOf}）` : ''}`;
+function liveDtRow(d) { // 今天這檔當沖（開盤突破法）的盤中狀況，轉成實盤測試的格式來算錢
+  if (d.status !== 'open' && d.status !== 'filled') return null;
+  return { kind: 'orb', code: d.code, name: d.name, label: '開盤突破', side: d.side, entry: d.fill, stop: d.stop, fill: d.fill,
+    exits: d.exits, status: d.status, reason: d.reason, lastClose: d.lastPrice, hold: 0 };
+}
+function liveStatusTxt(d) {
+  const px = d.lastPrice != null ? `現價 ${pxFmt(d.lastPrice)}` : '';
+  if (d.status === 'waiting') return `⏳ ${esc(d.note || '等待中')}${px ? '・' + px : ''}`;
+  if (d.status === 'skip') return `⛔ ${esc(d.note || '今天不做')}${px ? '・' + px : ''}`;
+  if (d.status === 'nofill') return `⚪ ${esc(d.note || '還沒觸發')}（區間 ${pxFmt(d.L)}～${pxFmt(d.H)}）${px ? '・' + px : ''}`;
+  const r = liveDtRow(d), m = fwMoney(r);
+  if (d.status === 'open') return `🔄 ${d.side === 'long' ? '已買進' : '已先賣'} ${pxFmt(d.fill)}（${esc(d.entryTime || '')}）・${px}・目前 <b class="${cls(m)}">${ntd(m)}</b>`;
+  return `${m > 0 ? '✅' : '❌'} 已出場 <b class="${cls(m)}">${ntd(m)}</b>（${REASON[d.reason] || ''}）`;
+}
+function renderLive() {
+  const lv = liveToday();
+  const box = $('liveBox'), live = $('fwLive');
+  if (!lv) { if (box) box.innerHTML = ''; if (live) live.innerHTML = ''; return; }
+  const t = lv.taiex;
+  if (box) box.innerHTML = `<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:baseline">
+      <div><div class="muted small">📡 加權指數（盤中）</div><div style="font-size:24px; font-weight:800" class="num ${cls(t.chg)}">${fmt(t.price, 2)}</div></div>
+      <div class="num ${cls(t.chg)}" style="font-size:18px; font-weight:700">${t.chg > 0 ? '▲' : t.chg < 0 ? '▼' : ''} ${signed(t.chg, 2)}%</div>
+    </div>
+    <div class="muted small" style="margin-top:4px">${liveSrcTxt(lv)}・網頁每分鐘自動更新</div>
+  </div>`;
+  // 當沖卡片上的盤中狀況
+  for (const d of lv.daytrade || []) {
+    const el = $(`orbLive-${d.code}`);
+    if (el && lv.picksDate === picksData.date) el.innerHTML = `<div class="small" style="margin-top:8px; padding:8px; background:var(--soft); border-radius:8px; line-height:1.6">📡 盤中：${liveStatusTxt(d)}</div>`;
+  }
+  // 成績頁：今天盤中
+  if (live) {
+    const dtRows = (lv.daytrade || []).map(liveDtRow).filter(Boolean);
+    const sw = (lv.swing || []).filter(s => s.lastPrice != null).map(s => ({ kind: 'swing', code: s.code, name: s.name, label: s.label, side: s.side,
+      entry: s.entry, stop: s.stop, fill: s.fill, status: 'open', lastClose: s.lastPrice, hold: 0, tradeDate: s.tradeDate }));
+    const total = a => a.reduce((x, r) => x + (fwMoney(r) || 0), 0);
+    const others = (lv.daytrade || []).filter(d => d.status !== 'open' && d.status !== 'filled');
+    live.innerHTML = `<div class="card"><h2>⏱️ 今天盤中 <span class="muted">${liveSrcTxt(lv)}</span></h2>
+      <div class="stats">
+        <div class="stat"><div class="k">⚡ 當沖（開盤突破）</div><div class="v" style="font-size:16px"><span class="${cls(total(dtRows))}">${ntd(total(dtRows))}</span><div class="small muted">${dtRows.length} 筆進場</div></div></div>
+        <div class="stat"><div class="k">📅 短線持有中（帳面）</div><div class="v" style="font-size:16px"><span class="${cls(total(sw))}">${ntd(total(sw))}</span><div class="small muted">${sw.length} 筆</div></div></div>
+      </div>
+      ${dtRows.map(r => `<div class="trade"><div class="r1">${kindBadge('daytrade')} <b>${esc(r.code)} ${esc(r.name)}</b></div>
+        <div class="r2">${liveStatusTxt(lv.daytrade.find(d => d.code === r.code))}</div></div>`).join('')}
+      ${others.length ? `<p class="muted small" style="margin:6px 0 0">當沖另外 ${others.length} 檔還沒進場：${others.map(d => `${esc(d.name)}（${d.status === 'skip' ? '今天不做' : d.status === 'waiting' ? '等 09:30' : '還沒突破'}）`).join('、')}</p>` : ''}
+      ${sw.map(r => { const m = fwMoney(r); return `<div class="trade"><div class="r1">${kindBadge('swing')} <b>${esc(r.code)} ${esc(r.name)}</b> <span class="badge ${r.side === 'short' ? 'b-bad' : 'b-good'}">${r.side === 'short' ? '做空' : '做多'}</span></div>
+        <div class="r2">${mmdd(r.tradeDate)} ${r.side === 'short' ? '先賣' : '買進'} ${pxFmt(r.fill)} → 現價 ${pxFmt(r.lastClose)}・目前 <b class="${cls(m)}">${ntd(m)}</b></div></div>`; }).join('')}
+      <p class="muted small" style="margin-bottom:0; line-height:1.6">盤中的數字會變動，收盤後 14:50 的計算才是當天的正式結果。</p>
+    </div>`;
+  }
+}
+
 /* ================= 初始化 ================= */
 form.openDate.value = today();
 loadSettingsForm();
@@ -1386,6 +1458,7 @@ loadBacktest();
 loadForward();
 loadTestlog();
 loadOrb();
+loadLive();
 </script>
 </body>
 </html>

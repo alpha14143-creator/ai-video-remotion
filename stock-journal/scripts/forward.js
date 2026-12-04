@@ -29,7 +29,7 @@ function save() {
   fs.mkdirSync(LATEST, { recursive: true });
   // 以「資料日期」命名：同一份收盤資料（例如週五收盤）在週末、週一早上重跑時會覆蓋成最新一次
   const slim = { date: picks.date, generatedAt: picks.generatedAt, shortBan: !!picks.shortBan, us: picks.us && { available: picks.us.available, predGap: picks.us.predGap },
-    picks: picks.picks.map(({ code, name, market, kind, plan, estOpen, reasons }) => ({ code, name, market, kind, plan, estOpen, reasons })) };
+    picks: picks.picks.map(({ code, name, market, kind, plan, estOpen, reasons, x }) => ({ code, name, market, kind, plan, estOpen, reasons, atr: x ? x.atr : null })) };
   fs.writeFileSync(path.join(PICKS_DIR, `${picks.date}.json`), JSON.stringify(slim, null, 1));
   for (const f of LATEST_FILES) if (fs.existsSync(path.join(DATA, f))) fs.copyFileSync(path.join(DATA, f), path.join(LATEST, f));
   console.log(`已記錄 ${picks.date} 收盤後的 ${picks.picks.length} 檔選股`);
@@ -88,7 +88,8 @@ async function evaluate() {
         const b5 = intra[pk.code] && intra[pk.code][d.tradeDate];
         r = notYet || !b5 || b5.length < 10 ? { status: 'waiting' } : B.evalDayIntraday(pk.plan, b5);
         // 當沖「開盤 30 分鐘突破法」：同一檔用新方法另外算一次（禁空令期間只做多）
-        const atr = Math.abs(pk.plan.entry - pk.plan.stop) / 0.3;
+        // 每日波動（ATR）：新紀錄有存實際的 ATR；舊紀錄用停損距離換算（停損＝0.3 個 ATR）
+        const atr = pk.atr || Math.abs(pk.plan.entry - pk.plan.stop) / 0.3;
         const o = notYet || !b5 || b5.length < 10 ? { status: 'waiting' } : B.evalOrb(b5, atr, 6, { longOnly: d.shortBan });
         orb = { status: o.status, side: o.side || null, fill: o.fill ?? null, stop: o.stop ?? null, exits: o.status === 'filled' ? o.exits : null,
           R: r2(o.R), reason: o.reason || null, H: o.H != null ? +o.H.toFixed(2) : null, L: o.L != null ? +o.L.toFixed(2) : null };
