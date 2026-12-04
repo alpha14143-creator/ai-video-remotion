@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T23:42:06.637Z",
+ "generatedAt": "2026-12-04T01:09:33.749Z",
  "window": 20,
  "start": "2026-11-23",
  "progress": 9,
@@ -35,8 +35,8 @@
   "totalR": 5.31
  },
  "backtest": {
-  "daytradeExpR": -0.101,
-  "daytradeWin": 42,
+  "daytradeExpR": -0.153,
+  "daytradeWin": 40.9,
   "swingExpR": 0.224,
   "swingWin": 48.8
  },
