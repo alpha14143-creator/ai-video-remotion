@@ -232,6 +232,7 @@
 
   <!-- ========== 設定 ========== -->
   <section class="tab" id="tab-settings">
+    <div id="pushBox"></div>
     <div id="healthBox"></div>
     <div id="testlogBox"></div>
     <div class="card">
@@ -1446,6 +1447,90 @@ function renderLive() {
     </div>`;
   }
 }
+
+/* ================= 手機通知（推播） ================= */
+// 通知用的金鑰（VAPID）由這支手機自己產生，存在手機裡，和通知代碼一起交給 GitHub Secrets，不會放進程式碼
+const VAPID_KEY = 'stockJournal.vapid';
+const bytesToB64u = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function myVapid() {
+  let v = JSON.parse(localStorage.getItem(VAPID_KEY) || 'null');
+  if (v) return v;
+  const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+  const jwk = await crypto.subtle.exportKey('jwk', k.privateKey);
+  const raw = await crypto.subtle.exportKey('raw', k.publicKey);
+  v = { publicKey: bytesToB64u(raw), privateKey: jwk.d };
+  localStorage.setItem(VAPID_KEY, JSON.stringify(v));
+  return v;
+}
+const SECRETS_URL = 'https://github.com/alpha14143-creator/ai-video-remotion/settings/secrets/actions/new';
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let swReg = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; renderPush(); }).catch(() => renderPush());
+function b64uToBytes(s) {
+  const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4));
+  return Uint8Array.from(b, c => c.charCodeAt(0));
+}
+async function renderPush(code) {
+  const box = $('pushBox');
+  if (!box) return;
+  let body;
+  if (isIOS && !isStandalone) {
+    body = `<p style="line-height:1.7">iPhone 要先把這個網頁<b>加到主畫面</b>，才能收到通知：</p>
+      <ol style="line-height:1.8; padding-left:20px; margin:0">
+        <li>用 <b>Safari</b> 打開這個網頁</li>
+        <li>按下方的「分享」按鈕（方框加向上箭頭）</li>
+        <li>選「加入主畫面」→「新增」</li>
+        <li>從主畫面的「台股助手」圖示打開，再到「設定」按「開啟通知」</li>
+      </ol>
+      <p class="muted small">需要 iOS 16.4 以上。</p>`;
+  } else if (!('Notification' in window) || !('PushManager' in window) || !swReg) {
+    body = `<p class="muted">這個瀏覽器不支援通知。iPhone 請用 Safari 加到主畫面後再打開；Android 請用 Chrome。</p>`;
+  } else {
+    let sub = await swReg.pushManager.getSubscription().catch(() => null);
+    const vapid = JSON.parse(localStorage.getItem(VAPID_KEY) || 'null');
+    if (sub && !vapid) { await sub.unsubscribe().catch(() => {}); sub = null; } // 金鑰不見了就重新開啟
+    const perm = Notification.permission;
+    if (perm === 'denied') body = `<p class="neg">通知被關掉了。請到手機的「設定」→「通知」→「台股助手」打開「允許通知」，再回來按一次。</p>`;
+    else if (!sub) body = `<p style="line-height:1.7">開啟後，測試交易<b>進場、到停利、出場</b>時手機會跳通知，收盤後也會通知今天的成績。</p>
+      <button class="primary full" onclick="enablePush()">🔔 開啟通知</button>`;
+    else {
+      const json = JSON.stringify({ ...sub.toJSON(), vapid });
+      body = `<p>✅ 這支手機已經開啟通知。</p>
+        <p style="line-height:1.7"><b>最後一步（只要做一次）</b>：把下面的「通知代碼」存到 GitHub，系統才知道要通知這支手機。</p>
+        <ol style="line-height:1.8; padding-left:20px; margin:0 0 8px">
+          <li>按「複製通知代碼」</li>
+          <li>按「打開 GitHub 設定」，Name 填 <code>PUSH_SUBSCRIPTION</code>，Secret 貼上剛剛複製的代碼，按「Add secret」</li>
+        </ol>
+        <textarea id="pushCode" readonly style="width:100%; height:70px; font-size:11px">${esc(json)}</textarea>
+        <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap">
+          <button class="primary" onclick="copyPush()">📋 複製通知代碼</button>
+          <button onclick="window.open('${SECRETS_URL}', '_blank')">打開 GitHub 設定</button>
+          <button onclick="localTestPush()">本機測試通知</button>
+        </div>
+        <p class="muted small" id="pushMsg" style="margin-bottom:0">${code || '通知代碼只貼到 GitHub Secrets，不要貼到聊天或其他地方。'}</p>`;
+    }
+  }
+  box.innerHTML = `<div class="card"><h2>🔔 手機通知</h2>${body}</div>`;
+}
+async function enablePush() {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return renderPush();
+    const v = await myVapid();
+    await swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(v.publicKey) });
+    renderPush();
+  } catch (e) { alert('開啟通知失敗：' + e.message); }
+}
+async function copyPush() {
+  const t = $('pushCode');
+  try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand('copy'); }
+  $('pushMsg').textContent = '✅ 已複製，接著按「打開 GitHub 設定」貼上。';
+}
+function localTestPush() {
+  swReg.showNotification('🔔 本機測試', { body: '這支手機可以顯示通知。正式通知要等 GitHub 設定好才會送來。', icon: 'icon-192.png' });
+}
+renderPush();
 
 /* ================= 初始化 ================= */
 form.openDate.value = today();

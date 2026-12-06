@@ -1,0 +1,29 @@
+# 台股交易助手：送一則測試通知到手機
+# 用法：Actions → 「台股 測試通知」→ Run workflow
+# 需要先在 Settings → Secrets and variables → Actions 新增 PUSH_SUBSCRIPTION（網頁「設定」頁複製的通知代碼）
+name: 台股 測試通知
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 送出測試通知
+        run: |
+          if [ -z "$PUSH_SUBSCRIPTION" ]; then
+            echo "::error::還沒設定 PUSH_SUBSCRIPTION：請到網頁「設定」→「手機通知」複製通知代碼，存到 GitHub Secrets"
+            exit 1
+          fi
+          node stock-journal/scripts/notify.js test
+        env:
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}

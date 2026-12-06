@@ -78,12 +78,24 @@ jobs:
       - name: 記錄今日選股
         if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true'
         run: node stock-journal/scripts/forward.js save
+      - name: 手機通知：今日10檔
+        if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true' && github.event_name != 'push'
+        run: node stock-journal/scripts/notify.js picks
+        continue-on-error: true
+        env:
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
       - name: 收盤評估、抓開盤區間：沿用早上的資料
         if: env.EVAL_ONLY == 'true' || env.ORB_ONLY == 'true' || env.LIVE_ONLY == 'true'
         run: node stock-journal/scripts/forward.js restore
       - name: 盤中即時：大盤和今天的測試交易
         if: env.LIVE_ONLY == 'true'
         run: node stock-journal/scripts/live.js
+      - name: 手機通知：測試交易進場、停利、出場
+        if: env.LIVE_ONLY == 'true'
+        run: node stock-journal/scripts/notify.js live
+        continue-on-error: true
+        env:
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
       - name: 抓開盤 30 分鐘最高最低價
         if: env.ORB_ONLY == 'true'
         run: |
@@ -93,6 +105,12 @@ jobs:
         if: env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true'
         run: node stock-journal/scripts/forward.js evaluate
         continue-on-error: true
+      - name: 手機通知：收盤測試成績
+        if: env.EVAL_ONLY == 'true'
+        run: node stock-journal/scripts/notify.js eval
+        continue-on-error: true
+        env:
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
 
       - name: 儲存實盤追蹤紀錄
         run: |
@@ -103,7 +121,11 @@ jobs:
           else
             git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "實盤追蹤 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
-            git push origin stock-data
+            # 盤中和收盤評估可能同時執行，推送失敗就先合併對方的紀錄再推一次
+            for i in 1 2 3; do
+              git push origin stock-data && break
+              sleep 3; git pull -q --rebase origin stock-data
+            done
           fi
 
       - name: 準備網站檔案（維持 /stock-journal/ 網址）
