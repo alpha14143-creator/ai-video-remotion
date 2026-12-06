@@ -75,6 +75,11 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;pad
 .flow small{display:block;font-size:13px;color:var(--mute);line-height:1.6;margin-top:2px}
 .flow strong{color:var(--amber)}
 .flow li:last-child .sn{background:var(--amber);color:#15191b;border-color:var(--amber)}
+.jump{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.jump a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
+.jump a:hover,.jump a:focus-visible{border-color:var(--amber);color:var(--amber);outline:none}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .pay{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .pay .pk{margin-right:4px}
 .pay .chip{padding:5px 12px;border-radius:999px;background:var(--panel2);border:1px solid #3a4448;color:var(--ink);font-weight:700}
@@ -180,6 +185,15 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;pad
   <section class="card queue"><h2>等待洗車</h2><div class="big" aria-live="polite"><span id="count">—</span><small>台</small></div><p class="eta" id="eta" hidden></p></section>
   <p class="foot" id="foot">讀取中…</p>
   <div style="grid-column:1/-1;text-align:center"><a class="btn map" href="https://maps.app.goo.gl/Ca9HYDL9frR83vJr5" target="_blank" rel="noopener">導航到豐原中正店</a></div>
+  <nav class="jump" aria-label="快速跳轉">
+    <a href="#price">價格</a>
+    <a href="#steps">步驟</a>
+    <a href="#store">門市</a>
+    <a href="#contact">客服</a>
+    <a href="#rules">須知</a>
+    <a href="#tips">提醒</a>
+    <a href="#tutorial">教學</a>
+  </nav>
 </main>
 
 <!-- ===================== 聯絡我們 ===================== -->
