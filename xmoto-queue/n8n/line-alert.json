@@ -1,0 +1,117 @@
+{
+  "name": "Xmoto 斷線 LINE 通知",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "cd6e1e7e-ac9e-4170-96ea-c9f542d1ffd4",
+      "name": "每 5 分鐘",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://pub-f84e602f02924e6e8d238fe4ef0f3752.r2.dev/status.json?t={{ Date.now() }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "bcf2085f-b36b-4653-8d0e-4e2eeff2c299",
+      "name": "讀取狀態",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 每 5 分鐘檢查 status.json：超過 10 分鐘沒更新 → 通知一次；恢復後再通知一次\nconst LIMIT_MIN = 10;\nconst st = $getWorkflowStaticData('global');\nconst s = $input.first().json;\nconst t = Date.parse(s.updatedAt || '');\nconst ageMin = isFinite(t) ? (Date.now() - t) / 60000 : 9999;\nconst down = !(s.connected === true) || ageMin > LIMIT_MIN;\nconst fmt = d => new Date(d).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });\nlet text = null;\nif (down && !st.alerted) {\n  st.alerted = true; st.since = Date.now();\n  text = `⚠️ Xmoto 等候網頁停止更新\\n最後更新：${isFinite(t) ? fmt(t) : '未知'}（已 ${Math.round(ageMin)} 分鐘）\\n請確認家裡電腦、BlueStacks、n8n 是否正常，或請 Claude 協助檢查。`;\n} else if (!down && st.alerted) {\n  const mins = Math.round((Date.now() - (st.since || Date.now())) / 60000);\n  st.alerted = false;\n  text = `✅ Xmoto 等候網頁已恢復更新（中斷約 ${mins} 分鐘）`;\n}\nreturn text ? [{ json: { text } }] : [];"
+      },
+      "id": "02027241-fbbe-40ac-91c5-ea7f81f59a6b",
+      "name": "判斷是否通知",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: \"LINE_USER_ID\", messages: [{ type: \"text\", text: $json.text }] }) }}",
+        "options": {}
+      },
+      "id": "dcdd88b7-ec2d-4423-8abf-6017db7c325a",
+      "name": "傳 LINE",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "每 5 分鐘": {
+      "main": [
+        [
+          {
+            "node": "讀取狀態",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "讀取狀態": {
+      "main": [
+        [
+          {
+            "node": "判斷是否通知",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "判斷是否通知": {
+      "main": [
+        [
+          {
+            "node": "傳 LINE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveDataSuccessExecution": "none"
+  }
+}
