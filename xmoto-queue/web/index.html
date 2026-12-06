@@ -67,6 +67,14 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;pad
 .eta{margin:10px 0 0;font-size:16px;font-weight:600;color:#cfe3da;line-height:1.5}
 .eta b{color:var(--amber);font-family:var(--mono);font-size:18px}
 .eta small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}
+.flow{list-style:none;margin:8px 0 0;padding:0;position:relative}
+.flow::before{content:"";position:absolute;left:15px;top:24px;bottom:40px;width:2px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 10px)}
+.flow li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:8px 0}
+.flow .sn{flex:none;width:32px;height:32px;border-radius:8px;background:var(--panel2);border:1px solid #3a4448;color:var(--amber);font:700 15px/30px var(--mono);text-align:center;z-index:1}
+.flow b{display:block;font-size:16px;padding-top:4px}
+.flow small{display:block;font-size:13px;color:var(--mute);line-height:1.6;margin-top:2px}
+.flow strong{color:var(--amber)}
+.flow li:last-child .sn{background:var(--amber);color:#15191b;border-color:var(--amber)}
 .pay{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .pay .pk{margin-right:4px}
 .pay .chip{padding:5px 12px;border-radius:999px;background:var(--panel2);border:1px solid #3a4448;color:var(--ink);font-weight:700}
@@ -178,8 +186,22 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;pad
     <li><span class="n">3</span><div class="d"><div class="name">停機自助洗刷｜中途自己刷</div><div class="steps">雙重水刀＋強力去污＋入內洗刷＋高壓風刀<br>請等機器停機並提示後，再進入刷洗。</div></div><span class="p">100<small>元</small></span></li>
     <li><span class="n">4</span><div class="d"><div class="name">XMOTO 水蠟美容</div><div class="steps">強力水刀＋強效去污＋XMOTO 水蠟＋高壓風刀</div></div><span class="p">150<small>元</small></span></li>
   </ul>
-  <div class="extra"><span>暖風槍　<b>10 元／120 秒</b></span><span>使用時間 <b>08:00～22:00</b></span></div>
+  <div class="extra"><span>暖風槍　<b>10 元／120 秒</b>（限投硬幣）</span><span>使用時間 <b>08:00～22:00</b></span></div>
   <div class="pay"><span class="pk">付款方式</span><span class="chip">現金</span><span class="chip linepay">LINE Pay</span></div>
+</section>
+
+<!-- ===================== 洗車步驟 ===================== -->
+<section class="price steps" id="steps">
+  <h2>洗車步驟</h2>
+  <ol class="flow">
+    <li><span class="sn">1</span><div><b>機車停放進洗車艙</b></div></li>
+    <li><span class="sn">2</span><div><b>拿出重要物品</b><small>車廂盡量淨空，有些車輛車廂會稍微進水</small></div></li>
+    <li><span class="sn">3</span><div><b>確認安全須知</b></div></li>
+    <li><span class="sn">4</span><div><b>選擇是否出示會員</b></div></li>
+    <li><span class="sn">5</span><div><b>選擇洗車方案</b></div></li>
+    <li><span class="sn">6</span><div><b>選擇付款方式</b><small>現金或 LINE Pay</small></div></li>
+    <li><span class="sn">7</span><div><b>開始洗車</b><small><strong>藍燈熄滅才是洗車完畢喔！</strong></small></div></li>
+  </ol>
 </section>
 
 <section class="contact store" id="store">
