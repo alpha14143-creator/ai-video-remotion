@@ -64,6 +64,13 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;pad
 .queue{background:var(--panel2)}
 .big{flex:1;display:flex;align-items:center;font:700 84px/1 var(--mono);color:var(--amber);letter-spacing:.02em}
 .big small{font:600 20px/1 system-ui,sans-serif;color:var(--mute);margin-left:12px;letter-spacing:0}
+.eta{margin:10px 0 0;font-size:16px;font-weight:600;color:#cfe3da;line-height:1.5}
+.eta b{color:var(--amber);font-family:var(--mono);font-size:18px}
+.eta small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}
+.pay{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.pay .pk{margin-right:4px}
+.pay .chip{padding:5px 12px;border-radius:999px;background:var(--panel2);border:1px solid #3a4448;color:var(--ink);font-weight:700}
+.pay .linepay{background:#06c755;border-color:#06c755;color:#fff}
 .foot{grid-column:1/-1;margin:2px 0 0;text-align:center;font:600 15px/1.6 var(--mono);color:#c3ceca}
 
 /* 價格 */
@@ -156,7 +163,7 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;pad
     <p class="until" id="nUntil" hidden></p>
   </div>
   <section class="card"><h2>洗車機</h2><div class="machines" id="machines" aria-live="polite"></div></section>
-  <section class="card queue"><h2>等待洗車</h2><div class="big" aria-live="polite"><span id="count">—</span><small>台</small></div></section>
+  <section class="card queue"><h2>等待洗車</h2><div class="big" aria-live="polite"><span id="count">—</span><small>台</small></div><p class="eta" id="eta" hidden></p></section>
   <p class="foot" id="foot">讀取中…</p>
   <div style="grid-column:1/-1;text-align:center"><a class="btn map" href="https://maps.app.goo.gl/Ca9HYDL9frR83vJr5" target="_blank" rel="noopener">導航到豐原中正店</a></div>
 </main>
@@ -172,6 +179,7 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;pad
     <li><span class="n">4</span><div class="d"><div class="name">XMOTO 水蠟美容</div><div class="steps">強力水刀＋強效去污＋XMOTO 水蠟＋高壓風刀</div></div><span class="p">150<small>元</small></span></li>
   </ul>
   <div class="extra"><span>暖風槍　<b>10 元／120 秒</b></span><span>使用時間 <b>08:00～22:00</b></span></div>
+  <div class="pay"><span class="pk">付款方式</span><span class="chip">現金</span><span class="chip linepay">LINE Pay</span></div>
 </section>
 
 <section class="contact store" id="store">
@@ -312,7 +320,19 @@ function machinesHTML(list, fallback) {
     return `<div class="m ${cls}"><span class="dot"></span><span>${name}<span class="state">${text}</span></span></div>`;
   }).join('');
 }
+// 預估等待：一次洗車約 5～8 分鐘（自動洗 3～5 分鐘＋牽車進出），依紀錄統計
+function setEta(count, busy) {
+  const eta = $('eta');
+  if (count === null) { eta.hidden = true; return; }
+  eta.hidden = false;
+  if (!busy && count === 0) { eta.innerHTML = '現在過來就可以洗'; return; }
+  const r5 = (n, up) => Math.max(5, (up ? Math.ceil(n / 5) : Math.floor(n / 5)) * 5);
+  const lo = r5(count * 5 + (busy ? 1 : 0), false), hi = r5(count * 8 + (busy ? 5 : 0), true);
+  eta.innerHTML = (lo === hi ? `預估等待約 <b>${hi}</b> 分鐘內` : `預估等待約 <b>${lo}～${hi}</b> 分鐘`) +
+    '<small>依平均洗車時間估算，自助洗刷時間較長，實際以現場為準</small>';
+}
 function unknown(text, foot) {
+  setEta(null);
   $('count').textContent = '—';
   $('machines').innerHTML = machinesHTML(null, text);
   $('foot').textContent = foot;
@@ -325,6 +345,7 @@ function render(d) {
   if (Date.now() - t.getTime() > STALE_MS) return unknown('狀態未知', '暫時無法取得現場狀況，稍後自動重試');
   $('count').textContent = d.count;
   $('machines').innerHTML = machinesHTML(d.machines, '—');
+  setEta(d.count, !!(d.machines && d.machines[0] && d.machines[0].inUse));
   $('foot').textContent = (demo ? '示範資料 · ' : '') + '更新於 ' +
     t.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' · 每 30 秒自動更新';
 }
@@ -342,6 +363,7 @@ function applyNotice(n) {
   if (mode === 'pause') {
     $('machines').innerHTML = machinesHTML([{ name: '洗車機', paused: true }], '暫停服務');
     $('count').textContent = '—';
+    setEta(null);
     $('foot').textContent = '洗車機暫停服務中' + (n.until ? '・' + n.until : '');
   }
 }
