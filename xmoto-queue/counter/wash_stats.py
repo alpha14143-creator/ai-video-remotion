@@ -6,6 +6,10 @@
 - 連續使用中不到 3 輪（約 1 分半）的不算（路過、短暫遮擋）
 - 不到 3 分鐘、且 1.5 分鐘內又開始的，視為同一次（停機自助洗刷中途開門入內）
 
+- 自動洗車方案約 3～5 分鐘，加上進出約 3～8 分鐘；9～20 分鐘的「長時間使用」可能是連洗 2 次、
+  也可能是停機自助洗刷，畫面無法區分，所以另外列出，次數以「範圍」表示
+- 超過 20 分鐘多半是洗完門一直關著被誤判（尚未拍門關著的空機照片），不列入
+
 用法：python wash_stats.py [紀錄檔路徑] [天數，預設 8]
 這是依畫面推算的估計值，實際交易數請以洗車機後台為準。
 """
@@ -47,9 +51,16 @@ def washes(rs):
 
 
 for day in sorted(rows)[-days_back:]:
-    w = washes(rows[day])
+    w_all = washes(rows[day])
+    mins = lambda x: (x[1] - x[0]).total_seconds() / 60 + 0.5
+    w = [x for x in w_all if mins(x) <= 20]
+    long_ = [x for x in w if mins(x) >= 9]
+    odd = [x for x in w_all if mins(x) > 20]
     cover = min(100, len(rows[day]) * 30 / 864)
     hours = collections.Counter(x[0].hour for x in w)
     busiest = max(hours, key=hours.get) if hours else None
-    print(f"{day}  洗車 {len(w):>2} 次  資料完整度 {cover:.0f}%"
+    rng = f"{len(w)}～{len(w) + len(long_)}" if long_ else f"{len(w)}"
+    print(f"{day}  洗車約 {rng:>5} 次  資料完整度 {cover:.0f}%"
+          + (f"  長時間使用 {len(long_)} 次（{' '.join(x[0].strftime('%H:%M') for x in long_)}，可能洗 2 次或自助洗刷）" if long_ else "")
+          + (f"  異常 {len(odd)} 段（門關著誤判）" if odd else "")
           + (f"  最忙 {busiest}:00（{hours[busiest]} 次）" if busiest is not None else ""))
