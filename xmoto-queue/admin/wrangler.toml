@@ -1,0 +1,15 @@
+# Xmoto 店長後台（Cloudflare Worker）：手機切換暫停／公告，直接寫入 R2 的 notice.json
+name = "xmoto-admin"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "xmoto-queue"
+
+[vars]
+# Cloudflare Access（Email 驗證碼登入）設定好後填入；沒填之前後台一律拒絕寫入
+TEAM_DOMAIN = ""      # 例：xmoto.cloudflareaccess.com
+POLICY_AUD = ""       # Access 應用程式的 Application Audience (AUD) Tag
+ALLOWED_EMAILS = ""   # 可登入的 Email，多個用逗號分隔
