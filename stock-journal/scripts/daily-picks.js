@@ -20,6 +20,8 @@ const UNIVERSE = 300;
 const SHORT_BAN = process.env.SHORT_BAN ? process.env.SHORT_BAN !== '0' : true;
 const N_DAYTRADE = 5;
 const N_SWING = 5;
+const N_CHEAP = 5;      // 另外加選：股價 100 元以內的短線
+const CHEAP_MAX = 100;
 const OUT_DIR = process.env.PICKS_OUT_DIR || path.join(__dirname, '..', 'data'); // 測試時可指定別的資料夾
 // 測試用：ASOF=2026-11-19 node daily-picks.js 會假裝現在是那天，只印結果不寫檔
 const ASOF = process.env.ASOF || null;
@@ -289,7 +291,8 @@ function screen(s, x, usBias) {
     ] });
   }
 
-  // 短線：趨勢中的拉回或帶量突破
+  // 短線：趨勢中的拉回或帶量突破（price：給「百元內」加選用）
+  const n0 = out.length;
   if (x.value20 >= 2e8) {
     const d10 = (C - x.ma10) / A;
     if (tr.key === 'up') {
@@ -312,6 +315,7 @@ function screen(s, x, usBias) {
       }
     }
   }
+  for (let k = n0; k < out.length; k++) out[k].price = C;
   return out;
 }
 
@@ -331,6 +335,17 @@ function choose(cands) {
   take(dt, N_DAYTRADE);
   take(sw, N_SWING);
   take([...dt, ...sw].sort(byScore), total - picked.length); // 某一類不夠時，用另一類補滿
+  // 另外加選：股價 100 元以內的短線 5 檔（和上面 10 檔不重複）
+  // 回測（百元內股票）：拉回買（sw1）贏過隨便買的把握約 90%，突破買只有約 20%、做空會賠
+  // → 先選拉回買，不夠 5 檔才用突破買補（網頁會標「只觀察」）；不選做空
+  const pref = (c) => (c.planId === 'sw1' ? 0 : c.planId === 'sw2' ? 1 : 9);
+  const cheap = sw.filter((c) => c.price <= CHEAP_MAX && pref(c) < 9).sort((a, b) => pref(a) - pref(b) || b.score - a.score);
+  let n = 0;
+  for (const c of cheap) {
+    if (n >= N_CHEAP) break;
+    if (used.has(c.code)) continue;
+    picked.push({ ...c, cheap: true }); used.add(c.code); n++;
+  }
   return picked;
 }
 
@@ -406,7 +421,7 @@ if (require.main === module) (async () => {
     const plan = planOf(c, s);
     const beta = stockBeta(s.bars, twiiUse);
     const estOpen = us && us.available ? Core.roundTick(s.x.last.close * (1 + beta * us.predGap / 100), Core.isEtf(s.code)) : null;
-    return { code: s.code, name: s.name, market: s.market, kind: c.kind, score: +c.score.toFixed(2), reasons: c.reasons,
+    return { code: s.code, name: s.name, market: s.market, kind: c.kind, cheap: !!c.cheap, score: +c.score.toFixed(2), reasons: c.reasons,
       plan, beta: +beta.toFixed(2), estOpen, usNotes: usNote(plan, estOpen, usBias), x: s.x };
   });
 
@@ -431,7 +446,7 @@ if (require.main === module) (async () => {
     console.log(us.available ? `預估台股開盤 ${us.predGap}%（${us.predLow}% ~ ${us.predHigh}%，約 ${us.predIndex}），過去 ${us.hitN} 天方向命中 ${us.hitRate}%` : us.reason);
   }
   for (const p of picks) {
-    console.log(`  ${p.kind === 'daytrade' ? '當沖' : '短線'} ${p.code} ${p.name} ${p.plan.label} 進 ${p.plan.entry} 損 ${p.plan.stop} 利 ${p.plan.t1}/${p.plan.t2}${p.estOpen ? ` 預估開 ${p.estOpen}` : ''}`);
+    console.log(`  ${p.kind === 'daytrade' ? '當沖' : p.cheap ? '百元內' : '短線'} ${p.code} ${p.name} ${p.plan.label} 進 ${p.plan.entry} 損 ${p.plan.stop} 利 ${p.plan.t1}/${p.plan.t2}${p.estOpen ? ` 預估開 ${p.estOpen}` : ''}`);
   }
   console.log(`完成，耗時 ${((Date.now() - t0) / 1000).toFixed(0)} 秒`);
 })().catch((e) => { console.error(e); process.exit(1); });
