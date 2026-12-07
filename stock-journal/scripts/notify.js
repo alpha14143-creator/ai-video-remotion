@@ -45,24 +45,46 @@ const avgExit = (exits, rest) => {
 };
 
 // ---------- 盤中：找出新的事件 ----------
-function liveEvents(lv) {
+function liveEvents(lv, sent = {}) {
   const ev = [], d = lv.date;
   for (const t of lv.daytrade || []) {
-    const name = `${t.code} ${t.name}`;
-    if (t.status === 'nofill' && t.H != null && t.lastPrice != null && t.lastPrice >= t.H) {
-      ev.push({ key: `${d}|${t.code}|brk`, line: `⚡ ${name} 即時價 ${px(t.lastPrice)} 已漲破 09:30 最高 ${px(t.H)}，可能進場（5 分 K 確認中）` });
+    const name = `${t.code} ${t.name}`, k = (x) => `${d}|${t.code}|${x}`;
+    // 還沒進場：證交所即時最高價超過 09:30 最高價 → 可能已經突破（約 5 分鐘內通知）
+    if (t.status === 'nofill' && t.H != null && ((t.rtHigh != null && t.rtHigh > t.H) || (t.lastPrice != null && t.lastPrice >= t.H))) {
+      ev.push({ key: k('brk'), line: `⚡ ${name} 即時已漲破 09:30 最高 ${px(t.H)}（現價 ${px(t.lastPrice)}），可能已進場（5 分 K 確認中）` });
+      // 突破後很快就到停利：用 09:30 的區間先算停利價（進場價＝最高價，停利 1／2＝加 1／2 倍區間）
+      const R0 = t.L != null ? t.H - t.L : null;
+      if (R0 > 0 && t.rtHigh != null && t.rtHigh >= t.H + R0) {
+        ev.push({ key: k(t.rtHigh >= t.H + 2 * R0 ? 'rt_t2' : 'rt_t1'), line: `⚡🎯 ${name} 即時已到停利 ${t.rtHigh >= t.H + 2 * R0 ? `2（${px(t.H + 2 * R0)}）：全部賣出` : `1（${px(t.H + R0)}）：賣一半，剩下的停損移到進場價 ${px(t.H)}`}` });
+      }
     }
     if (t.status !== 'open' && t.status !== 'filled') continue;
-    const qty = qtyOf('daytrade', t.fill, t.stop, t.code), side = t.side === 'short' ? '先賣' : '買進';
-    ev.push({ key: `${d}|${t.code}|entry`, line: `🟢 ${name} 當沖${side} ${px(t.fill)}（${t.entryTime || ''}）${qty ? lots(qty) : ''}，停損 ${px(t.stop)}、停利 ${px(t.t1)} / ${px(t.t2)}` });
-    if ((t.exits || []).some((e) => e.w === 0.5 && Math.abs(e.px - t.t1) < 1e-6)) {
-      ev.push({ key: `${d}|${t.code}|t1`, line: `🎯 ${name} 到停利 1（${px(t.t1)}）賣一半，剩下的停損移到進場價 ${px(t.fill)}` });
+    const qty = qtyOf('daytrade', t.fill, t.stop, t.code), long = t.side !== 'short', side = long ? '買進' : '先賣';
+    ev.push({ key: k('entry'), line: `🟢 ${name} 當沖${side} ${px(t.fill)}（${t.entryTime || ''}）${qty ? lots(qty) : ''}，停損 ${px(t.stop)}、停利 ${px(t.t1)} / ${px(t.t2)}` });
+    const half = (t.exits || []).some((e) => e.w === 0.5 && Math.abs(e.px - t.t1) < 1e-6);
+    // 已進場、還沒出場：用證交所即時的最高／最低／現價先通知（5 分 K 要延遲約 20 分鐘才確認）
+    // 進場後才可能碰到停利價（停利在進場價之上），所以今天的最高價到了就是到了；停損只看現價（今天的最低價可能是進場前的）
+    if (t.status === 'open') {
+      const hit = (lvl) => (long ? t.rtHigh != null && t.rtHigh >= lvl : t.rtLow != null && t.rtLow <= lvl);
+      const rtHalf = half || !!sent[k('rt_t1')] || hit(t.t1);
+      const curStop = rtHalf ? t.fill : t.stop;
+      if (!half && hit(t.t1)) ev.push({ key: k('rt_t1'), line: `⚡🎯 ${name} 即時已到停利 1（${px(t.t1)}）：賣一半，剩下的停損移到進場價 ${px(t.fill)}` });
+      if (hit(t.t2)) ev.push({ key: k('rt_t2'), line: `⚡🎯 ${name} 即時已到停利 2（${px(t.t2)}）：全部賣出` });
+      else if (t.lastPrice != null && (long ? t.lastPrice <= curStop : t.lastPrice >= curStop)) {
+        ev.push({ key: k('rt_stop'), line: `⚡${rtHalf ? '🟡' : '🛑'} ${name} 即時現價 ${px(t.lastPrice)} 跌到${rtHalf ? '保本價' : '停損'} ${px(curStop)}：剩下的全部賣出` });
+      }
+    }
+    if (half && !sent[k('rt_t1')]) {
+      ev.push({ key: k('t1'), line: `🎯 ${name} 到停利 1（${px(t.t1)}）賣一半，剩下的停損移到進場價 ${px(t.fill)}` });
     }
     if (t.status === 'filled') {
       const m = money('daytrade', t.side, t.code, qty, t.fill, avgExit(t.exits));
-      ev.push({ key: `${d}|${t.code}|exit`, line: `${m > 0 ? '✅' : '❌'} ${name} ${REASON[t.reason] || '出場'} ${t.exits.map((e) => px(e.px)).join('、')}，賺賠 ${ntd(m)}` });
+      const early = sent[k('rt_t2')] || sent[k('rt_stop')] ? '（確認）' : '';
+      ev.push({ key: k('exit'), line: `${m > 0 ? '✅' : '❌'} ${name} ${REASON[t.reason] || '出場'}${early} ${t.exits.map((e) => px(e.px)).join('、')}，賺賠 ${ntd(m)}` });
     } else if (t.lastPrice != null) {
-      const m = money('daytrade', t.side, t.code, qty, t.fill, avgExit(t.exits, t.lastPrice));
+      // 即時已到停利 1、5 分 K 還沒確認時，也當作一半已經在停利 1 賣掉
+      const ex = !half && (sent[k('rt_t1')] || ev.some((e) => e.key === k('rt_t1'))) ? [{ px: t.t1, w: 0.5 }] : t.exits;
+      const m = money('daytrade', t.side, t.code, qty, t.fill, avgExit(ex, t.lastPrice));
       // 還沒出場：在最後一行附上目前賺賠（不另外通知）
       ev[ev.length - 1].extra = `目前 ${px(t.lastPrice)}，${ntd(m)}`;
     }
@@ -145,7 +167,7 @@ if (require.main === module) (async () => {
   } else if (cmd === 'live') {
     const lv = readJson(path.join(DATA, 'live.json'));
     if (!lv || lv.date !== today) { console.log('沒有今天的盤中資料'); return; }
-    const ev = liveEvents(lv).filter((e) => !sent[e.key]);
+    const ev = liveEvents(lv, sent).filter((e) => !sent[e.key]);
     // 已經進場的就不用再提醒「可能突破」
     const fresh = ev.filter((e) => !(e.key.endsWith('|brk') && sent[e.key.replace('|brk', '|entry')]));
     if (!fresh.length) { console.log('沒有新的事件'); return; }
