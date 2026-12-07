@@ -20,7 +20,15 @@ const LIVE_AT = process.env.LIVE_AT || null;
 const nowTpe = () => LIVE_AT ? `${LIVE_AT}:00.000Z` : new Date(Date.now() + 8 * 3600 * 1000).toISOString();
 
 // ---------- 證交所即時報價 ----------
-async function misQuotes(chans) {
+async function misQuotes(chans, tries = 2) {
+  for (let i = 1; i <= tries; i++) {
+    const r = await misOnce(chans);
+    if (r) return r;
+    if (i < tries) await new Promise((ok) => setTimeout(ok, 3000));
+  }
+  return null;
+}
+async function misOnce(chans) {
   try {
     // 先開首頁拿 cookie，再查報價
     const home = await fetch('https://mis.twse.com.tw/stock/index.jsp', { headers: UA, signal: AbortSignal.timeout(10000) });
@@ -38,7 +46,31 @@ async function misQuotes(chans) {
     console.log(`證交所即時報價：取得 ${Object.keys(out).length}／${chans.length} 筆`);
     return out;
   } catch (e) {
-    console.log('證交所即時報價連不上，改用 Yahoo：', e.message);
+    console.log('證交所即時報價連不上：', e.message, e.cause ? `（${e.cause.code || e.cause.message}）` : '');
+    return null;
+  }
+}
+
+// ---------- Yahoo 奇摩股市即時報價（證交所連不上時的備援，即時、不延遲） ----------
+async function yahooTwQuotes(stocks, today) {
+  try {
+    const syms = ['^TWII', ...[...stocks].map(([c, m]) => `${c}.${m === '上櫃' ? 'TWO' : 'TW'}`)];
+    const url = `https://tw.stock.yahoo.com/_td-stock/api/resource/StockServices.stockList;fields=avgPrice%2Corderbook;symbols=${encodeURIComponent(syms.join(','))}`;
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'zh-TW' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const v = (o) => (o && o.raw != null && isFinite(+o.raw) && +o.raw > 0 ? +o.raw : null);
+    const out = {};
+    for (const x of await r.json()) {
+      const t = x.regularMarketTime ? new Date(new Date(x.regularMarketTime).getTime() + 8 * 3600 * 1000).toISOString() : null;
+      const code = x.symbol === '^TWII' ? 't00' : String(x.symbol).split('.')[0];
+      out[code] = { price: v(x.price), prev: v(x.previousClose) || v(x.regularMarketPreviousClose), high: v(x.regularMarketDayHigh), low: v(x.regularMarketDayLow),
+        time: t ? t.slice(11, 19) : null, date: t ? t.slice(0, 10).replace(/-/g, '') : null };
+    }
+    const ok = out.t00 && out.t00.price && out.t00.date === today.replace(/-/g, '');
+    console.log(`Yahoo 奇摩即時報價：取得 ${Object.keys(out).length}／${syms.length} 筆${ok ? '' : '（不是今天的資料，不使用）'}`);
+    return ok ? out : null;
+  } catch (e) {
+    console.log('Yahoo 奇摩即時報價也連不上：', e.message);
     return null;
   }
 }
@@ -105,8 +137,11 @@ function orbLive(bars, atr, longOnly) {
 
   // 1. 證交所即時（加權指數＋所有相關股票）
   const chans = ['tse_t00.tw', ...[...stocks].map(([c, m]) => `${m === '上櫃' ? 'otc' : 'tse'}_${c}.tw`)];
-  const mis = await misQuotes(chans);
-  const misOk = mis && mis.t00 && mis.t00.price && mis.t00.date === today.replace(/-/g, '');
+  // 測試用：SKIP_MIS=1 假裝證交所連不上
+  let mis = LIVE_AT || process.env.SKIP_MIS ? null : await misQuotes(chans), rtSource = '證交所即時';
+  if (!(mis && mis.t00 && mis.t00.price && mis.t00.date === today.replace(/-/g, '')) && !LIVE_AT) { mis = await yahooTwQuotes(stocks, today); rtSource = 'Yahoo 奇摩即時'; }
+  const misOk = !!(mis && mis.t00 && mis.t00.price && mis.t00.date === today.replace(/-/g, ''));
+  if (!misOk) console.log('即時報價都連不上，改用 Yahoo（約延遲 20 分鐘）');
 
   // 2. Yahoo（大盤備援；當沖的 5 分 K 一定要用）
   const twii = await yahooIntraday('^TWII');
@@ -114,7 +149,7 @@ function orbLive(bars, atr, longOnly) {
   await L.mapLimit([...stocks.keys()], 4, async (code) => { y[code] = await yahooIntraday(`${code}.${stocks.get(code) === '上櫃' ? 'TWO' : 'TW'}`); });
 
   const taiex = misOk
-    ? { price: mis.t00.price, prev: mis.t00.prev, time: mis.t00.time, source: '證交所即時', date: today }
+    ? { price: mis.t00.price, prev: mis.t00.prev, time: mis.t00.time, source: rtSource, date: today }
     : { price: twii && twii.price, prev: twii && twii.prev, time: twii && twii.time, source: 'Yahoo（約延遲 20 分鐘）', date: twii && twii.date };
   // 昨收一律以證交所官方收盤為準（Yahoo 的昨收常常少一天，例如 12/04 用成 12/02 的收盤）
   if (!misOk) {
@@ -126,7 +161,7 @@ function orbLive(bars, atr, longOnly) {
   const longOnly = !!picks.shortBan;
   const out = {
     date: today, generatedAt: new Date().toISOString(), picksDate: picks.date, taiex,
-    quoteSource: misOk ? '證交所即時' : 'Yahoo（約延遲 20 分鐘）',
+    quoteSource: misOk ? rtSource : 'Yahoo（約延遲 20 分鐘）',
     barsAsOf: Object.values(y).map((v) => v && v.bars.length ? v.bars[v.bars.length - 1].hm : null).filter(Boolean).sort().pop() || null,
     daytrade: dt.map((p) => {
       const atr = (p.x && p.x.atr) || p.atr || Math.abs(p.plan.entry - p.plan.stop) / 0.3; // 和收盤後的正式計算用同一個 ATR
