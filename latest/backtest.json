@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T01:43:07.405Z",
+ "generatedAt": "2026-12-07T01:52:56.139Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-04",
@@ -555,6 +555,94 @@
    "expRet": -1.735,
    "pf": 0.75,
    "hold": 8.5
+  }
+ },
+ "cheap": {
+  "n": 1691,
+  "stats": {
+   "signals": 1691,
+   "n": 1187,
+   "fillRate": 70,
+   "winRate": 47.2,
+   "avgWinR": 1.91,
+   "avgLossR": -1.2,
+   "expR": 0.266,
+   "expRet": 1.455,
+   "pf": 1.42,
+   "hold": 9.1
+  },
+  "long": {
+   "signals": 1691,
+   "n": 1187,
+   "fillRate": 70,
+   "winRate": 47.2,
+   "avgWinR": 1.91,
+   "avgLossR": -1.2,
+   "expR": 0.266,
+   "expRet": 1.455,
+   "pf": 1.42,
+   "hold": 9.1
+  },
+  "beat": 75.2,
+  "baseLongRet": 1.247,
+  "setups": {
+   "sw1": {
+    "stats": {
+     "signals": 1691,
+     "n": 1187,
+     "fillRate": 70,
+     "winRate": 47.2,
+     "avgWinR": 1.91,
+     "avgLossR": -1.2,
+     "expR": 0.266,
+     "expRet": 1.455,
+     "pf": 1.42,
+     "hold": 9.1
+    },
+    "probBeat": 75.2
+   },
+   "sw2": {
+    "stats": {
+     "signals": 0,
+     "n": 0
+    },
+    "probBeat": null
+   },
+   "sw3": {
+    "stats": {
+     "signals": 0,
+     "n": 0
+    },
+    "probBeat": null
+   },
+   "sw4": {
+    "stats": {
+     "signals": 0,
+     "n": 0
+    },
+    "probBeat": null
+   }
+  },
+  "perDay": 4.8,
+  "sw1PerDay": 4.8,
+  "montecarlo": {
+   "runs": 10000,
+   "trades": 100,
+   "ret": {
+    "p5": -2.5,
+    "p25": 14.6,
+    "p50": 28.5,
+    "p75": 44,
+    "p95": 69.7
+   },
+   "mdd": {
+    "p50": 10.1,
+    "p95": 18.9
+   },
+   "probLoss": 6.8,
+   "probDD20": 3.5,
+   "probEdge": 100,
+   "sampleN": 1187
   }
  },
  "swingBeat": 90.5,
