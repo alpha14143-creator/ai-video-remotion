@@ -109,8 +109,9 @@ function evalMessage(fw, today, sent = {}) {
 
 // ---------- 早上：今日10檔 ----------
 function picksMessage(p) {
-  const dt = p.picks.filter((x) => x.kind === 'daytrade').map((x) => x.name), sw = p.picks.filter((x) => x.kind === 'swing').map((x) => x.name);
-  return { title: '📋 今日10檔已更新', body: `當沖：${dt.join('、') || '無'}\n短線：${sw.join('、') || '無'}` };
+  const dt = p.picks.filter((x) => x.kind === 'daytrade').map((x) => x.name), sw = p.picks.filter((x) => x.kind === 'swing' && !x.cheap).map((x) => x.name);
+  const ch = p.picks.filter((x) => x.cheap).map((x) => x.name);
+  return { title: '📋 今日選股已更新', body: `當沖：${dt.join('、') || '無'}\n短線：${sw.join('、') || '無'}${ch.length ? `\n百元內短線：${ch.join('、')}` : ''}` };
 }
 
 async function pushAll(msg) {

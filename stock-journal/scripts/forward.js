@@ -29,7 +29,7 @@ function save() {
   fs.mkdirSync(LATEST, { recursive: true });
   // 以「資料日期」命名：同一份收盤資料（例如週五收盤）在週末、週一早上重跑時會覆蓋成最新一次
   const slim = { date: picks.date, generatedAt: picks.generatedAt, shortBan: !!picks.shortBan, us: picks.us && { available: picks.us.available, predGap: picks.us.predGap },
-    picks: picks.picks.map(({ code, name, market, kind, plan, estOpen, reasons, x }) => ({ code, name, market, kind, plan, estOpen, reasons, atr: x ? x.atr : null })) };
+    picks: picks.picks.map(({ code, name, market, kind, cheap, plan, estOpen, reasons, x }) => ({ code, name, market, kind, cheap: !!cheap, plan, estOpen, reasons, atr: x ? x.atr : null })) };
   fs.writeFileSync(path.join(PICKS_DIR, `${picks.date}.json`), JSON.stringify(slim, null, 1));
   for (const f of LATEST_FILES) if (fs.existsSync(path.join(DATA, f))) fs.copyFileSync(path.join(DATA, f), path.join(LATEST, f));
   console.log(`已記錄 ${picks.date} 收盤後的 ${picks.picks.length} 檔選股`);
@@ -81,7 +81,7 @@ async function evaluate() {
   for (const d of window) {
     const notYet = d.tradeDate === todayTpe && beforeClose;
     const rows = d.picks.map((pk) => {
-      const base = { code: pk.code, name: pk.name, kind: pk.kind, label: pk.plan.label, side: pk.plan.side,
+      const base = { code: pk.code, name: pk.name, kind: pk.kind, cheap: !!pk.cheap, label: pk.plan.label, side: pk.plan.side,
         entry: pk.plan.entry, stop: pk.plan.stop, t1: pk.plan.t1, t2: pk.plan.t2 };
       let r, orb = null;
       if (pk.kind === 'daytrade') {

@@ -287,7 +287,7 @@ if (require.main === module) (async () => {
   for (const [sym] of L.US_SYMBOLS) usPtr[sym] = 0;
   let usDays = 0;
   // 基準：同一個股票池「隨便買」，隔天開盤買進、持有 10 天收盤賣出（扣成本）
-  const base = { long: [], short: [] };
+  const base = { long: [], short: [], cheapLong: [], cheapShort: [] };
 
   for (let i = START; i < twii.length - 1; i++) {
     const D = twii[i].date, N = twii[i + 1].date;
@@ -318,6 +318,7 @@ if (require.main === module) (async () => {
       const o = t.s.bars[jn].open, c = t.s.bars[jn + 9].close;
       base.long.push((c - o - FEE * (o + c) - TAX_SW * c) / o);
       base.short.push((o - c - FEE * (o + c) - TAX_SW * o) / o);
+      if (t.x.last.close <= 100) { base.cheapLong.push(base.long[base.long.length - 1]); base.cheapShort.push(base.short[base.short.length - 1]); }
     }
     for (const variant of ['us', 'nous']) {
       const b = variant === 'us' ? bias : 0;
@@ -328,7 +329,7 @@ if (require.main === module) (async () => {
       for (const c of L.choose(valid)) {
         const p = planOf(c), s = c.t.s, jn = s.idx.get(N);
         if (jn == null) continue; // 隔天沒交易（停牌）
-        const base = { date: N, code: c.code, name: c.t.name, kind: c.kind, setup: p.id, label: p.label, side: p.side, variant, plan: p };
+        const base = { date: N, code: c.code, name: c.t.name, kind: c.kind, cheap: !!c.cheap, setup: p.id, label: p.label, side: p.side, variant, plan: p };
         if (c.kind === 'daytrade') {
           const pe = evalDayDaily(p, s.bars[jn], 'pess'), op = evalDayDaily(p, s.bars[jn], 'opt');
           trades.push({ ...base, ...pe, opt: op });
@@ -372,6 +373,24 @@ if (require.main === module) (async () => {
       .map((t) => ({ date: t.date, code: t.code, name: t.name, side: t.side, setup: t.setup, plan: t.plan, bars: intraday[t.code][t.date] }))));
   }
 
+  // ---------- 百元內短線（另外加選的 5 檔）分開統計，不混進原本 10 檔的成績 ----------
+  const cheapAll = [];
+  for (let k = trades.length - 1; k >= 0; k--) if (trades[k].cheap) cheapAll.unshift(...trades.splice(k, 1));
+  const cheapUs = cheapAll.filter((t) => t.variant === 'us');
+  const filledRet = (l) => l.filter((t) => t.status === 'filled').map((t) => t.ret);
+  const cheapOut = {
+    n: cheapUs.length,
+    stats: stats(cheapUs),
+    long: stats(cheapUs.filter((t) => t.side === 'long')),
+    beat: probBeat(filledRet(cheapUs.filter((t) => t.side === 'long')), avg(base.cheapLong)),
+    baseLongRet: r2(avg(base.cheapLong) * 100, 3),
+    setups: Object.fromEntries(['sw1', 'sw2', 'sw3', 'sw4'].map((id) => {
+      const l = cheapUs.filter((t) => t.setup === id);
+      return [id, { stats: stats(l), probBeat: l.length ? probBeat(filledRet(l), l[0].side === 'short' ? avg(base.cheapShort) : avg(base.cheapLong)) : null }];
+    })),
+    montecarlo: (() => { const Rs = cheapUs.filter((t) => t.status === 'filled').map((t) => t.R); return monteCarlo(Rs); })(),
+  };
+
   // ---------- 彙整 ----------
   const sel = (o) => trades.filter((t) => Object.entries(o).every(([k, v]) => t[k] === v));
   const asOpt = (list) => list.map((t) => ({ ...t, ...t.opt }));
@@ -414,7 +433,7 @@ if (require.main === module) (async () => {
     generatedAt: new Date().toISOString(),
     period: { from, to, days: twii.length - 1 - START, years: r2(years), mid, usDays },
     settings: { feeDiscount: FEE_DISCOUNT, pool: POOL, universe: UNIVERSE, fee: +(FEE * 100).toFixed(4), taxDayTrade: +(TAX_DT * 100).toFixed(2), taxSwing: +(TAX_SW * 100).toFixed(2), risk: RISK * 100, mcRuns: MC_RUNS, orderDays: ORDER_DAYS, maxHold: MAX_HOLD },
-    summary, setups, montecarlo, swingSide: out_swingSide,
+    summary, setups, montecarlo, swingSide: out_swingSide, cheap: cheapOut,
     swingBeat: probBeat(sel({ variant: 'us', kind: 'swing', side: 'long' }).filter((t) => t.status === 'filled').map((t) => t.ret), avg(base.long)),
     baseline: { hold: 10, longRet: r2(avg(base.long) * 100, 3), shortRet: r2(avg(base.short) * 100, 3), longWin: r2(base.long.filter((x) => x > 0).length / base.long.length * 100, 1), n: base.long.length },
     intraday: intra.length ? {
@@ -447,6 +466,9 @@ if (require.main === module) (async () => {
     line('5分K', out.intraday.exact); line('開盤30分突破', out.intraday.orb);
     console.log(`  不是運氣的機率：原本方法 ${out.intraday.exactEdge}%、開盤30分突破 ${out.intraday.orbEdge}%`); line('日K悲觀', out.intraday.dailyPess); line('日K樂觀', out.intraday.dailyOpt);
   }
+  console.log(`【百元內短線（加選 5 檔）】`); line('百元內', cheapOut.stats); line('百元內做多', cheapOut.long);
+  for (const [id, v] of Object.entries(cheapOut.setups)) if (v.stats.n) console.log(`  ${id}：成交 ${v.stats.n}，勝率 ${v.stats.winRate}%，期望值 ${v.stats.expR}R，贏過隨便買百元內股票的把握 ${v.probBeat ?? '-'}%`);
+  console.log(`  百元內做多整體贏過隨便買的把握 ${cheapOut.beat}%（隨便買百元內股票持有 10 天平均 ${cheapOut.baseLongRet}%）`);
   console.log(`【基準：隨便買進持有 10 天】做多平均 ${out.baseline.longRet}%（勝率 ${out.baseline.longWin}%），做空平均 ${out.baseline.shortRet}%`);
   console.log('【蒙地卡羅 10,000 次（每筆風險 1%）】');
   for (const [k, m] of Object.entries(montecarlo)) if (m) console.log(`  ${k}：每 ${m.trades} 筆，報酬 中位數 ${m.ret.p50}%（5%~95%：${m.ret.p5}% ~ ${m.ret.p95}%），虧損機率 ${m.probLoss}%，最大回撤 中位 ${m.mdd.p50}% / 最差 5% ${m.mdd.p95}%，P(優勢) ${m.probEdge}%`);

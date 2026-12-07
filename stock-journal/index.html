@@ -279,7 +279,7 @@
     <div class="card">
       <div class="warn">
         <b>⚠️ 計算方式和風險</b><br>
-        • <b>今日 10 檔</b>：每天早上 7:40，從成交金額前 300 名的上市櫃股票（排除處置股）中，用均線趨勢、波動和量能篩選，選出當沖 5 檔、短線 5 檔。和美股方向一致的股票會加分。<br>
+        • <b>今日 10 檔</b>：每天早上 7:40，從成交金額前 300 名的上市櫃股票（排除處置股）中，用均線趨勢、波動和量能篩選，選出當沖 5 檔、短線 5 檔，另外加選股價 100 元以內的短線 5 檔。和美股方向一致的股票會加分。<br>
         • <b>美股預測</b>：用最近 60 個交易日的資料，算出費半、那斯達克、標普、台積電 ADR 的漲跌和台股開盤跳空的關係，再依相關程度加權平均。美股和台股的關係只有一部分，大漲大跌時常常低估，只能當方向參考。<br>
         • <b>當沖</b>：用昨日高、低、收盤算出支撐和壓力價位，當作進場位置。停損 0.3 個 ATR，停利 1 是 0.5 個 ATR，停利 2 是 1 個 ATR，價格限制在漲跌停內。<br>
         • <b>短線</b>：用 10 / 20 / 60 日線判斷趨勢。停損抓近 10 日的高低點，限制在 1 到 3 個 ATR、最多 8%。停利是停損距離的 2 倍和 3 倍。<br>
@@ -488,8 +488,14 @@ function renderPicks() {
   let html = '';
   if (stale) html += `<div class="warn">⚠️ 台股資料日期是 ${d.date}，已經超過 4 天沒有更新，請確認自動更新是否正常。</div>`;
   if (!d.picks.length) html += `<div class="card"><p class="muted">今天沒有符合條件的股票，建議觀望。</p></div>`;
+  let cheapHead = false;
   d.picks.forEach((pk, i) => {
     if (pickFilter && pk.kind !== pickFilter) return;
+    if (pk.cheap && !cheapHead) {
+      cheapHead = true;
+      html += `<h3 style="margin:18px 4px 8px">💰 加選：短線・股價 100 元以內</h3>
+        <p class="muted small" style="margin:0 4px 10px; line-height:1.6">和上面 10 檔用同一套短線條件，只從股價 100 元以內的股票挑，資金比較小也買得起整張。</p>`;
+    }
     const x = pk.x, chg = (x.last.close - x.prev.close) / x.prev.close * 100;
     const p = enrich(pk.plan, pk.code, pk.name);
     const notes = pk.usNotes || [];
@@ -498,7 +504,7 @@ function renderPicks() {
         <div>
           <div class="rank">#${i + 1} ・ ${esc(pk.market)}</div>
           <div class="name">${esc(pk.code)} ${esc(pk.name)}</div>
-          <div style="margin-top:4px">${kindBadge(pk.kind)} ${pk.kind === 'daytrade' ? '' : `<span class="badge ${p.side === 'long' ? 'b-good' : 'b-bad'}">${p.side === 'long' ? '做多' : '做空'}</span>`}</div>
+          <div style="margin-top:4px">${kindBadge(pk.kind)} ${pk.cheap ? '<span class="badge b-mid">💰 百元內</span> ' : ''}${pk.kind === 'daytrade' ? '' : `<span class="badge ${p.side === 'long' ? 'b-good' : 'b-bad'}">${p.side === 'long' ? '做多' : '做空'}</span>`}</div>
         </div>
         <div class="px"><div class="muted small">昨收</div><b class="${cls(chg)}">${pxFmt(x.last.close)}</b><div class="small ${cls(chg)}">${signed(chg,2)}%</div>
           ${pk.estOpen ? `<div class="small" style="margin-top:4px">預估開 <b class="${cls(pk.estOpen - x.last.close)}">${pxFmt(pk.estOpen)}</b></div>` : ''}</div>
@@ -974,6 +980,8 @@ function pickBacktestLine(planId) {
 function confidenceOf(pk) {
   if (!btData) return null;
   if (pk.kind === 'daytrade') return btData.intraday ? btData.intraday.orbEdge : null;
+  // 百元內加選：用百元內股票自己的回測（和隨便買百元內股票比）
+  if (pk.cheap) { const c = btData.cheap && btData.cheap.setups[pk.plan.id]; return c ? c.probBeat : null; }
   const s = btData.setups.find(x => x.id === pk.plan.id);
   return s ? s.probBeat : null;
 }
@@ -985,7 +993,7 @@ function confLine(pk) {
   return `<div style="margin-top:8px">${c >= 80
     ? `<span class="badge b-good">✅ 建議・把握 ${fmt(c, 0)}%</span>`
     : `<span class="badge b-mid">👀 只觀察・把握 ${fmt(c, 0)}%</span>`}
-    <span class="muted small">${pk.kind === 'daytrade' ? '開盤突破法過去 60 天的表現' : '過去 1.5 年這種方法贏過隨便買的機率'}</span></div>`;
+    <span class="muted small">${pk.kind === 'daytrade' ? '開盤突破法過去 60 天的表現' : pk.cheap ? '過去 1.5 年百元內股票用這種方法，贏過隨便買百元內股票的機率' : '過去 1.5 年這種方法贏過隨便買的機率'}</span></div>`;
 }
 function orbCard(pk) {
   const A = pk.x.atr, ban = picksData && picksData.shortBan;
@@ -1211,7 +1219,7 @@ function fwTradeRow(r) {
     ? `🔄 <b class="${cls(m)}">${ntd(m)}</b> <span class="muted small">持有第 ${(r.hold || 0) + 1} 天・尚未出場</span>`
     : `${m > 0 ? '✅' : '❌'} <b class="${cls(m)}">${ntd(m)}</b> <span class="muted small">${REASON[r.reason] || ''}</span>`;
   return `<div class="trade">
-    <div class="r1"><b>${esc(r.code)} ${esc(r.name)}</b> <span class="badge ${short ? 'b-bad' : 'b-good'}">${short ? '做空' : '做多'}</span></div>
+    <div class="r1"><b>${esc(r.code)} ${esc(r.name)}</b> <span class="badge ${short ? 'b-bad' : 'b-good'}">${short ? '做空' : '做多'}</span>${r.cheap ? ' <span class="badge b-mid">💰 百元內</span>' : ''}</div>
     <div class="r2">${flow}${qty ? ` ・ ${qty >= 1000 && qty % 1000 === 0 ? `${qty / 1000} 張` : `${fmt(qty)} 股`}` : ''}</div>
     <div style="margin-top:4px">${res}</div>
   </div>`;
@@ -1336,8 +1344,8 @@ function healthChecks() {
   else add('wait', '美股資料', `目前是 ${mmdd(usDate)} 收盤；${mmdd(picksData.date)} 晚上的美股還沒收盤`);
   if (us && us.available) add('pass', '開盤預估', `${signed(us.predGap, 2)}%（約 ${fmt(us.predIndex)} 點）`);
   else add('wait', '開盤預估', (us && us.reason) || '暫時沒有');
-  const n = picksData.picks.length;
-  add(n === 10 ? 'pass' : 'warn', '今日選股', `${n} 檔${n < 10 ? '（符合條件的股票不夠 10 檔）' : ''}`);
+  const n = picksData.picks.filter(p => !p.cheap).length, nc = picksData.picks.filter(p => p.cheap).length;
+  add(n === 10 ? 'pass' : 'warn', '今日選股', `${n} 檔${n < 10 ? '（符合條件的股票不夠 10 檔）' : ''}＋百元內短線 ${nc} 檔`);
   if (fwData) {
     const fg = tpe(new Date(fwData.generatedAt));
     const last = fwData.days.length ? mmdd(fwData.days[0].tradeDate) : '尚未開始';
