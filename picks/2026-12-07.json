@@ -1,6 +1,6 @@
 {
  "date": "2026-12-07",
- "generatedAt": "2026-12-07T07:52:10.125Z",
+ "generatedAt": "2026-12-07T08:18:34.030Z",
  "shortBan": true,
  "us": {
   "available": false
@@ -149,6 +149,34 @@
    "atr": 41.86
   },
   {
+   "code": "6690",
+   "name": "安碁資訊",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 308.50 時買進",
+    "entry": 309,
+    "stop": 284,
+    "t1": 358,
+    "t2": 383,
+    "valid": true,
+    "rr": 1.96
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 3.8 倍",
+    "RSI 76"
+   ],
+   "atr": 20.71
+  },
+  {
    "code": "3661",
    "name": "世芯-KY",
    "market": "上市",
@@ -261,34 +289,6 @@
    "atr": 6.81
   },
   {
-   "code": "3293",
-   "name": "鈊象",
-   "market": "上櫃",
-   "kind": "swing",
-   "cheap": false,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "拉回到 10 日線附近 799.00 不破時分批買進",
-    "entry": 799,
-    "stop": 760,
-    "t1": 877,
-    "t2": 916,
-    "valid": true,
-    "rr": 2
-   },
-   "estOpen": null,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 +0.1 個 ATR",
-    "RSI 54"
-   ],
-   "atr": 28
-  },
-  {
    "code": "2453",
    "name": "凌群",
    "market": "上市",
@@ -373,6 +373,34 @@
    "atr": 4.15
   },
   {
+   "code": "6148",
+   "name": "驊宏資",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 49.90 不破時分批買進",
+    "entry": 49.9,
+    "stop": 45.9,
+    "t1": 57.8,
+    "t2": 61.8,
+    "valid": true,
+    "rr": 1.97
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.4 個 ATR",
+    "RSI 44"
+   ],
+   "atr": 5.7
+  },
+  {
    "code": "2468",
    "name": "華經",
    "market": "上市",
@@ -399,34 +427,6 @@
     "RSI 49"
    ],
    "atr": 7.9
-  },
-  {
-   "code": "6112",
-   "name": "邁達特",
-   "market": "上市",
-   "kind": "swing",
-   "cheap": true,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "拉回到 10 日線附近 47.20 不破時分批買進",
-    "entry": 47.2,
-    "stop": 43.4,
-    "t1": 54.7,
-    "t2": 58.5,
-    "valid": true,
-    "rr": 1.97
-   },
-   "estOpen": null,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 +0.6 個 ATR",
-    "RSI 47"
-   ],
-   "atr": 4.7
   }
  ]
 }
