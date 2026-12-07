@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T23:41:46.214Z",
+ "generatedAt": "2026-12-07T01:40:44.630Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-04",
@@ -566,7 +566,7 @@
   "n": 103897
  },
  "intraday": {
-  "from": "2026-10-10",
+  "from": "2026-10-11",
   "n": 190,
   "exact": {
    "signals": 190,
@@ -610,10 +610,10 @@
    "avgWinR": 0.55,
    "avgLossR": -0.53,
    "expR": -0.023,
-   "expRet": -0.132,
+   "expRet": -0.134,
    "pf": 0.92
   },
-  "orbEdge": 34.8
+  "orbEdge": 34.5
  },
  "reasons": {
   "daytrade": {
