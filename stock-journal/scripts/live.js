@@ -123,9 +123,18 @@ function orbLive(bars, atr, longOnly) {
 }
 
 (async () => {
-  const picks = readJson('picks.json'), fw = readJson('forward.json');
+  let picks = readJson('picks.json');
+  const fw = readJson('forward.json');
   if (!picks) throw new Error('讀不到 data/picks.json');
   const today = nowTpe().slice(0, 10);
+  // 收盤後重新選股時，picks.json 會變成「明天」的選股（資料日期＝今天）。
+  // 盤中即時一定要用「今天」的選股：改讀實盤追蹤紀錄裡，資料日期在今天之前的最新一份
+  if (picks.date >= today) {
+    const dir = path.join(process.env.TRACK_DIR || path.join(__dirname, '..', '..', 'track'), 'picks');
+    const f = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x) && x.slice(0, 10) < today).sort().pop() : null;
+    if (!f) { console.log(`picks.json 是 ${picks.date} 收盤後選的（明天用），找不到今天的選股，不計算當沖`); picks = { ...picks, picks: [] }; }
+    else { console.log(`picks.json 是明天的選股，改用今天的選股（${f}）`); picks = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); }
+  }
   const dt = picks.picks.filter((p) => p.kind === 'daytrade');
   // 短線持有中的部位（之前的交易日進場、還沒出場）
   const swingOpen = [];

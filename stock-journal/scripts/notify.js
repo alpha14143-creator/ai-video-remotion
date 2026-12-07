@@ -167,6 +167,7 @@ if (require.main === module) (async () => {
   } else if (cmd === 'live') {
     const lv = readJson(path.join(DATA, 'live.json'));
     if (!lv || lv.date !== today) { console.log('沒有今天的盤中資料'); return; }
+    if (lv.picksDate >= lv.date) { console.log('盤中資料用的不是今天的選股，不通知'); return; }
     const ev = liveEvents(lv, sent).filter((e) => !sent[e.key]);
     // 已經進場的就不用再提醒「可能突破」
     const fresh = ev.filter((e) => !(e.key.endsWith('|brk') && sent[e.key.replace('|brk', '|entry')]));
