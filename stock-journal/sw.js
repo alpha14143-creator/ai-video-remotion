@@ -4,6 +4,14 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
+// 網頁和資料每次都向伺服器確認有沒有新版（GitHub Pages 預設會讓手機保留舊版 10 分鐘）
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // 用網址重新發出（換頁的請求不能直接加設定）；失敗就照原本方式抓
+  e.respondWith(fetch(req.url, { cache: 'no-cache' }).catch(() => fetch(req)));
+});
+
 self.addEventListener('push', (e) => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch { m = { body: e.data ? e.data.text() : '' }; }
