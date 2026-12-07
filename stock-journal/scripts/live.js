@@ -131,7 +131,8 @@ function orbLive(bars, atr, longOnly) {
     daytrade: dt.map((p) => {
       const atr = (p.x && p.x.atr) || p.atr || Math.abs(p.plan.entry - p.plan.stop) / 0.3; // 和收盤後的正式計算用同一個 ATR
       const o = orbLive(y[p.code] && y[p.code].bars, atr, longOnly);
-      return { code: p.code, name: p.name, market: p.market, lastPrice: r2(lastPx(p.code)), ...o };
+      const q = misOk && mis[p.code]; // 證交所即時：今天到目前為止的最高、最低價（給即時通知用）
+      return { code: p.code, name: p.name, market: p.market, lastPrice: r2(lastPx(p.code)), rtHigh: q ? r2(q.high) : null, rtLow: q ? r2(q.low) : null, ...o };
     }),
     swing: swingOpen.map((r) => ({ code: r.code, name: r.name, side: r.side, label: r.label, fill: r.fill, stop: r.stop, t1: r.t1, t2: r.t2,
       entry: r.entry, tradeDate: r.tradeDate, lastPrice: r2(lastPx(r.code)) })),
