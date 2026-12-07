@@ -128,6 +128,7 @@
       <button data-k="" class="on">全部</button>
       <button data-k="daytrade">當沖</button>
       <button data-k="swing">短線</button>
+      <button data-k="cheap">百元內</button>
     </div>
     <div id="picksBox"><div class="spinner">載入中…</div></div>
   </section>
@@ -488,9 +489,11 @@ function renderPicks() {
   let html = '';
   if (stale) html += `<div class="warn">⚠️ 台股資料日期是 ${d.date}，已經超過 4 天沒有更新，請確認自動更新是否正常。</div>`;
   if (!d.picks.length) html += `<div class="card"><p class="muted">今天沒有符合條件的股票，建議觀望。</p></div>`;
+  else if (pickFilter === 'cheap' && !d.picks.some(p => p.cheap)) html += `<div class="card"><p class="muted">今天沒有符合條件的百元內短線股票。</p></div>`;
   let cheapHead = false;
   d.picks.forEach((pk, i) => {
-    if (pickFilter && pk.kind !== pickFilter) return;
+    // 篩選：短線＝原本 5 檔；百元內＝加選的 5 檔
+    if (pickFilter === 'cheap' ? !pk.cheap : pickFilter === 'swing' ? (pk.kind !== 'swing' || pk.cheap) : (pickFilter && pk.kind !== pickFilter)) return;
     if (pk.cheap && !cheapHead) {
       cheapHead = true;
       html += `<h3 style="margin:18px 4px 8px">💰 加選：短線・股價 100 元以內</h3>
