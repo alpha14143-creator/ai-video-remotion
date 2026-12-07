@@ -335,11 +335,15 @@ function choose(cands) {
   take(dt, N_DAYTRADE);
   take(sw, N_SWING);
   take([...dt, ...sw].sort(byScore), total - picked.length); // 某一類不夠時，用另一類補滿
-  // 另外加選：股價 100 元以內的短線 5 檔（和上面 10 檔不重複；不夠就少選，不拿其他的補）
+  // 另外加選：股價 100 元以內的短線 5 檔（和上面 10 檔不重複）
+  // 回測（百元內股票）：拉回買（sw1）贏過隨便買的把握約 90%，突破買只有約 20%、做空會賠
+  // → 先選拉回買，不夠 5 檔才用突破買補（網頁會標「只觀察」）；不選做空
+  const pref = (c) => (c.planId === 'sw1' ? 0 : c.planId === 'sw2' ? 1 : 9);
+  const cheap = sw.filter((c) => c.price <= CHEAP_MAX && pref(c) < 9).sort((a, b) => pref(a) - pref(b) || b.score - a.score);
   let n = 0;
-  for (const c of sw) {
+  for (const c of cheap) {
     if (n >= N_CHEAP) break;
-    if (used.has(c.code) || !(c.price <= CHEAP_MAX)) continue;
+    if (used.has(c.code)) continue;
     picked.push({ ...c, cheap: true }); used.add(c.code); n++;
   }
   return picked;

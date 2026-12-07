@@ -388,6 +388,8 @@ if (require.main === module) (async () => {
       const l = cheapUs.filter((t) => t.setup === id);
       return [id, { stats: stats(l), probBeat: l.length ? probBeat(filledRet(l), l[0].side === 'short' ? avg(base.cheapShort) : avg(base.cheapLong)) : null }];
     })),
+    perDay: r2(cheapUs.length / new Set(cheapUs.map((t) => t.date)).size, 1),
+    sw1PerDay: r2(cheapUs.filter((t) => t.setup === 'sw1').length / new Set(cheapUs.map((t) => t.date)).size, 1),
     montecarlo: (() => { const Rs = cheapUs.filter((t) => t.status === 'filled').map((t) => t.R); return monteCarlo(Rs); })(),
   };
 
@@ -468,6 +470,8 @@ if (require.main === module) (async () => {
   }
   console.log(`【百元內短線（加選 5 檔）】`); line('百元內', cheapOut.stats); line('百元內做多', cheapOut.long);
   for (const [id, v] of Object.entries(cheapOut.setups)) if (v.stats.n) console.log(`  ${id}：成交 ${v.stats.n}，勝率 ${v.stats.winRate}%，期望值 ${v.stats.expR}R，贏過隨便買百元內股票的把握 ${v.probBeat ?? '-'}%`);
+  console.log(`  平均每天選出 ${cheapOut.perDay} 檔（其中拉回買 ${cheapOut.sw1PerDay} 檔）`);
+  if (cheapOut.montecarlo) console.log(`  蒙地卡羅：每 ${cheapOut.montecarlo.trades} 筆報酬中位數 ${cheapOut.montecarlo.ret.p50}%，虧損機率 ${cheapOut.montecarlo.probLoss}%，P(優勢) ${cheapOut.montecarlo.probEdge}%`);
   console.log(`  百元內做多整體贏過隨便買的把握 ${cheapOut.beat}%（隨便買百元內股票持有 10 天平均 ${cheapOut.baseLongRet}%）`);
   console.log(`【基準：隨便買進持有 10 天】做多平均 ${out.baseline.longRet}%（勝率 ${out.baseline.longWin}%），做空平均 ${out.baseline.shortRet}%`);
   console.log('【蒙地卡羅 10,000 次（每筆風險 1%）】');
