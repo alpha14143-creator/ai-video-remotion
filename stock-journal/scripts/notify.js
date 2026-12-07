@@ -114,10 +114,14 @@ function picksMessage(p) {
 }
 
 async function pushAll(msg) {
-  let subs = process.env.PUSH_SUBSCRIPTION;
-  if (!subs) { console.log('還沒設定 PUSH_SUBSCRIPTION（手機的通知代碼），跳過通知'); return false; }
-  subs = JSON.parse(subs);
-  if (!Array.isArray(subs)) subs = [subs];
+  // 每支手機一個 Secret：PUSH_SUBSCRIPTION、PUSH_SUBSCRIPTION_2、PUSH_SUBSCRIPTION_3
+  const subs = [];
+  for (const name of ['PUSH_SUBSCRIPTION', 'PUSH_SUBSCRIPTION_2', 'PUSH_SUBSCRIPTION_3']) {
+    const v = (process.env[name] || '').trim();
+    if (!v) continue;
+    try { const j = JSON.parse(v); subs.push(...(Array.isArray(j) ? j : [j])); } catch (e) { console.log(`${name} 格式不對（請重新複製通知代碼）：${e.message}`); }
+  }
+  if (!subs.length) { console.log('還沒設定 PUSH_SUBSCRIPTION（手機的通知代碼），跳過通知'); return false; }
   let ok = 0;
   for (const s of subs) {
     try { await W.send(s, { ...msg, url: 'https://alpha14143-creator.github.io/ai-video-remotion/stock-journal/' }); ok++; } catch (e) { console.log(e.message); }

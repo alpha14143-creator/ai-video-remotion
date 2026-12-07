@@ -1500,7 +1500,7 @@ async function renderPush(code) {
         <p style="line-height:1.7"><b>最後一步（只要做一次）</b>：把下面的「通知代碼」存到 GitHub，系統才知道要通知這支手機。</p>
         <ol style="line-height:1.8; padding-left:20px; margin:0 0 8px">
           <li>按「複製通知代碼」</li>
-          <li>按「打開 GitHub 設定」，Name 填 <code>PUSH_SUBSCRIPTION</code>，Secret 貼上剛剛複製的代碼，按「Add secret」</li>
+          <li>按「打開 GitHub 設定」，Name 填 <code>PUSH_SUBSCRIPTION</code>（第 2 支手機填 <code>PUSH_SUBSCRIPTION_2</code>、第 3 支填 <code>PUSH_SUBSCRIPTION_3</code>），Secret 貼上剛剛複製的代碼，按「Add secret」</li>
         </ol>
         <textarea id="pushCode" readonly style="width:100%; height:70px; font-size:11px">${esc(json)}</textarea>
         <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap">

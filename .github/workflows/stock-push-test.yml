@@ -20,10 +20,12 @@ jobs:
           node-version: 20
       - name: 送出測試通知
         run: |
-          if [ -z "$PUSH_SUBSCRIPTION" ]; then
+          if [ -z "$PUSH_SUBSCRIPTION$PUSH_SUBSCRIPTION_2$PUSH_SUBSCRIPTION_3" ]; then
             echo "::error::還沒設定 PUSH_SUBSCRIPTION：請到網頁「設定」→「手機通知」複製通知代碼，存到 GitHub Secrets"
             exit 1
           fi
           node stock-journal/scripts/notify.js test
         env:
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          PUSH_SUBSCRIPTION_2: ${{ secrets.PUSH_SUBSCRIPTION_2 }}
+          PUSH_SUBSCRIPTION_3: ${{ secrets.PUSH_SUBSCRIPTION_3 }}

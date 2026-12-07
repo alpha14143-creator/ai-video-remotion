@@ -2,6 +2,30 @@
  "note": "Claude 每次修改或檢查時做的測試紀錄，最新的放最上面。result：pass＝通過、warn＝通過但要注意、fail＝失敗",
  "entries": [
   {
+   "date": "2026-12-07",
+   "title": "手機通知：最多 3 支手機都能收到",
+   "tests": [
+    {
+     "name": "兩支手機同時通知",
+     "method": "用兩支假手機（各自產生自己的金鑰）同時接收並解密",
+     "result": "pass",
+     "detail": "兩支都收到，內容正確、簽章正確"
+    },
+    {
+     "name": "其中一支代碼壞掉",
+     "method": "第 2 支手機的代碼故意填錯",
+     "result": "pass",
+     "detail": "會提示「格式不對，請重新複製」，第 1 支照常收到通知"
+    },
+    {
+     "name": "只設定第 2 支",
+     "method": "只填 PUSH_SUBSCRIPTION_2",
+     "result": "pass",
+     "detail": "照常送出"
+    }
+   ]
+  },
+  {
    "date": "2026-12-06",
    "title": "手機通知：測試交易進場、停利、出場時跳通知",
    "tests": [

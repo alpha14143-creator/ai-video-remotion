@@ -84,6 +84,8 @@ jobs:
         continue-on-error: true
         env:
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          PUSH_SUBSCRIPTION_2: ${{ secrets.PUSH_SUBSCRIPTION_2 }}
+          PUSH_SUBSCRIPTION_3: ${{ secrets.PUSH_SUBSCRIPTION_3 }}
       - name: 收盤評估、抓開盤區間：沿用早上的資料
         if: env.EVAL_ONLY == 'true' || env.ORB_ONLY == 'true' || env.LIVE_ONLY == 'true'
         run: node stock-journal/scripts/forward.js restore
@@ -96,6 +98,8 @@ jobs:
         continue-on-error: true
         env:
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          PUSH_SUBSCRIPTION_2: ${{ secrets.PUSH_SUBSCRIPTION_2 }}
+          PUSH_SUBSCRIPTION_3: ${{ secrets.PUSH_SUBSCRIPTION_3 }}
       - name: 抓開盤 30 分鐘最高最低價
         if: env.ORB_ONLY == 'true'
         run: |
@@ -111,6 +115,8 @@ jobs:
         continue-on-error: true
         env:
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          PUSH_SUBSCRIPTION_2: ${{ secrets.PUSH_SUBSCRIPTION_2 }}
+          PUSH_SUBSCRIPTION_3: ${{ secrets.PUSH_SUBSCRIPTION_3 }}
 
       - name: 儲存實盤追蹤紀錄
         run: |
