@@ -95,7 +95,7 @@ export default {
         httpMetadata: { contentType: "application/json; charset=utf-8", cacheControl: "no-store, max-age=0" } });
       return json({ ok: true, notice });
     }
-    if (url.pathname === "/" && request.method === "GET") {
+    if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") {
       return new Response(PAGE.replace("__MSG__", "").replace("__EMAIL__", auth.email), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
