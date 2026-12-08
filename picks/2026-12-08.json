@@ -1,9 +1,10 @@
 {
  "date": "2026-12-08",
- "generatedAt": "2026-12-08T10:58:01.679Z",
+ "generatedAt": "2026-12-08T23:40:47.123Z",
  "shortBan": true,
  "us": {
-  "available": false
+  "available": true,
+  "predGap": 0.25
  },
  "picks": [
   {
@@ -26,13 +27,41 @@
     "valid": true,
     "rr": 1.29
    },
-   "estOpen": null,
+   "estOpen": 2135,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.6%",
-    "20 日均成交 910 億"
+    "20 日均成交 908 億"
    ],
    "atr": 97.5
+  },
+  {
+   "code": "1477",
+   "name": "聚陽",
+   "market": "上市",
+   "kind": "daytrade",
+   "cheap": false,
+   "plan": {
+    "id": "dt1",
+    "label": "做多・突破",
+    "side": "long",
+    "when": "價格站上 282.00（壓力位）並且量增時買進",
+    "entry": 282,
+    "stop": 279,
+    "t1": 287,
+    "t2": 292.5,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.67
+   },
+   "estOpen": 274,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 3.8%",
+    "20 日均成交 6.7 億"
+   ],
+   "atr": 10.54
   },
   {
    "code": "2891",
@@ -54,7 +83,7 @@
     "valid": true,
     "rr": 1.5
    },
-   "estOpen": null,
+   "estOpen": 61.8,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 5.9%",
@@ -82,12 +111,12 @@
     "valid": true,
     "rr": 1.43
    },
-   "estOpen": null,
+   "estOpen": 152,
    "reasons": [
     "多頭趨勢，月線向上",
     "每日波動 7.2%",
     "20 日均成交 10.5 億",
-    "近 5 日量增 1.9 倍"
+    "近 5 日量增 1.8 倍"
    ],
    "atr": 10.89
   },
@@ -111,41 +140,13 @@
     "valid": true,
     "rr": 1.42
    },
-   "estOpen": null,
+   "estOpen": 32.05,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 5.6%",
     "20 日均成交 27.7 億"
    ],
    "atr": 1.79
-  },
-  {
-   "code": "2882",
-   "name": "國泰金",
-   "market": "上市",
-   "kind": "daytrade",
-   "cheap": false,
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 96.60（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 96.6,
-    "stop": 98.2,
-    "t1": 93.9,
-    "t2": 91.2,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.69
-   },
-   "estOpen": null,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 5.7%",
-    "20 日均成交 48.2 億"
-   ],
-   "atr": 5.4
   },
   {
    "code": "4916",
@@ -167,7 +168,7 @@
     "valid": true,
     "rr": 1.99
    },
-   "estOpen": null,
+   "estOpen": 108,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
@@ -195,69 +196,13 @@
     "valid": true,
     "rr": 1.88
    },
-   "estOpen": null,
+   "estOpen": 1620,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
     "RSI 53"
    ],
    "atr": 163.21
-  },
-  {
-   "code": "2480",
-   "name": "敦陽科",
-   "market": "上市",
-   "kind": "swing",
-   "cheap": false,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "拉回到 10 日線附近 186.00 不破時分批買進",
-    "entry": 186,
-    "stop": 171,
-    "t1": 215.5,
-    "t2": 230.5,
-    "valid": true,
-    "rr": 1.97
-   },
-   "estOpen": null,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 +0.2 個 ATR",
-    "RSI 53"
-   ],
-   "atr": 12.32
-  },
-  {
-   "code": "2453",
-   "name": "凌群",
-   "market": "上市",
-   "kind": "swing",
-   "cheap": false,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "拉回到 10 日線附近 61.40 不破時分批買進",
-    "entry": 61.4,
-    "stop": 56.4,
-    "t1": 71.1,
-    "t2": 76,
-    "valid": true,
-    "rr": 1.94
-   },
-   "estOpen": null,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 +0.2 個 ATR",
-    "RSI 58"
-   ],
-   "atr": 4.89
   },
   {
    "code": "2603",
@@ -279,7 +224,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": null,
+   "estOpen": 260,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
@@ -292,7 +237,7 @@
    "name": "敬鵬",
    "market": "上市",
    "kind": "swing",
-   "cheap": true,
+   "cheap": false,
    "plan": {
     "id": "sw1",
     "label": "做多・拉回買",
@@ -307,7 +252,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": null,
+   "estOpen": 67.8,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
@@ -320,7 +265,7 @@
    "name": "宣德",
    "market": "上櫃",
    "kind": "swing",
-   "cheap": true,
+   "cheap": false,
    "plan": {
     "id": "sw1",
     "label": "做多・拉回買",
@@ -335,7 +280,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": null,
+   "estOpen": 30.85,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
@@ -363,7 +308,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": null,
+   "estOpen": 60.1,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.5 個 ATR",
@@ -391,7 +336,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": null,
+   "estOpen": 74,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.1 個 ATR",
@@ -419,7 +364,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": null,
+   "estOpen": 64.4,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.7 個 ATR",
