@@ -1,13 +1,13 @@
 {
  "date": "2026-12-08",
- "generatedAt": "2026-12-08T08:38:52.923Z",
+ "generatedAt": "2026-12-08T10:58:01.679Z",
  "market": {
   "close": 38976.81,
   "chg": 0.23,
   "trend": "空頭（收盤 < 月線 < 季線，月線向下）",
   "date": "2026-12-08",
-  "up": 185,
-  "down": 103,
+  "up": 188,
+  "down": 100,
   "upTrendPct": 10,
   "universe": 300
  },
@@ -49,7 +49,7 @@
     "chg": -4.91
    }
   ],
-  "fx": 32.95,
+  "fx": 32.93,
   "twDate": "2026-12-08",
   "window": 60,
   "models": [
@@ -96,7 +96,7 @@
  },
  "shortBan": true,
  "candidates": {
-  "daytrade": 55,
+  "daytrade": 54,
   "swing": 137
  },
  "picks": [
