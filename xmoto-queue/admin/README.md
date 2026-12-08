@@ -1,6 +1,8 @@
 # Xmoto 店長後台（手機切換暫停／公告）
 
-網址：https://xmoto-admin.nansimpledesign-studio.workers.dev（之後可改成 admin.xmotofy.com）
+網址：https://admin.xmotofy.com（舊網址 https://xmoto-admin.nansimpledesign-studio.workers.dev 也可用）
+
+注意：xmotofy.com 的「首頁」轉址規則會把 admin 的 / 轉成 /index.html，所以後台兩個路徑都接受。
 
 ```
 手機 → Cloudflare Access（Cloudflare 帳戶成員才能進）→ Worker（再驗證 JWT＋Email 白名單）→ R2 notice.json → 客人網頁 30 秒內更新
