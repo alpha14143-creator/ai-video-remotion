@@ -3,7 +3,7 @@
 
 const NOTICE_KEY = "notice.json";
 const STATUS_KEY = "status.json";
-const PUBLIC_URL = "https://pub-f84e602f02924e6e8d238fe4ef0f3752.r2.dev/index.html";
+const PUBLIC_URL = "https://xmotofy.com/";
 
 let jwksCache = { at: 0, keys: [] };
 

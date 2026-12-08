@@ -4,7 +4,7 @@ info:
   description: 查詢 Xmoto 全自動洗機車（豐原中正店）洗車機是否使用中、現場等待台數，以及店家公告（暫停服務等）。
   version: "1.0"
 servers:
-  - url: https://pub-f84e602f02924e6e8d238fe4ef0f3752.r2.dev
+  - url: https://xmotofy.com
 paths:
   /status.json:
     get:

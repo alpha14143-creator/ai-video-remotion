@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "url": "=https://pub-f84e602f02924e6e8d238fe4ef0f3752.r2.dev/status.json?t={{ Date.now() }}",
+        "url": "=https://xmotofy.com/status.json?t={{ Date.now() }}",
         "options": {
           "timeout": 15000,
           "response": {

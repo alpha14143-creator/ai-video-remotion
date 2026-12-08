@@ -3,6 +3,7 @@ name = "xmoto-admin"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
+routes = [{ pattern = "admin.xmotofy.com", custom_domain = true }]
 
 [[r2_buckets]]
 binding = "BUCKET"

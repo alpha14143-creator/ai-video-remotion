@@ -26,8 +26,8 @@ n8n → 右上角「⋯」或「+」→ **Import from File** → 選 `upload-web
 只有看到 ✅ 才算完成。出現 404 時，先到 R2 後台確認檔案位置，不要重複上傳。
 
 成功後兩個檔案會在：
-- 示範版：https://pub-f84e602f02924e6e8d238fe4ef0f3752.r2.dev/preview.html
-- 正式版：https://pub-f84e602f02924e6e8d238fe4ef0f3752.r2.dev/index.html（等店內電腦開始上傳 status.json 後才會有數字）
+- 示範版：https://xmotofy.com/preview.html
+- 正式版：https://xmotofy.com/（等店內電腦開始上傳 status.json 後才會有數字）
 
 要換資料夾名稱，改「準備網頁檔案」節點第一行的 `FOLDER`；店內電腦 `config.json` 的 `r2.key` 也要改成同一個資料夾。
 網頁有修改時，請 Claude 重新產生這個流程檔再匯入執行即可。
