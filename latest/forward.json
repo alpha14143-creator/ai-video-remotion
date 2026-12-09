@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T11:29:57.060Z",
+ "generatedAt": "2026-12-09T21:46:59.210Z",
  "window": 20,
  "start": "2026-11-23",
  "progress": 13,
@@ -17,22 +17,22 @@
    "pf": 0.83
   },
   "swing": {
-   "signals": 42,
-   "n": 20,
-   "fillRate": 48,
-   "winRate": 40,
-   "avgWinR": 2.09,
+   "signals": 43,
+   "n": 21,
+   "fillRate": 49,
+   "winRate": 42.9,
+   "avgWinR": 2.42,
    "avgLossR": -1.42,
-   "expR": -0.018,
-   "expRet": -0.556,
-   "pf": 0.98,
+   "expR": 0.224,
+   "expRet": 1.428,
+   "pf": 1.28,
    "hold": 2.8
   },
   "swingOpen": {
-   "n": 30,
-   "R": 6.57
+   "n": 29,
+   "R": 6.94
   },
-  "totalR": -2.33
+  "totalR": 2.73
  },
  "backtest": {
   "daytradeExpR": -0.198,
@@ -1174,14 +1174,23 @@
      "stop": 31.7,
      "t1": 39.95,
      "t2": 42.75,
-     "status": "open",
-     "R": -0.37,
-     "ret": -2.98,
-     "reason": "open",
+     "status": "filled",
+     "R": 5.06,
+     "ret": 41.1,
+     "reason": "t2",
      "hold": 2,
      "fill": 34.5,
-     "exits": null,
-     "lastClose": 33.6,
+     "exits": [
+      {
+       "px": 48.86,
+       "w": 0.5
+      },
+      {
+       "px": 48.86,
+       "w": 0.5
+      }
+     ],
+     "lastClose": null,
      "orb": null
     },
     {
