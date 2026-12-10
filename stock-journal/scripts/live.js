@@ -4,13 +4,14 @@
 // 資料來源（依序嘗試）：
 //   1. 證交所即時報價（約 5 秒更新）—— 能不能連得上要看執行的主機
 //   2. Yahoo（約延遲 20 分鐘）
-// 開盤突破法的進出場要看「走勢的先後順序」，只能用 Yahoo 的 5 分 K 判斷（延遲約 20 分鐘）；
-// 已經進場、還沒出場的部位，用最新的價格（證交所即時優先）估算目前賺賠。
+// 開盤突破法的進出場：有即時報價時用每次更新的即時最高／最低／現價判斷（rt-orb.js，約 5 分鐘內通知）；
+// 即時報價連不上或 09:30 附近漏掉更新時，才改用 Yahoo 的 5 分 K（延遲約 20 分鐘）。
 
 const fs = require('fs');
 const path = require('path');
 const L = require('./daily-picks.js');
 const A = require('./account.js');
+const RT = require('./rt-orb.js');
 
 const DATA = path.join(__dirname, '..', 'data');
 const UA = { 'User-Agent': 'Mozilla/5.0', Referer: 'https://mis.twse.com.tw/stock/fibest.jsp', 'Accept-Language': 'zh-TW' };
@@ -170,13 +171,26 @@ function orbLive(bars, atr, longOnly) {
   const lastPx = (code) => (misOk && mis[code] && mis[code].price) || (y[code] && y[code].price) || null;
 
   const longOnly = !!picks.shortBan;
+  // 即時版開盤突破：讀上次的狀態、加上這次的即時報價（狀態存在 stock-data 的 latest/rt-state.json）
+  const TRACK = process.env.TRACK_DIR || path.join(__dirname, '..', '..', 'track');
+  const RT_FILE = path.join(TRACK, 'latest', 'rt-state.json');
+  let rtState = null;
+  try { rtState = JSON.parse(fs.readFileSync(RT_FILE, 'utf8')); } catch {}
+  if (!rtState || rtState.date !== today || rtState.picksDate !== picks.date) rtState = { date: today, picksDate: picks.date, stocks: {} };
+  const nowHms = nowTpe().slice(11, 19);
+  const atrOf = (p) => (p.x && p.x.atr) || p.atr || Math.abs(p.plan.entry - p.plan.stop) / 0.3; // 和收盤後的正式計算用同一個 ATR
+  if (misOk && !LIVE_AT) {
+    for (const p of dt) rtState.stocks[p.code] = RT.stepRtOrb(rtState.stocks[p.code] || {}, mis[p.code], atrOf(p), nowHms, longOnly);
+    rtState.updatedAt = nowHms;
+    if (fs.existsSync(TRACK)) { fs.mkdirSync(path.dirname(RT_FILE), { recursive: true }); fs.writeFileSync(RT_FILE, JSON.stringify(rtState, null, 1)); }
+  }
   const out = {
     date: today, generatedAt: new Date().toISOString(), picksDate: picks.date, taiex,
     quoteSource: misOk ? rtSource : 'Yahoo（約延遲 20 分鐘）',
+    asOf: misOk ? nowHms.slice(0, 5) : null, // 即時報價的時間（通知標題用）
     barsAsOf: Object.values(y).map((v) => v && v.bars.length ? v.bars[v.bars.length - 1].hm : null).filter(Boolean).sort().pop() || null,
     daytrade: dt.map((p) => {
-      const atr = (p.x && p.x.atr) || p.atr || Math.abs(p.plan.entry - p.plan.stop) / 0.3; // 和收盤後的正式計算用同一個 ATR
-      const o = orbLive(y[p.code] && y[p.code].bars, atr, longOnly);
+      const o = RT.rtOrbResult(rtState.stocks[p.code]) || orbLive(y[p.code] && y[p.code].bars, atrOf(p), longOnly);
       const q = misOk && mis[p.code]; // 證交所即時：今天到目前為止的最高、最低價（給即時通知用）
       return { code: p.code, name: p.name, market: p.market, lastPrice: r2(lastPx(p.code)), rtHigh: q ? r2(q.high) : null, rtLow: q ? r2(q.low) : null, ...o };
     }),
@@ -193,6 +207,6 @@ function orbLive(bars, atr, longOnly) {
   }
   fs.writeFileSync(path.join(DATA, 'live.json'), JSON.stringify(out, null, 1));
   console.log(`加權指數 ${taiex.price}（${taiex.chg}%，${taiex.time}，${taiex.source}）`);
-  for (const d of out.daytrade) console.log(`  當沖 ${d.code} ${d.name}：${d.status} ${d.note || ''} 現價 ${d.lastPrice}${d.fill != null ? `，${d.qty ? `${d.qty} 股` : `不買（${d.skip}）`}` : ''}`);
+  for (const d of out.daytrade) console.log(`  當沖 ${d.code} ${d.name}：${d.status}${d.rt ? '（即時）' : '（5 分 K）'} ${d.note || ''} 現價 ${d.lastPrice}${d.fill != null ? `，${d.qty ? `${d.qty} 股` : `不買（${d.skip}）`}` : ''}`);
   for (const s of out.swing) console.log(`  短線持有 ${s.code} ${s.name}：進場 ${s.fill}，現價 ${s.lastPrice}`);
 })().catch((e) => { console.error(e); process.exit(1); });
