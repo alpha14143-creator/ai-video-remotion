@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T05:33:32.022Z",
+ "generatedAt": "2026-12-10T05:37:20.605Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -25,7 +25,7 @@
  },
  "start": "2026-12-11",
  "progress": 0,
- "lastTradeDate": "2026-12-09",
+ "lastTradeDate": "2026-12-10",
  "summary": {
   "daytrade": {
    "signals": 0,
@@ -42,11 +42,16 @@
   "totalR": 0
  },
  "backtest": {
-  "daytradeExpR": -0.086,
-  "daytradeWin": 45.8,
+  "daytradeExpR": -0.091,
+  "daytradeWin": 45.9,
   "swingExpR": 0.118,
   "swingWin": 46.4
  },
  "days": [],
- "pending": []
+ "pending": [
+  {
+   "dataDate": "2026-12-10",
+   "n": 15
+  }
+ ]
 }
