@@ -175,6 +175,32 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 @media(max-width:600px){
   main{grid-template-columns:1fr}.card{min-height:170px;padding:22px}.big{font-size:72px}
   .contact,.price,.guide section{padding:22px}.contact .qr{display:none}body{border-left-width:4px}}
+
+/* ===== 3D 捲動效果（強烈版；只用 transform，手機也順；「減少動態」時全部關閉） ===== */
+body{overflow-x:hidden}
+.floor{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:420px;perspective-origin:50% 0%}
+.floor i{position:absolute;left:-80%;right:-80%;top:34%;height:300%;transform-origin:50% 0;transform:rotateX(76deg);
+  background:linear-gradient(#f2c23055 2px,transparent 2px) 0 var(--fy,0px)/80px 80px,linear-gradient(90deg,#35c27f44 2px,transparent 2px) 0 0/80px 80px;
+  -webkit-mask:linear-gradient(transparent,#000 6%,#000 50%,transparent 85%);mask:linear-gradient(transparent,#000 6%,#000 50%,transparent 85%)}
+.floor b{position:absolute;left:0;right:0;top:12%;height:55%;background:radial-gradient(70% 45% at 50% 60%,#175e4c66,transparent 70%),radial-gradient(40% 20% at 50% 62%,#f2c23022,transparent 70%)}
+.floor u{position:absolute;left:50%;top:34%;width:3px;height:70%;margin-left:-1.5px;transform-origin:50% 0;
+  background:repeating-linear-gradient(#f2c230 0 30px,transparent 30px 70px) 0 var(--fy,0px);opacity:.35;transform:perspective(420px) rotateX(76deg) scaleX(2.2)}
+.fx3d{transform:perspective(800px)
+   translate3d(calc((1 - var(--p,1)) * var(--side,1) * 90px),calc((1 - var(--p,1)) * 140px),calc((1 - var(--p,1)) * -320px))
+   rotateX(calc((1 - var(--p,1)) * 55deg)) rotateY(calc((1 - var(--p,1)) * var(--side,1) * -28deg)) rotateZ(calc((1 - var(--p,1)) * var(--side,1) * 4deg))
+   translateY(calc(var(--o,0) * -40px)) rotateX(calc(var(--o,0) * -18deg)) scale(calc(1 - var(--o,0) * .08));
+  opacity:calc((.05 + var(--p,1) * .95) * (1 - var(--o,0) * .5));transform-origin:50% 50%;will-change:transform}
+.fx3d::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,#ffffff22 45%,#f2c23018 50%,transparent 62%) calc(var(--p,1) * 260% - 130%) 0/250% 100% no-repeat;
+  box-shadow:0 0 0 1px rgba(242,194,48,calc((1 - var(--p,1)) * .9)),0 0 40px rgba(242,194,48,calc((1 - var(--p,1)) * .35))}
+main .card{transform:perspective(700px) rotateX(calc(var(--q,0) * 48deg)) translateZ(calc(var(--q,0) * -200px)) translateY(calc(var(--q,0) * 40px));transform-origin:50% 100%;
+  opacity:calc(1 - var(--q,0) * .8)}
+header{transform:perspective(600px) translateZ(calc(var(--h,0) * -150px)) rotateX(calc(var(--h,0) * 40deg));opacity:calc(1 - var(--h,0));transform-origin:50% 100%}
+main .card,.price,.contact,.guide section{box-shadow:0 30px 60px -20px #000,0 0 0 1px #ffffff08,inset 0 1px 0 #ffffff14}
+.flow li{transform:perspective(500px) translate3d(calc((1 - var(--s,1)) * -120px),0,calc((1 - var(--s,1)) * -200px)) rotateY(calc((1 - var(--s,1)) * 50deg));opacity:var(--s,1)}
+.flow li .sn{transform:perspective(300px) rotateY(calc((1 - var(--s,1)) * 360deg)) scale(calc(1 + (1 - var(--s,1)) * .6))}
+.plans li{transform:perspective(500px) translate3d(calc((1 - var(--s,1)) * 120px),0,calc((1 - var(--s,1)) * -160px)) rotateY(calc((1 - var(--s,1)) * -40deg));opacity:var(--s,1)}
+@media(prefers-reduced-motion:reduce){.floor{display:none}.fx3d,main .card,header,.flow li,.flow li .sn,.plans li{transform:none!important;opacity:1!important}.fx3d::after{display:none}}
 </style></head>
 <body>
 <div id="demo" class="demo-banner" hidden>版面示範 · 並非現場資料 ·
@@ -451,4 +477,45 @@ async function refresh() {
 }
 $('demo').hidden = !(demo && DEMO[demo]);
 refresh(); setInterval(refresh, 30000);
-</script></body></html>
+</script>
+<script>
+'use strict';
+// 3D 捲動（強烈版）：區塊從左右兩側翻轉飛入、離開時往上倒、狀態卡與標題往後倒、地板與中線跟著跑
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const floor = document.createElement('div'); floor.className = 'floor'; floor.innerHTML = '<b></b><i></i><u></u>';
+  document.body.prepend(floor);
+  const plane = floor.querySelector('i'), mid = floor.querySelector('u');
+  const blocks = [...document.querySelectorAll('.price, .contact, .guide section')];
+  blocks.forEach((el, i) => { el.classList.add('fx3d'); el.style.setProperty('--side', i % 2 ? -1 : 1); });
+  const cards = [...document.querySelectorAll('main .card')];
+  const head = document.querySelector('header');
+  const rows = [...document.querySelectorAll('.flow li, .plans li')];
+  const clamp = v => Math.max(0, Math.min(1, v));
+  let ticking = false;
+  function frame() {
+    ticking = false;
+    const vh = innerHeight, y = scrollY;
+    plane.style.setProperty('--fy', (y * 1.6) + 'px'); mid.style.setProperty('--fy', (y * 0.5) + 'px');
+    head.style.setProperty('--h', clamp(y / 160).toFixed(3));
+    for (const el of blocks) {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--p', clamp((vh - r.top) / (vh * 0.6)).toFixed(3));
+      el.style.setProperty('--o', clamp(-r.bottom / (vh * 0.5) + 0.6).toFixed(3));
+    }
+    for (const el of cards) {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--q', clamp(-r.top / (r.height * 0.9)).toFixed(3));
+    }
+    for (const el of rows) {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--s', clamp((vh - r.top - 20) / (vh * 0.3)).toFixed(3));
+    }
+  }
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+  frame();
+})();
+</script>
+</body></html>
