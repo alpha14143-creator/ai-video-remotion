@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const L = require('./daily-picks.js');
+const A = require('./account.js');
 
 const DATA = path.join(__dirname, '..', 'data');
 const UA = { 'User-Agent': 'Mozilla/5.0', Referer: 'https://mis.twse.com.tw/stock/fibest.jsp', 'Accept-Language': 'zh-TW' };
@@ -138,7 +139,8 @@ function orbLive(bars, atr, longOnly) {
   const dt = picks.picks.filter((p) => p.kind === 'daytrade');
   // 短線持有中的部位（之前的交易日進場、還沒出場）
   const swingOpen = [];
-  for (const d of (fw && fw.days) || []) for (const r of d.rows) if (r.kind === 'swing' && r.status === 'open') swingOpen.push({ ...r, tradeDate: d.tradeDate });
+  // 只算 10 萬帳戶實際買了的（有股數）
+  for (const d of (fw && fw.days) || []) for (const r of d.rows) if (r.kind === 'swing' && r.status === 'open' && !r.skip && r.qty !== null) swingOpen.push({ ...r, tradeDate: d.tradeDate });
   // 上市或上櫃：選股資料有的用選股資料，沒有的查全部股票名單（names.json）
   const names = readJson('names.json'), mk = new Map(((names && names.stocks) || []).map((s) => [s.c, s.m === 2 ? '上櫃' : '上市']));
   const stocks = new Map();
@@ -179,10 +181,18 @@ function orbLive(bars, atr, longOnly) {
       return { code: p.code, name: p.name, market: p.market, lastPrice: r2(lastPx(p.code)), rtHigh: q ? r2(q.high) : null, rtLow: q ? r2(q.low) : null, ...o };
     }),
     swing: swingOpen.map((r) => ({ code: r.code, name: r.name, side: r.side, label: r.label, fill: r.fill, stop: r.stop, t1: r.t1, t2: r.t2,
-      entry: r.entry, tradeDate: r.tradeDate, lastPrice: r2(lastPx(r.code)) })),
+      entry: r.entry, tradeDate: r.tradeDate, lastPrice: r2(lastPx(r.code)), qty: r.qty, exits: r.exits || [] })),
   };
+  // 10 萬帳戶：當沖只能整張、1 張的風險要在每筆風險之內；照進場先後分配，同一天合計不超過本金（和收盤評估 forward.js 相同）
+  let dayUsed = 0;
+  for (const d of out.daytrade.filter((x) => x.fill != null).sort((a, b) => (a.entryTime || '').localeCompare(b.entryTime || ''))) {
+    const cash = A.ACCOUNT.CAPITAL - dayUsed;
+    d.qty = A.dayQty(d.fill, d.stop, d.code, cash);
+    d.skip = d.qty ? null : A.dayQtyReason(d.fill, d.stop, d.code, cash);
+    dayUsed += d.qty * d.fill;
+  }
   fs.writeFileSync(path.join(DATA, 'live.json'), JSON.stringify(out, null, 1));
   console.log(`加權指數 ${taiex.price}（${taiex.chg}%，${taiex.time}，${taiex.source}）`);
-  for (const d of out.daytrade) console.log(`  當沖 ${d.code} ${d.name}：${d.status} ${d.note || ''} 現價 ${d.lastPrice}`);
+  for (const d of out.daytrade) console.log(`  當沖 ${d.code} ${d.name}：${d.status} ${d.note || ''} 現價 ${d.lastPrice}${d.fill != null ? `，${d.qty ? `${d.qty} 股` : `不買（${d.skip}）`}` : ''}`);
   for (const s of out.swing) console.log(`  短線持有 ${s.code} ${s.name}：進場 ${s.fill}，現價 ${s.lastPrice}`);
 })().catch((e) => { console.error(e); process.exit(1); });

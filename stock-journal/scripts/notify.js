@@ -18,23 +18,9 @@ const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); }
 // 測試用：LIVE_AT=2026-12-04T10:30 會假裝是那個時間
 const nowTpe = () => (process.env.LIVE_AT ? `${process.env.LIVE_AT}:00.000Z` : new Date(Date.now() + 8 * 3600 * 1000).toISOString());
 
-// ---------- 金額（和網頁「設定」的預設值相同：本金 50 萬、單筆最多虧 1%、國泰 2.8 折） ----------
-const S = { feeRate: 0.1425, discount: 0.28, minFee: 1, tax: 0.3, dayTax: 0.15, etfTax: 0.1, capital: 500000, risk: 1 };
-const isEtf = (c) => /^00/.test(c);
-const fee = (amt) => (amt ? Math.max(Math.floor(amt * S.feeRate / 100 * S.discount), S.minFee) : 0);
-function qtyOf(type, entry, stop, code) {
-  const taxRate = isEtf(code) ? S.etfTax : type === 'daytrade' ? S.dayTax : S.tax;
-  const perShare = Math.abs(entry - stop) + entry * (2 * S.feeRate * S.discount + taxRate) / 100;
-  if (!perShare) return 0;
-  const q = Math.min(Math.floor(S.capital * S.risk / 100 / perShare), Math.floor(S.capital / entry));
-  return q >= 1000 ? Math.floor(q / 1000) * 1000 : q;
-}
-function money(type, side, code, qty, fill, exitPx) {
-  if (!qty || fill == null || exitPx == null) return null;
-  const buy = side === 'short' ? exitPx : fill, sell = side === 'short' ? fill : exitPx;
-  const taxRate = isEtf(code) ? S.etfTax : type === 'daytrade' ? S.dayTax : S.tax;
-  return Math.round((sell - buy) * qty - fee(fill * qty) - fee(exitPx * qty) - Math.floor(sell * qty * taxRate / 100));
-}
+// ---------- 金額：和實盤測試的 10 萬帳戶相同（account.js） ----------
+const A = require('./account.js');
+const money = (type, side, code, qty, fill, exitPx) => (exitPx == null ? null : A.pnl(type, side, code, qty, fill, [{ px: exitPx, w: 1 }]));
 const ntd = (v) => (v == null ? '-' : `${v > 0 ? '+' : ''}${v.toLocaleString('en-US')} 元`);
 const px = (v) => (v == null ? '-' : String(+(+v).toFixed(2)));
 const lots = (q) => (q >= 1000 && q % 1000 === 0 ? `${q / 1000} 張` : `${q} 股`);
@@ -59,7 +45,8 @@ function liveEvents(lv, sent = {}) {
       }
     }
     if (t.status !== 'open' && t.status !== 'filled') continue;
-    const qty = qtyOf('daytrade', t.fill, t.stop, t.code), long = t.side !== 'short', side = long ? '買進' : '先賣';
+    const qty = t.qty != null ? t.qty : A.dayQty(t.fill, t.stop, t.code), long = t.side !== 'short', side = long ? '買進' : '先賣';
+    if (!qty) continue; // 10 萬帳戶買不了 1 張（風險太大），這筆不做
     ev.push({ key: k('entry'), line: `🟢 ${name} 當沖${side} ${px(t.fill)}（${t.entryTime || ''}）${qty ? lots(qty) : ''}，停損 ${px(t.stop)}、停利 ${px(t.t1)} / ${px(t.t2)}` });
     const half = (t.exits || []).some((e) => e.w === 0.5 && Math.abs(e.px - t.t1) < 1e-6);
     // 已進場、還沒出場：用證交所即時的最高／最低／現價先通知（5 分 K 要延遲約 20 分鐘才確認）
@@ -110,8 +97,8 @@ function evalMessage(fw, today, sent = {}) {
   const lines = [];
   let total = 0, n = 0;
   for (const r of day.rows) {
-    if (r.kind !== 'daytrade' || !r.orb || r.orb.status !== 'filled') continue;
-    const o = r.orb, qty = qtyOf('daytrade', o.fill, o.stop, r.code), m = money('daytrade', o.side, r.code, qty, o.fill, avgExit(o.exits));
+    if (r.kind !== 'daytrade' || !r.orb || r.orb.status !== 'filled' || r.orb.skip) continue;
+    const o = r.orb, m = o.pnl != null ? o.pnl : money('daytrade', o.side, r.code, A.dayQty(o.fill, o.stop, r.code), o.fill, avgExit(o.exits));
     if (m != null) { total += m; n++; }
     lines.push(`當沖 ${r.code} ${r.name}：${o.side === 'short' ? '先賣' : '買'} ${px(o.fill)} → ${o.exits.map((e) => px(e.px)).join('、')}，${ntd(m)}`);
   }
@@ -119,12 +106,13 @@ function evalMessage(fw, today, sent = {}) {
   const swKeys = [];
   let openN = 0, openSum = 0;
   for (const d of fw.days || []) for (const r of d.rows) {
-    if (r.kind !== 'swing' || r.fill == null || !['open', 'filled'].includes(r.status)) continue;
-    const qty = qtyOf('swing', r.entry, r.stop, r.code), m = money('swing', r.side, r.code, qty, r.fill, avgExit(r.exits, r.lastClose));
+    if (r.kind !== 'swing' || r.fill == null || !['open', 'filled'].includes(r.status) || r.skip || r.qty === null) continue;
+    const m = r.pnl != null ? r.pnl : null;
     if (r.status === 'open') { openN++; openSum += m || 0; }
     else { const k = `${d.tradeDate}|${r.code}|swexit`; swKeys.push(k); if (!sent[k]) lines.push(`短線 ${r.code} ${r.name}：${REASON[r.reason] || '出場'}，${ntd(m)}`); }
   }
   if (openN) lines.push(`短線持有中 ${openN} 筆，合計目前 ${ntd(openSum)}`);
+  if (fw.money) lines.push(`10 萬帳戶目前資產 ${fw.money.equity.toLocaleString('en-US')} 元（${ntd(fw.money.equity - fw.account.CAPITAL)}）`);
   if (!lines.length) lines.push('今天沒有成交的測試交易');
   return { title: `📊 ${today.slice(5).replace('-', '/')} 收盤測試成績${n ? `：當沖 ${ntd(total)}` : ''}`, body: lines.join('\n'), keys: swKeys };
 }
@@ -203,4 +191,4 @@ if (require.main === module) (async () => {
   }
 })().catch((e) => { console.error('通知失敗（不影響其他功能）：', e.message); process.exitCode = 1; });
 
-module.exports = { liveEvents, evalMessage, picksMessage, qtyOf, money };
+module.exports = { liveEvents, evalMessage, picksMessage, money };

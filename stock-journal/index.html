@@ -303,13 +303,18 @@
 const KEY = 'stockJournal.trades.v1';
 const SKEY = 'stockJournal.settings.v1';
 // 預設手續費：國泰證券電子下單 2.8 折、最低 1 元（優惠期限 2026/12/31，之後請到「設定」確認）
-const DEFAULT_SETTINGS = { feeRate:0.1425, discount:0.28, minFee:1, tax:0.3, dayTax:0.15, etfTax:0.1, capital:500000, risk:1 };
+const DEFAULT_SETTINGS = { feeRate:0.1425, discount:0.28, minFee:1, tax:0.3, dayTax:0.15, etfTax:0.1, capital:100000, risk:1.5 };
 
 let trades = JSON.parse(localStorage.getItem(KEY) || '[]');
 let settings = Object.assign({}, DEFAULT_SETTINGS,
   JSON.parse(localStorage.getItem('stockJournal.plan') || '{}'), // 舊版的本金設定
   JSON.parse(localStorage.getItem(SKEY) || '{}'));
 ['capital','risk'].forEach(k => settings[k] = +settings[k] || DEFAULT_SETTINGS[k]);
+// 2026-12-11 起本金改成 10 萬、每筆最多虧 1.5%：手機裡存的如果是舊預設（50 萬、1%），改成新的。自己改過的數字不動
+if (!localStorage.getItem('stockJournal.capitalMigrated')) {
+  if (+settings.capital === 500000 && +settings.risk === 1) { settings.capital = 100000; settings.risk = 1.5; localStorage.setItem(SKEY, JSON.stringify(settings)); }
+  localStorage.setItem('stockJournal.capitalMigrated', '1');
+}
 // 舊版預設是「不打折、最低 20 元」；手機裡存的如果剛好是舊預設，改成國泰的 2.8 折。自己改過的數字不動
 if (!localStorage.getItem('stockJournal.feeMigrated')) {
   if (+settings.discount === 1 && +settings.minFee === 20) { settings.discount = 0.28; settings.minFee = 1; localStorage.setItem(SKEY, JSON.stringify(settings)); }
@@ -1201,9 +1206,11 @@ const moneyR = R => R == null ? '' : `${signed(Math.round(R * riskAmt()))} 元`;
 const ntd = v => v == null ? '-' : `${signed(Math.round(v))} 元`;
 // 依「設定」的本金和單筆最多虧損 % 算出這筆會買幾股（和今日10檔的建議股數相同）
 const fwType = r => r.kind === 'swing' ? 'swing' : 'daytrade';
-const fwQty = r => sizeFor({ type: fwType(r), side: r.side, entry: r.entry, stop: r.stop }, PlanCore.isEtf(r.code));
+// 實盤測試：用伺服器依 10 萬帳戶算好的股數（含資金、持股數量限制）；沒有的話才用「設定」計算
+const fwQty = r => r.qty != null ? r.qty : sizeFor({ type: fwType(r), side: r.side, entry: r.entry, stop: r.stop }, PlanCore.isEtf(r.code));
 // 這筆交易的賺賠金額（已扣手續費和證交稅）；持有中用最新收盤價估算
 function fwMoney(r) {
+  if (r.pnl != null && !r.live) return r.pnl; // 伺服器算好的賺賠（收盤評估）
   const qty = fwQty(r);
   if (r.fill == null || !qty) return r.R == null ? null : r.R * riskAmt(); // 舊資料沒有成交價時用比例估算
   const done = (r.exits || []).reduce((s, e) => s + e.px * e.w, 0), doneW = (r.exits || []).reduce((s, e) => s + e.w, 0);
@@ -1232,12 +1239,14 @@ function rowsOf(day, kind) {
   if (kind !== 'orb') return day.rows.filter(r => r.kind === kind);
   return day.rows.filter(r => r.kind === 'daytrade' && r.orb).map(r => ({ code: r.code, name: r.name, kind: 'orb', label: '開盤突破',
     side: r.orb.side || 'long', entry: r.orb.fill, stop: r.orb.stop, fill: r.orb.fill, exits: r.orb.exits,
-    status: r.orb.status === 'skip' ? 'nofill' : r.orb.status, R: r.orb.R, reason: r.orb.reason, H: r.orb.H, L: r.orb.L }));
+    status: r.orb.status === 'skip' ? 'nofill' : r.orb.status, R: r.orb.R, reason: r.orb.reason, H: r.orb.H, L: r.orb.L,
+    qty: r.orb.qty, pnl: r.orb.pnl, skip: r.orb.skip }));
 }
 // 某一本帳的統計，全部用台幣
 function fwStats(kind) {
   const rows = fwData.days.flatMap(d => rowsOf(d, kind).map(r => ({ ...r, tradeDate: d.tradeDate, m: fwMoney(r) })));
-  const filled = rows.filter(r => r.status === 'filled'), open = rows.filter(r => r.status === 'open');
+  const taken = r => !r.skip;
+  const filled = rows.filter(r => r.status === 'filled' && taken(r)), open = rows.filter(r => r.status === 'open' && taken(r));
   const wins = filled.filter(r => r.m > 0), losses = filled.filter(r => r.m <= 0);
   const sum = a => a.reduce((s, r) => s + (r.m || 0), 0);
   let peak = 0, cum = 0, mdd = 0;
@@ -1248,6 +1257,7 @@ function fwStats(kind) {
     avg: filled.length ? sum(filled) / filled.length : null,
     avgWin: wins.length ? sum(wins) / wins.length : null, avgLoss: losses.length ? sum(losses) / losses.length : null,
     skipped: rows.filter(r => r.status === 'nofill' || r.status === 'gap').length,
+    noMoney: rows.filter(r => r.skip && (r.status === 'filled' || r.status === 'open')).length,
     waiting: rows.filter(r => r.status === 'waiting').length,
     openN: open.length, openM: sum(open), mdd,
   };
@@ -1272,8 +1282,15 @@ function renderForward() {
   let html = `<div class="card">
     <h2>🧪 實盤測試 ${done ? '<span class="badge b-good">4 週完成</span>' : `第 ${d.progress} / ${d.window} 天`}</h2>
     <div style="background:var(--soft); border-radius:999px; height:8px; overflow:hidden"><div style="width:${pct}%; height:100%; background:var(--accent)"></div></div>
-    <p class="muted small" style="line-height:1.6">${d.start ? `從 ${d.start} 開始` : '從下一個交易日開始'}，每天照「今日10檔」的價格模擬買賣。
-      股數依「設定」的本金 ${fmt(settings.capital)} 元、每筆最多虧損 ${settings.risk}% 計算，金額已扣手續費和證交稅。</p>
+    <p class="muted small" style="line-height:1.6">${d.start ? `從 ${d.start} 開始` : '從下一個交易日開始'}，每天照「今日10檔」的價格模擬買賣。${d.account ? `
+      測試帳戶本金 <b>${fmt(d.account.CAPITAL)} 元</b>，每筆最多虧 ${d.account.RISK_PCT}%（${fmt(d.account.riskAmt)} 元）；當沖只能買整張；短線最多同時持有 ${d.account.MAX_SWING} 檔、每檔最多 ${fmt(d.account.CAPITAL / d.account.MAX_SWING)} 元；錢不夠就不進場。` : ''}
+      金額已扣手續費（國泰 2.8 折）和證交稅。</p>
+    ${d.money ? `<div class="stats" style="margin-top:6px">
+      ${stat('目前資產', `<b>${fmt(d.money.equity)} 元</b><div class="small ${cls(d.money.equity - d.account.CAPITAL)}">${signed((d.money.equity / d.account.CAPITAL - 1) * 100, 2)}%</div>`)}
+      ${stat('已實現 / 未實現', `${money(d.money.realized)}<div>${money(d.money.unrealized)}</div>`)}
+      ${stat('短線持有', `${d.money.holding} 檔・${fmt(d.money.cashUsed)} 元`)}
+      ${stat('錢不夠沒進場', `${d.money.skipped} 筆`)}
+    </div>` : ''}
     <div class="seg" style="margin-top:6px">
       ${[['orb', ob], ['swing', sw], ['daytrade', dt]].map(([k, st]) => `<button class="${fwKind === k ? 'on' : ''}" onclick="setFwKind('${k}')" style="font-size:13px">${KIND_NAME[k]}<br>${money(st.total)}</button>`).join('')}
     </div>
@@ -1290,20 +1307,22 @@ function renderForward() {
       : fwKind === 'daytrade'
       ? '原當沖方法（已停用，只保留比較）：開盤前用支撐壓力算好價格，到進場價才進場。回測長期虧損。'
       : '短線：掛單 3 天有效；收盤跌破停損出場，到停利 1 先出一半，到停利 2 全部出場，最多持有 20 天。'}
-      ${s.skipped || s.waiting ? `另有 ${s.skipped + s.waiting} 檔沒有進場（沒到進場價或還在等）。` : ''}</p>
+      ${s.skipped || s.waiting ? `另有 ${s.skipped + s.waiting} 檔沒有進場（沒到進場價或還在等）。` : ''}${s.noMoney ? `${s.noMoney} 筆有到進場價，但資金或持股數量不夠，沒有買。` : ''}</p>
   </div>`;
 
   if (d.pending.length) html += `<div class="card"><p class="muted" style="margin:0">⏳ ${d.pending.map(p => `${mmdd(p.dataDate)} 收盤後選出的 ${p.n} 檔`).join('、')}：等下一個交易日收盤後計算。</p></div>`;
 
   for (const day of d.days) {
-    const rows = rowsOf(day, fwKind).filter(r => r.status === 'filled' || r.status === 'open');
+    const rows = rowsOf(day, fwKind).filter(r => (r.status === 'filled' || r.status === 'open') && !r.skip);
     const all = rowsOf(day, fwKind).length;
+    const noMoney = rowsOf(day, fwKind).filter(r => (r.status === 'filled' || r.status === 'open') && r.skip);
     if (!all) continue;
     const sumM = rows.filter(r => r.status === 'filled').reduce((a, r) => a + (fwMoney(r) || 0), 0);
     html += `<div class="card"><details open>
       <summary>${mmdd(day.tradeDate)} ${KIND_NAME[fwKind]} ・ ${rows.length ? `已實現 ${money(sumM)}` : '沒有進場'}</summary>
       ${rows.map(fwTradeRow).join('')}
-      ${all - rows.length ? `<p class="muted small" style="margin:6px 0 0">另有 ${all - rows.length} 檔沒有進場。</p>` : ''}
+      ${noMoney.length ? `<p class="muted small" style="margin:6px 0 0">💰 有到進場價但沒買：${noMoney.map(r => `${esc(r.name)}（${esc(r.skip)}）`).join('、')}</p>` : ''}
+      ${all - rows.length - noMoney.length ? `<p class="muted small" style="margin:6px 0 0">另有 ${all - rows.length - noMoney.length} 檔沒有進場。</p>` : ''}
     </details></div>`;
   }
   $('fwBox').innerHTML = html;
@@ -1408,14 +1427,16 @@ setInterval(() => {
 const liveSrcTxt = lv => `${lv.taiex.time || ''}・${esc(lv.taiex.source || '')}${lv.barsAsOf ? `・進出場依 5 分 K（到 ${lv.barsAsOf}）` : ''}`;
 function liveDtRow(d) { // 今天這檔當沖（開盤突破法）的盤中狀況，轉成實盤測試的格式來算錢
   if (d.status !== 'open' && d.status !== 'filled') return null;
+  if (d.qty === 0) return null; // 10 萬帳戶買不了（1 張風險太大或錢不夠）
   return { kind: 'orb', code: d.code, name: d.name, label: '開盤突破', side: d.side, entry: d.fill, stop: d.stop, fill: d.fill,
-    exits: d.exits, status: d.status, reason: d.reason, lastClose: d.lastPrice, hold: 0 };
+    exits: d.exits, status: d.status, reason: d.reason, lastClose: d.lastPrice, hold: 0, qty: d.qty, live: true };
 }
 function liveStatusTxt(d) {
   const px = d.lastPrice != null ? `現價 ${pxFmt(d.lastPrice)}` : '';
   if (d.status === 'waiting') return `⏳ ${esc(d.note || '等待中')}${px ? '・' + px : ''}`;
   if (d.status === 'skip') return `⛔ ${esc(d.note || '今天不做')}${px ? '・' + px : ''}`;
   if (d.status === 'nofill') return `⚪ ${esc(d.note || '還沒觸發')}（區間 ${pxFmt(d.L)}～${pxFmt(d.H)}）${px ? '・' + px : ''}`;
+  if (d.qty === 0) return `⛔ 有突破，但${esc(d.skip || '10 萬帳戶買不了 1 張')}，不做${px ? '・' + px : ''}`;
   const r = liveDtRow(d), m = fwMoney(r);
   if (d.status === 'open') return `🔄 ${d.side === 'long' ? '已買進' : '已先賣'} ${pxFmt(d.fill)}（${esc(d.entryTime || '')}）・${px}・目前 <b class="${cls(m)}">${ntd(m)}</b>`;
   return `${m > 0 ? '✅' : '❌'} 已出場 <b class="${cls(m)}">${ntd(m)}</b>（${REASON[d.reason] || ''}）`;
@@ -1441,9 +1462,9 @@ function renderLive() {
   if (live) {
     const dtRows = (lv.daytrade || []).map(liveDtRow).filter(Boolean);
     const sw = (lv.swing || []).filter(s => s.lastPrice != null).map(s => ({ kind: 'swing', code: s.code, name: s.name, label: s.label, side: s.side,
-      entry: s.entry, stop: s.stop, fill: s.fill, status: 'open', lastClose: s.lastPrice, hold: 0, tradeDate: s.tradeDate }));
+      entry: s.entry, stop: s.stop, fill: s.fill, status: 'open', lastClose: s.lastPrice, hold: 0, tradeDate: s.tradeDate, qty: s.qty, exits: s.exits || [], live: true }));
     const total = a => a.reduce((x, r) => x + (fwMoney(r) || 0), 0);
-    const others = (lv.daytrade || []).filter(d => d.status !== 'open' && d.status !== 'filled');
+    const others = (lv.daytrade || []).filter(d => !liveDtRow(d));
     live.innerHTML = `<div class="card"><h2>⏱️ 今天盤中 <span class="muted">${liveSrcTxt(lv)}</span></h2>
       <div class="stats">
         <div class="stat"><div class="k">⚡ 當沖（開盤突破）</div><div class="v" style="font-size:16px"><span class="${cls(total(dtRows))}">${ntd(total(dtRows))}</span><div class="small muted">${dtRows.length} 筆進場</div></div></div>
@@ -1451,7 +1472,7 @@ function renderLive() {
       </div>
       ${dtRows.map(r => `<div class="trade"><div class="r1">${kindBadge('daytrade')} <b>${esc(r.code)} ${esc(r.name)}</b></div>
         <div class="r2">${liveStatusTxt(lv.daytrade.find(d => d.code === r.code))}</div></div>`).join('')}
-      ${others.length ? `<p class="muted small" style="margin:6px 0 0">當沖另外 ${others.length} 檔還沒進場：${others.map(d => `${esc(d.name)}（${d.status === 'skip' ? '今天不做' : d.status === 'waiting' ? '等 09:30' : '還沒突破'}）`).join('、')}</p>` : ''}
+      ${others.length ? `<p class="muted small" style="margin:6px 0 0">當沖另外 ${others.length} 檔沒有進場：${others.map(d => `${esc(d.name)}（${d.qty === 0 ? '買不了 1 張' : d.status === 'skip' ? '今天不做' : d.status === 'waiting' ? '等 09:30' : '還沒突破'}）`).join('、')}</p>` : ''}
       ${sw.map(r => { const m = fwMoney(r); return `<div class="trade"><div class="r1">${kindBadge('swing')} <b>${esc(r.code)} ${esc(r.name)}</b> <span class="badge ${r.side === 'short' ? 'b-bad' : 'b-good'}">${r.side === 'short' ? '做空' : '做多'}</span></div>
         <div class="r2">${mmdd(r.tradeDate)} ${r.side === 'short' ? '先賣' : '買進'} ${pxFmt(r.fill)} → 現價 ${pxFmt(r.lastClose)}・目前 <b class="${cls(m)}">${ntd(m)}</b></div></div>`; }).join('')}
       <p class="muted small" style="margin-bottom:0; line-height:1.6">盤中的數字會變動，收盤後 14:50 的計算才是當天的正式結果。</p>

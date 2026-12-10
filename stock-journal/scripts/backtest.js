@@ -136,27 +136,28 @@ function evalSwing(p, bars, jn) {
       }
       if (half && (long ? b.high >= p.t2 : b.low <= p.t2)) {
         exits.push([long ? Math.max(b.open, p.t2) : Math.min(b.open, p.t2), 0.5]);
-        return { ...settle(p, fill, exits, TAX_SW, 't2'), hold: k - f };
+        return { ...settle(p, fill, exits, TAX_SW, 't2'), hold: k - f, fillDate: bars[f].date, exitDate: b.date };
       }
     }
     const rest = half ? 0.5 : 1;
     if (long ? b.close < stop : b.close > stop) {
       exits.push([b.close, rest]);
-      return { ...settle(p, fill, exits, TAX_SW, half ? 'breakeven' : 'stop'), hold: k - f };
+      return { ...settle(p, fill, exits, TAX_SW, half ? 'breakeven' : 'stop'), hold: k - f, fillDate: bars[f].date, exitDate: b.date };
     }
     const m = ma10(k);
     if (half && m && (long ? b.close < m : b.close > m)) {
       exits.push([b.close, 0.5]);
-      return { ...settle(p, fill, exits, TAX_SW, 'ma10'), hold: k - f };
+      return { ...settle(p, fill, exits, TAX_SW, 'ma10'), hold: k - f, fillDate: bars[f].date, exitDate: b.date };
     }
     if (k === f + MAX_HOLD) {
       exits.push([b.close, rest]);
-      return { ...settle(p, fill, exits, TAX_SW, 'time'), hold: k - f };
+      return { ...settle(p, fill, exits, TAX_SW, 'time'), hold: k - f, fillDate: bars[f].date, exitDate: b.date };
     }
   }
   // 資料還沒走完：持有中，用最新收盤價估算未實現損益（回測統計不計入）
   const last = bars[bars.length - 1];
-  return { ...settle(p, fill, [...exits, [last.close, half ? 0.5 : 1]], TAX_SW, 'open'), status: 'open', fill, half, lastClose: last.close, hold: bars.length - 1 - f };
+  return { ...settle(p, fill, [...exits, [last.close, half ? 0.5 : 1]], TAX_SW, 'open'), status: 'open', fill, half, lastClose: last.close, hold: bars.length - 1 - f, fillDate: bars[f].date, exitDate: null,
+    openExits: exits.map(([x, w]) => ({ px: +x.toFixed(2), w })) };
 }
 
 // ---------- 統計 ----------
@@ -251,7 +252,7 @@ function evalOrb(bars, atr, n = 6, { longOnly = false } = {}) {
     const p = { side: long ? 'long' : 'short', entry, stop: stop0 };
     const R0 = Math.abs(entry - stop0), t1 = long ? entry + R0 : entry - R0, t2 = long ? entry + 2 * R0 : entry - 2 * R0;
     const exits = []; let half = false, stop = stop0;
-    const extra = { side: p.side, H, L, stop: stop0, t1, t2 };
+    const extra = { side: p.side, H, L, stop: stop0, t1, t2, entryIdx: k };
     if (long ? b.close <= stop : b.close >= stop) return { ...settle(p, entry, [[stop, 1]], TAX_DT, 'stop'), ...extra };
     for (let j = k + 1; j < bars.length; j++) {
       const c = bars[j];
