@@ -1,13 +1,13 @@
 {
  "date": "2026-12-10",
- "generatedAt": "2026-12-10T05:59:28.454Z",
+ "generatedAt": "2026-12-10T11:17:59.699Z",
  "market": {
   "close": 38880.12,
   "chg": 0.64,
   "trend": "空頭（收盤 < 月線 < 季線，月線向下）",
   "date": "2026-12-10",
-  "up": 232,
-  "down": 62,
+  "up": 244,
+  "down": 51,
   "upTrendPct": 11,
   "universe": 300
  },
@@ -97,7 +97,7 @@
  "shortBan": true,
  "candidates": {
   "daytrade": 59,
-  "swing": 92
+  "swing": 93
  },
  "picks": [
   {
