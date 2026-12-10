@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T05:43:49.091Z",
+ "generatedAt": "2026-12-10T05:45:37.882Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-10",
@@ -30,9 +30,9 @@
      "winRate": 31.8,
      "avgWinR": 1.14,
      "avgLossR": -1.14,
-     "expR": -0.415,
-     "expRet": -0.514,
-     "pf": 0.47
+     "expR": -0.416,
+     "expRet": -0.515,
+     "pf": 0.46
     },
     "opt": {
      "signals": 1779,
@@ -80,8 +80,8 @@
      "avgWinR": 1.11,
      "avgLossR": -1.11,
      "expR": 0.155,
-     "expRet": 0.286,
-     "pf": 1.33
+     "expRet": 0.285,
+     "pf": 1.32
     }
    },
    "swing": {
@@ -263,20 +263,20 @@
     "winRate": 53.5,
     "avgWinR": 1.3,
     "avgLossR": -0.95,
-    "expR": 0.258,
-    "expRet": 0.364,
-    "pf": 1.59
+    "expR": 0.253,
+    "expRet": 0.356,
+    "pf": 1.57
    },
    "opt": {
     "signals": 128,
     "n": 43,
     "fillRate": 34,
     "winRate": 67.4,
-    "avgWinR": 1.15,
+    "avgWinR": 1.14,
     "avgLossR": -0.84,
-    "expR": 0.5,
-    "expRet": 0.661,
-    "pf": 2.83
+    "expR": 0.495,
+    "expRet": 0.653,
+    "pf": 2.81
    },
    "first": {
     "signals": 42,
@@ -294,13 +294,13 @@
     "n": 27,
     "fillRate": 31,
     "winRate": 51.9,
-    "avgWinR": 1.3,
+    "avgWinR": 1.29,
     "avgLossR": -0.96,
-    "expR": 0.211,
-    "expRet": 0.284,
-    "pf": 1.45
+    "expR": 0.203,
+    "expRet": 0.271,
+    "pf": 1.44
    },
-   "probEdge": 92.1,
+   "probEdge": 91.7,
    "probBeat": null
   },
   {
@@ -632,22 +632,22 @@
    "n": 75,
    "fillRate": 38,
    "winRate": 29.3,
-   "avgWinR": 1.25,
+   "avgWinR": 1.24,
    "avgLossR": -1.16,
-   "expR": -0.456,
-   "expRet": -0.565,
-   "pf": 0.45
+   "expR": -0.459,
+   "expRet": -0.57,
+   "pf": 0.44
   },
   "dailyOpt": {
    "signals": 200,
    "n": 75,
    "fillRate": 38,
    "winRate": 62.7,
-   "avgWinR": 0.98,
+   "avgWinR": 0.97,
    "avgLossR": -1.13,
-   "expR": 0.189,
-   "expRet": 0.251,
-   "pf": 1.45
+   "expR": 0.186,
+   "expRet": 0.247,
+   "pf": 1.44
   },
   "exactEdge": 25.2,
   "orb": {
