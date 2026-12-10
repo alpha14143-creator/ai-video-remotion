@@ -1188,7 +1188,7 @@ function renderBacktest() {
   $('btBox').innerHTML = html;
 }
 
-/* ================= 實盤追蹤（4 週）：當沖、短線分開記錄 ================= */
+/* ================= 實盤追蹤（40 個交易日）：當沖、短線分開記錄 ================= */
 let fwData = null, fwKind = localStorage.getItem('stockJournal.fwKind2') || 'orb';
 async function loadForward() {
   try {
@@ -1266,7 +1266,7 @@ function setFwKind(k) { fwKind = k; localStorage.setItem('stockJournal.fwKind2',
 function renderForward() {
   const d = fwData;
   if (!d || (!d.days.length && !d.pending.length)) {
-    $('fwBox').innerHTML = `<div class="card"><h2>🧪 實盤測試（4 週）</h2><p class="muted" style="margin:0">從下一個交易日開始，每天自動記錄「今日10檔」並在收盤後計算結果。當沖、短線分開記錄。</p></div>`;
+    $('fwBox').innerHTML = `<div class="card"><h2>🧪 實盤測試（40 個交易日）</h2><p class="muted" style="margin:0">從下一個交易日開始，每天自動記錄「今日10檔」並在收盤後計算結果。當沖、短線分開記錄。</p></div>`;
     $('fwMini').innerHTML = '';
     return;
   }
@@ -1280,7 +1280,7 @@ function renderForward() {
   const s = fwKind === 'daytrade' ? dt : fwKind === 'orb' ? ob : sw;
 
   let html = `<div class="card">
-    <h2>🧪 實盤測試 ${done ? '<span class="badge b-good">4 週完成</span>' : `第 ${d.progress} / ${d.window} 天`}</h2>
+    <h2>🧪 實盤測試 ${done ? '<span class="badge b-good">40 天完成</span>' : `第 ${d.progress} / ${d.window} 天`}</h2>
     <div style="background:var(--soft); border-radius:999px; height:8px; overflow:hidden"><div style="width:${pct}%; height:100%; background:var(--accent)"></div></div>
     <p class="muted small" style="line-height:1.6">${d.start ? `從 ${d.start} 開始` : '從下一個交易日開始'}，每天照「今日10檔」的價格模擬買賣。${d.account ? `
       測試帳戶本金 <b>${fmt(d.account.CAPITAL)} 元</b>，每筆最多虧 ${d.account.RISK_PCT}%（${fmt(d.account.riskAmt)} 元）；當沖只能買整張；短線最多同時持有 ${d.account.MAX_SWING} 檔、每檔最多 ${fmt(d.account.CAPITAL / d.account.MAX_SWING)} 元；錢不夠就不進場。` : ''}
