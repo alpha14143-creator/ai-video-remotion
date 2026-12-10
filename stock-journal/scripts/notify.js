@@ -37,7 +37,7 @@ function liveEvents(lv, sent = {}) {
     const name = `${t.code} ${t.name}`, k = (x) => `${d}|${t.code}|${x}`;
     // 還沒進場：證交所即時最高價超過 09:30 最高價 → 可能已經突破（約 5 分鐘內通知）
     if (t.status === 'nofill' && t.H != null && ((t.rtHigh != null && t.rtHigh > t.H) || (t.lastPrice != null && t.lastPrice >= t.H))) {
-      ev.push({ key: k('brk'), line: `⚡ ${name} 即時已漲破 09:30 最高 ${px(t.H)}（現價 ${px(t.lastPrice)}），可能已進場（5 分 K 確認中）` });
+      ev.push({ key: k('brk'), line: `⚡ ${name} 即時已漲破 09:30 最高 ${px(t.H)}（現價 ${px(t.lastPrice)}），可能已進場（確認中）` });
       // 突破後很快就到停利：用 09:30 的區間先算停利價（進場價＝最高價，停利 1／2＝加 1／2 倍區間）
       const R0 = t.L != null ? t.H - t.L : null;
       if (R0 > 0 && t.rtHigh != null && t.rtHigh >= t.H + R0) {
@@ -161,7 +161,7 @@ if (require.main === module) (async () => {
     const fresh = ev.filter((e) => !(e.key.endsWith('|brk') && sent[e.key.replace('|brk', '|entry')]));
     if (!fresh.length) { console.log('沒有新的事件'); return; }
     keys = ev.map((e) => e.key);
-    msg = { title: `📈 測試交易更新（${lv.barsAsOf || ''}）`, body: fresh.map((e) => e.line + (e.extra ? `；${e.extra}` : '')).join('\n') };
+    msg = { title: `📈 測試交易更新（${lv.asOf || lv.barsAsOf || ''}）`, body: fresh.map((e) => e.line + (e.extra ? `；${e.extra}` : '')).join('\n') };
   } else if (cmd === 'eval') {
     const fw = readJson(path.join(DATA, 'forward.json'));
     if (!fw || nowTpe().slice(11, 16) < '13:35') { console.log('還沒收盤'); return; }

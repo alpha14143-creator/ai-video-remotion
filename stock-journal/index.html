@@ -1424,7 +1424,7 @@ setInterval(() => {
   const t = tpe(new Date());
   if (document.visibilityState === 'visible' && t.dow >= 1 && t.dow <= 5 && t.hm >= '08:55' && t.hm <= '14:00') loadLive();
 }, 60000);
-const liveSrcTxt = lv => `${lv.taiex.time || ''}・${esc(lv.taiex.source || '')}${lv.barsAsOf ? `・進出場依 5 分 K（到 ${lv.barsAsOf}）` : ''}`;
+const liveSrcTxt = lv => `${lv.taiex.time || ''}・${esc(lv.taiex.source || '')}${(lv.daytrade || []).some(d => d.rt) ? '・當沖進出場依即時報價' : lv.barsAsOf ? `・進出場依 5 分 K（到 ${lv.barsAsOf}）` : ''}`;
 function liveDtRow(d) { // 今天這檔當沖（開盤突破法）的盤中狀況，轉成實盤測試的格式來算錢
   if (d.status !== 'open' && d.status !== 'filled') return null;
   if (d.qty === 0) return null; // 10 萬帳戶買不了（1 張風險太大或錢不夠）
