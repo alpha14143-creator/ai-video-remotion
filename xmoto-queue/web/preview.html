@@ -177,7 +177,8 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
   .contact,.price,.guide section{padding:22px}.contact .qr{display:none}body{border-left-width:4px}}
 
 /* ===== 3D 捲動效果（強烈版；只用 transform，手機也順；「減少動態」時全部關閉） ===== */
-body{overflow-x:hidden}
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
+.fx3d,main .card,header,.flow li,.plans li{backface-visibility:hidden}
 .floor{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;perspective:420px;perspective-origin:50% 0%}
 .floor i{position:absolute;left:-80%;right:-80%;top:34%;height:300%;transform-origin:50% 0;transform:rotateX(76deg);
   background:linear-gradient(#f2c23055 2px,transparent 2px) 0 var(--fy,0px)/80px 80px,linear-gradient(90deg,#35c27f44 2px,transparent 2px) 0 0/80px 80px;
