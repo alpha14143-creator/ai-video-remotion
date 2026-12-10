@@ -1,6 +1,6 @@
 {
  "date": "2026-12-10",
- "generatedAt": "2026-12-10T11:35:47.267Z",
+ "generatedAt": "2026-12-10T14:30:57.603Z",
  "market": {
   "close": 38880.12,
   "chg": 0.64,
@@ -16,40 +16,40 @@
    {
     "sym": "^SOX",
     "name": "費城半導體",
-    "date": "2026-12-09",
-    "close": 9228.14,
-    "chg": 3.29
+    "date": "2026-12-10",
+    "close": 9172.56,
+    "chg": -0.6
    },
    {
     "sym": "^IXIC",
     "name": "那斯達克",
-    "date": "2026-12-09",
-    "close": 24063.38,
-    "chg": 0.16
+    "date": "2026-12-10",
+    "close": 23941.95,
+    "chg": -0.5
    },
    {
     "sym": "^GSPC",
     "name": "標普 500",
-    "date": "2026-12-09",
-    "close": 7258.07,
-    "chg": 0.01
+    "date": "2026-12-10",
+    "close": 7210.45,
+    "chg": -0.66
    },
    {
     "sym": "^DJI",
     "name": "道瓊",
-    "date": "2026-12-09",
-    "close": 50735.17,
-    "chg": -0.01
+    "date": "2026-12-10",
+    "close": 50163.39,
+    "chg": -1.13
    },
    {
     "sym": "TSM",
     "name": "台積電 ADR",
-    "date": "2026-12-09",
-    "close": 341.43,
-    "chg": 1.12
+    "date": "2026-12-10",
+    "close": 336.07,
+    "chg": -1.57
    }
   ],
-  "fx": 33.04,
+  "fx": 33.03,
   "twDate": "2026-12-10",
   "window": 60,
   "models": [
@@ -59,8 +59,8 @@
     "beta": 0.238,
     "r": 0.74,
     "n": 60,
-    "move": null,
-    "pred": null
+    "move": -0.6,
+    "pred": 0
    },
    {
     "sym": "^IXIC",
@@ -68,8 +68,8 @@
     "beta": 0.555,
     "r": 0.73,
     "n": 60,
-    "move": null,
-    "pred": null
+    "move": -0.5,
+    "pred": -0.15
    },
    {
     "sym": "^GSPC",
@@ -77,8 +77,8 @@
     "beta": 0.782,
     "r": 0.73,
     "n": 60,
-    "move": null,
-    "pred": null
+    "move": -0.66,
+    "pred": -0.39
    },
    {
     "sym": "TSM",
@@ -86,13 +86,19 @@
     "beta": 0.273,
     "r": 0.74,
     "n": 60,
-    "move": null,
-    "pred": null
+    "move": -1.57,
+    "pred": -0.27
    }
   ],
-  "available": false,
-  "reason": "美股 2026-12-10 的交易還沒收盤，早上 7:40 更新後才有預測",
-  "adrPremium": 6.9
+  "available": true,
+  "predGap": -0.2,
+  "predLow": -0.39,
+  "predHigh": 0,
+  "predIndex": 38802,
+  "hitRate": 77,
+  "hitN": 39,
+  "avgR": 0.74,
+  "adrPremium": 5.2
  },
  "shortBan": true,
  "candidates": {
@@ -127,8 +133,10 @@
     "rr": 1.62
    },
    "beta": 0.76,
-   "estOpen": null,
-   "usNotes": [],
+   "estOpen": 28.85,
+   "usNotes": [
+    "預估開盤就在進場價之下，開盤不追空，等反彈到進場價再空"
+   ],
    "x": {
     "n": 126,
     "last": {
@@ -192,8 +200,10 @@
     "rr": 1.62
    },
    "beta": 0.45,
-   "estOpen": null,
-   "usNotes": [],
+   "estOpen": 36.2,
+   "usNotes": [
+    "預估開盤就在進場價之下，開盤不追空，等反彈到進場價再空"
+   ],
    "x": {
     "n": 126,
     "last": {
@@ -257,8 +267,10 @@
     "rr": 1.6
    },
    "beta": 0.32,
-   "estOpen": null,
-   "usNotes": [],
+   "estOpen": 39.65,
+   "usNotes": [
+    "預估開盤就在進場價之下，開盤不追空，等反彈到進場價再空"
+   ],
    "x": {
     "n": 126,
     "last": {
@@ -322,8 +334,10 @@
     "rr": 1.64
    },
    "beta": 0.64,
-   "estOpen": null,
-   "usNotes": [],
+   "estOpen": 36.45,
+   "usNotes": [
+    "預估開盤就在進場價之下，開盤不追空，等反彈到進場價再空"
+   ],
    "x": {
     "n": 126,
     "last": {
@@ -387,8 +401,10 @@
     "rr": 1.17
    },
    "beta": 0.47,
-   "estOpen": null,
-   "usNotes": [],
+   "estOpen": 25.45,
+   "usNotes": [
+    "預估開盤就在進場價之下，開盤不追空，等反彈到進場價再空"
+   ],
    "x": {
     "n": 126,
     "last": {
@@ -452,7 +468,7 @@
     "rr": 1.96
    },
    "beta": 1.19,
-   "estOpen": null,
+   "estOpen": 536,
    "usNotes": [],
    "x": {
     "n": 126,
@@ -517,7 +533,7 @@
     "rr": 2
    },
    "beta": 1.7,
-   "estOpen": null,
+   "estOpen": 4145,
    "usNotes": [],
    "x": {
     "n": 126,
@@ -582,7 +598,7 @@
     "rr": 1.97
    },
    "beta": 0.3,
-   "estOpen": null,
+   "estOpen": 190,
    "usNotes": [],
    "x": {
     "n": 126,
@@ -647,7 +663,7 @@
     "rr": 1.96
    },
    "beta": 0.3,
-   "estOpen": null,
+   "estOpen": 389,
    "usNotes": [],
    "x": {
     "n": 126,
@@ -712,7 +728,7 @@
     "rr": 2
    },
    "beta": 1.78,
-   "estOpen": null,
+   "estOpen": 64.8,
    "usNotes": [],
    "x": {
     "n": 126,
@@ -777,7 +793,7 @@
     "rr": 1.96
    },
    "beta": 0.3,
-   "estOpen": null,
+   "estOpen": 73.5,
    "usNotes": [],
    "x": {
     "n": 126,
@@ -842,7 +858,7 @@
     "rr": 1.98
    },
    "beta": 0.3,
-   "estOpen": null,
+   "estOpen": 80,
    "usNotes": [],
    "x": {
     "n": 126,
@@ -907,7 +923,7 @@
     "rr": 2
    },
    "beta": 0.3,
-   "estOpen": null,
+   "estOpen": 69,
    "usNotes": [],
    "x": {
     "n": 126,
@@ -972,7 +988,7 @@
     "rr": 1.98
    },
    "beta": 0.3,
-   "estOpen": null,
+   "estOpen": 50.9,
    "usNotes": [],
    "x": {
     "n": 126,
@@ -1037,7 +1053,7 @@
     "rr": 1.98
    },
    "beta": 1.24,
-   "estOpen": null,
+   "estOpen": 33,
    "usNotes": [],
    "x": {
     "n": 126,
