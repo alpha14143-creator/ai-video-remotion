@@ -1,4 +1,4 @@
-// 實盤追蹤（紙上交易）：每天記下「今日10檔」，收盤後用真實走勢評估，連續追蹤 20 個交易日（4 週）
+// 實盤追蹤（紙上交易）：每天記下「今日10檔」，收盤後用真實走勢評估，連續追蹤 40 個交易日（約 8 週）
 //
 // 用法（GitHub Actions 每天自動執行，TRACK_DIR 指向 stock-data 分支的資料夾）：
 //   node forward.js save       早上選股後：把 data/picks.json 存成 TRACK_DIR/picks/<資料日期>.json，並備份最新的資料檔
@@ -18,7 +18,7 @@ const DATA = path.join(__dirname, '..', 'data');
 const TRACK = process.env.TRACK_DIR || path.join(__dirname, '..', '..', 'track');
 const PICKS_DIR = path.join(TRACK, 'picks');
 const LATEST = path.join(TRACK, 'latest');
-const WINDOW = 20; // 4 週 = 20 個交易日
+const WINDOW = 40; // 約 8 週 = 40 個交易日
 const LATEST_FILES = ['picks.json', 'snapshot.json', 'backtest.json', 'forward.json', 'orb.json'];
 
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -43,15 +43,33 @@ function restore() {
   }
 }
 
-async function loadIntraday(code, market) {
-  const j = await L.getJson(`https://query1.finance.yahoo.com/v8/finance/chart/${code}.${market === '上市' ? 'TW' : 'TWO'}?interval=5m&range=60d`);
-  const res = j.chart.result[0], q = res.indicators.quote[0], byDate = {};
-  (res.timestamp || []).forEach((ts, k) => {
-    if ([q.open[k], q.high[k], q.low[k], q.close[k]].some((v) => v == null)) return;
-    const d = new Date((ts + 8 * 3600) * 1000).toISOString().slice(0, 10);
-    (byDate[d] = byDate[d] || []).push({ open: q.open[k], high: q.high[k], low: q.low[k], close: q.close[k] });
-  });
-  return byDate;
+// Yahoo 的 5 分 K 最多只給最近 60 天；測試 40 個交易日會超過，所以把抓到的 5 分 K 存在 stock-data 的 intraday/<代號>.json，
+// 之後 Yahoo 沒有的舊日期從這裡讀（今天還沒收盤的不存）
+async function loadIntraday(code, market, keepDates) {
+  const file = path.join(TRACK, 'intraday', `${code}.json`);
+  let cache = {};
+  try { cache = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
+  const byDate = {};
+  try {
+    const j = await L.getJson(`https://query1.finance.yahoo.com/v8/finance/chart/${code}.${market === '上市' ? 'TW' : 'TWO'}?interval=5m&range=60d`);
+    const res = j.chart.result[0], q = res.indicators.quote[0];
+    (res.timestamp || []).forEach((ts, k) => {
+      if ([q.open[k], q.high[k], q.low[k], q.close[k]].some((v) => v == null)) return;
+      const d = new Date((ts + 8 * 3600) * 1000).toISOString().slice(0, 10);
+      (byDate[d] = byDate[d] || []).push({ open: q.open[k], high: q.high[k], low: q.low[k], close: q.close[k] });
+    });
+  } catch (e) { console.log(`${code} 5 分 K 讀取失敗，改用存下來的資料：`, e.message); }
+  const nowTpe = new Date(Date.now() + 8 * 3600 * 1000).toISOString(), closed = (d) => d < nowTpe.slice(0, 10) || nowTpe.slice(11, 16) >= '13:35';
+  const keep = {};
+  for (const d of keepDates) {
+    if (byDate[d] && byDate[d].length >= 50 && closed(d)) keep[d] = byDate[d]; // 收完整天才存
+    else if (cache[d]) keep[d] = cache[d];
+  }
+  if (fs.existsSync(TRACK) && JSON.stringify(keep) !== JSON.stringify(cache)) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(keep));
+  }
+  return { ...keep, ...byDate };
 }
 
 // 資料日期的下一個平日（＝這份選股交易的日子，不考慮國定假日）
@@ -113,17 +131,21 @@ async function evaluate() {
     const p = readJson(path.join(PICKS_DIR, f));
     return { dataDate: p.date, tradeDate: tradeDates.find((d) => d > p.date) || null, us: p.us, picks: p.picks, shortBan: !!p.shortBan || p.date >= '2026-11-20' };
   });
-  // 追蹤期間：第一個交易日開始的 20 個交易日
+  // 追蹤期間：第一個交易日開始的 40 個交易日
   const started = days.filter((d) => d.tradeDate && d.tradeDate >= A.ACCOUNT.START);
   const window = started.slice(0, WINDOW);
 
   const codes = new Map();
-  for (const d of window) for (const p of d.picks) codes.set(p.code, p.market);
+  const dtDates = new Map(); // 每檔當沖要用到的交易日（存 5 分 K 用）
+  for (const d of window) for (const p of d.picks) {
+    codes.set(p.code, p.market);
+    if (p.kind === 'daytrade' && d.tradeDate) dtDates.set(p.code, [...(dtDates.get(p.code) || []), d.tradeDate]);
+  }
   const daily = {}, intra = {};
   await L.mapLimit([...codes.keys()], 4, async (code) => {
     const sym = `${code}.${codes.get(code) === '上市' ? 'TW' : 'TWO'}`;
     daily[code] = await L.loadBars(sym, '6mo');
-    intra[code] = await loadIntraday(code, codes.get(code));
+    intra[code] = await loadIntraday(code, codes.get(code), dtDates.get(code) || []);
   });
 
   // 盤中（台北 13:35 收盤前）不評估今天的交易，避免用半天的資料當成結果
