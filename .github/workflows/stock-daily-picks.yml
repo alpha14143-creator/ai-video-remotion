@@ -121,6 +121,8 @@ jobs:
       - name: 儲存實盤追蹤紀錄
         run: |
           cd track
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
             echo "沒有新資料"
@@ -128,9 +130,10 @@ jobs:
             git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "實盤追蹤 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
             # 盤中和收盤評估可能同時執行，推送失敗就先合併對方的紀錄再推一次
-            for i in 1 2 3; do
+            # （每 2 分鐘一次時更容易撞到，多試幾次；先前 pull 失敗是因為沒設定 git 使用者名稱）
+            for i in 1 2 3 4 5; do
               git push origin stock-data && break
-              sleep 3; git pull -q --rebase origin stock-data
+              sleep $((i * 2)); git pull -q --rebase -X theirs origin stock-data || { git rebase --abort; git pull -q --no-rebase -X ours origin stock-data; }
             done
           fi
 
