@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T05:37:11.657Z",
+ "generatedAt": "2026-12-10T05:39:20.171Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-10",
@@ -92,7 +92,7 @@
     "avgWinR": 1.76,
     "avgLossR": -1.3,
     "expR": 0.115,
-    "expRet": 0.876,
+    "expRet": 0.877,
     "pf": 1.16,
     "hold": 8.6
    }
@@ -535,7 +535,7 @@
    "pf": 1.45,
    "hold": 9.2
   },
-  "beat": 71.7,
+  "beat": 71.6,
   "baseLongRet": 1.216,
   "setups": {
    "sw1": {
