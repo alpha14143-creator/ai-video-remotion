@@ -22,6 +22,10 @@ const N_DAYTRADE = 5;
 const N_SWING = 5;
 const N_CHEAP = 5;      // 另外加選：股價 100 元以內的短線
 const CHEAP_MAX = 100;
+const ACC = require('./account.js');
+const DAY_MAX_PRICE = ACC.ACCOUNT.DAY_MAX_PRICE; // 當沖股價上限（本金買得起 1 張）
+// 當沖每日波動上限：開盤 30 分鐘區間（停損距離）平均約 0.6 個 ATR，1 張的風險要在每筆風險之內
+const DAY_MAX_ATR = ACC.riskAmt() / 600;
 const OUT_DIR = process.env.PICKS_OUT_DIR || path.join(__dirname, '..', 'data'); // 測試時可指定別的資料夾
 // 測試用：ASOF=2026-11-19 node daily-picks.js 會假裝現在是那天，只印結果不寫檔
 const ASOF = process.env.ASOF || null;
@@ -291,8 +295,7 @@ function screen(s, x, usBias) {
     ] });
   }
 
-  // 短線：趨勢中的拉回或帶量突破（price：給「百元內」加選用）
-  const n0 = out.length;
+  // 短線：趨勢中的拉回或帶量突破
   if (x.value20 >= 2e8) {
     const d10 = (C - x.ma10) / A;
     if (tr.key === 'up') {
@@ -315,14 +318,21 @@ function screen(s, x, usBias) {
       }
     }
   }
-  for (let k = n0; k < out.length; k++) out[k].price = C;
+  for (const o of out) { o.price = C; o.atr = A; }
   return out;
 }
 
+// 選股規則（2026-12-11 起，配合 10 萬本金的實盤測試）：
+//   當沖：股價 100 元以內（10 萬要買得起 1 張；零股不能當沖），每日波動 2.5 元以內（1 張的風險不超過 1,500 元）
+//   短線：只做多（做空要信用帳戶，回測和 11/23～12/10 實盤測試都賠錢）；照分數選（回測突破買、拉回買都有優勢）
+//   百元內：另外加選 5 檔，拉回買優先（百元內股票回測拉回買最好），不夠才用突破買補
+const SWING_PREF = (c) => (c.planId === 'sw1' ? 0 : c.planId === 'sw2' ? 1 : 9);
 function choose(cands) {
   const byScore = (a, b) => b.score - a.score;
-  const dt = cands.filter((c) => c.kind === 'daytrade').sort(byScore);
-  const sw = cands.filter((c) => c.kind === 'swing').sort(byScore);
+  const byPref = (a, b) => SWING_PREF(a) - SWING_PREF(b) || b.score - a.score;
+  const dt = cands.filter((c) => c.kind === 'daytrade' && !(c.price > DAY_MAX_PRICE) && !(c.atr > DAY_MAX_ATR)).sort(byScore);
+  const sw = cands.filter((c) => c.kind === 'swing' && SWING_PREF(c) < 9).sort(byScore); // 只做多（排除做空）
+  const swCheap = [...sw].sort(byPref); // 百元內：拉回買優先
   const total = N_DAYTRADE + N_SWING;
   const picked = [], used = new Set();
   const take = (list, n) => {
@@ -336,14 +346,10 @@ function choose(cands) {
   take(sw, N_SWING);
   take([...dt, ...sw].sort(byScore), total - picked.length); // 某一類不夠時，用另一類補滿
   // 另外加選：股價 100 元以內的短線 5 檔（和上面 10 檔不重複）
-  // 回測（百元內股票）：拉回買（sw1）贏過隨便買的把握約 90%，突破買只有約 20%、做空會賠
-  // → 先選拉回買，不夠 5 檔才用突破買補（網頁會標「只觀察」）；不選做空
-  const pref = (c) => (c.planId === 'sw1' ? 0 : c.planId === 'sw2' ? 1 : 9);
-  const cheap = sw.filter((c) => c.price <= CHEAP_MAX && pref(c) < 9).sort((a, b) => pref(a) - pref(b) || b.score - a.score);
   let n = 0;
-  for (const c of cheap) {
+  for (const c of swCheap) {
     if (n >= N_CHEAP) break;
-    if (used.has(c.code)) continue;
+    if (used.has(c.code) || !(c.price <= CHEAP_MAX)) continue;
     picked.push({ ...c, cheap: true }); used.add(c.code); n++;
   }
   return picked;

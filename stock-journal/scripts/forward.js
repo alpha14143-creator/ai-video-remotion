@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const L = require('./daily-picks.js');
 const B = require('./backtest.js');
+const A = require('./account.js');
 
 const DATA = path.join(__dirname, '..', 'data');
 const TRACK = process.env.TRACK_DIR || path.join(__dirname, '..', '..', 'track');
@@ -53,16 +54,67 @@ async function loadIntraday(code, market) {
   return byDate;
 }
 
+// 資料日期的下一個平日（＝這份選股交易的日子，不考慮國定假日）
+const nextWeekday = (d) => { const t = new Date(d + 'T00:00:00Z'); do t.setUTCDate(t.getUTCDate() + 1); while ([0, 6].includes(t.getUTCDay())); return t.toISOString().slice(0, 10); };
+
+// ---------- 10 萬帳戶的資金模擬：照時間順序，決定每一筆實際買幾股、賺賠多少；錢不夠就不進場 ----------
+// 每天的順序：先把前一天以前出場的短線釋放現金 → 短線進場（照選股順序）→ 當沖（照進場先後）
+function allocate(results, tradeDates) {
+  const AC = A.ACCOUNT;
+  const swings = [], days = [...results].sort((a, b) => (a.tradeDate < b.tradeDate ? -1 : 1));
+  const dates = [...new Set([...days.map((d) => d.tradeDate), ...days.flatMap((d) => d.rows.map((r) => r.fillDate))].filter(Boolean))].sort();
+  for (const r of days.flatMap((d) => d.rows)) { r.qty = null; r.pnl = null; r.skip = null; if (r.orb) { r.orb.qty = null; r.orb.pnl = null; r.orb.skip = null; } }
+  let realized = 0, skipped = 0;
+  const holding = [];
+  for (const D of dates) {
+    // 出場日在今天以前的短線：釋放現金
+    for (let i = holding.length - 1; i >= 0; i--) {
+      const h = holding[i];
+      if (h.exitDate && h.exitDate < D) { realized += h.pnl; holding.splice(i, 1); }
+    }
+    const used = () => holding.reduce((s, h) => s + h.cost, 0);
+    // 短線：今天成交的
+    for (const d of days) for (const r of d.rows) {
+      if (r.kind !== 'swing' || r.fillDate !== D || !['filled', 'open'].includes(r.status)) continue;
+      if (holding.length >= AC.MAX_SWING) { r.skip = `已持有 ${AC.MAX_SWING} 檔`; skipped++; continue; }
+      if (holding.some((h) => h.code === r.code)) { r.skip = '已經持有這檔'; skipped++; continue; }
+      const q = A.swingQty(r.fill, r.stop, r.code, AC.CAPITAL - used());
+      if (!q) { r.skip = '現金不夠'; skipped++; continue; }
+      r.qty = q;
+      r.pnl = A.pnl('swing', r.side, r.code, q, r.fill, r.exits, r.lastClose);
+      holding.push({ code: r.code, cost: q * r.fill, exitDate: r.status === 'filled' ? r.exitDate : null, pnl: r.status === 'filled' ? r.pnl : 0 });
+      swings.push(r);
+    }
+    // 當沖：照進場先後。當沖收盤前就賣掉、只結算差額，不占用短線的錢；同一天同時持有的當沖合計不超過本金
+    const dts = days.flatMap((d) => (d.tradeDate === D ? d.rows : [])).filter((r) => r.orb && r.orb.status === 'filled')
+      .sort((a, b) => (a.orb.entryIdx ?? 99) - (b.orb.entryIdx ?? 99));
+    let dayUsed = 0;
+    for (const r of dts) {
+      const o = r.orb, cash = AC.CAPITAL - dayUsed;
+      const q = A.dayQty(o.fill, o.stop, r.code, cash);
+      if (!q) { o.skip = A.dayQtyReason(o.fill, o.stop, r.code, cash); skipped++; continue; }
+      o.qty = q; o.pnl = A.pnl('daytrade', o.side, r.code, q, o.fill, o.exits);
+      dayUsed += q * o.fill; realized += o.pnl;
+    }
+  }
+  const unrealized = holding.filter((h) => !h.exitDate).reduce((s, h) => s + (swings.find((r) => r.code === h.code && r.status === 'open')?.pnl || 0), 0);
+  // 還沒到出場日之後的已出場短線（最後一天出場）也算已實現
+  realized += holding.filter((h) => h.exitDate).reduce((s, h) => s + h.pnl, 0);
+  return { realized, unrealized, equity: AC.CAPITAL + realized + unrealized, skipped,
+    holding: holding.filter((h) => !h.exitDate).length, cashUsed: Math.round(holding.filter((h) => !h.exitDate).reduce((s, h) => s + h.cost, 0)) };
+}
+
 async function evaluate() {
   const files = fs.existsSync(PICKS_DIR) ? fs.readdirSync(PICKS_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort() : [];
   const twii = await L.loadTaiex('6mo');
   const tradeDates = twii.map((b) => b.date);
+  // 只算重新開始（A.ACCOUNT.START）之後的交易；之前的紀錄保存在 archive/，網頁不顯示
   const days = files.map((f) => {
     const p = readJson(path.join(PICKS_DIR, f));
     return { dataDate: p.date, tradeDate: tradeDates.find((d) => d > p.date) || null, us: p.us, picks: p.picks, shortBan: !!p.shortBan || p.date >= '2026-11-20' };
   });
   // 追蹤期間：第一個交易日開始的 20 個交易日
-  const started = days.filter((d) => d.tradeDate);
+  const started = days.filter((d) => d.tradeDate && d.tradeDate >= A.ACCOUNT.START);
   const window = started.slice(0, WINDOW);
 
   const codes = new Map();
@@ -92,7 +144,7 @@ async function evaluate() {
         const atr = pk.atr || Math.abs(pk.plan.entry - pk.plan.stop) / 0.3;
         const o = notYet || !b5 || b5.length < 10 ? { status: 'waiting' } : B.evalOrb(b5, atr, 6, { longOnly: d.shortBan });
         orb = { status: o.status, side: o.side || null, fill: o.fill ?? null, stop: o.stop ?? null, exits: o.status === 'filled' ? o.exits : null,
-          R: r2(o.R), reason: o.reason || null, H: o.H != null ? +o.H.toFixed(2) : null, L: o.L != null ? +o.L.toFixed(2) : null };
+          R: r2(o.R), reason: o.reason || null, H: o.H != null ? +o.H.toFixed(2) : null, L: o.L != null ? +o.L.toFixed(2) : null, entryIdx: o.entryIdx ?? null };
       } else {
         const bars = daily[pk.code] || [];
         const jn = bars.findIndex((b) => b.date === d.tradeDate);
@@ -101,11 +153,13 @@ async function evaluate() {
         r = notYet || jn < 0 || jn >= usable.length ? { status: 'waiting' } : B.evalSwing(pk.plan, usable, jn);
       }
       return { ...base, status: r.status, R: r2(r.R), ret: r2(r.ret != null ? r.ret * 100 : null), reason: r.reason || null, hold: r.hold ?? null,
-        fill: r.fill ?? null, exits: r.status === 'filled' ? r.exits : null, lastClose: r.lastClose ?? null, orb };
+        fill: r.fill ?? null, exits: r.status === 'filled' ? r.exits : r.status === 'open' ? r.openExits || [] : null, lastClose: r.lastClose ?? null,
+        fillDate: r.fillDate || null, exitDate: r.exitDate || null, orb };
     });
     results.push({ dataDate: d.dataDate, tradeDate: d.tradeDate, usPredGap: d.us && d.us.available ? d.us.predGap : null, rows });
   }
-  const pending = days.filter((d) => !d.tradeDate).map((d) => ({ dataDate: d.dataDate, n: d.picks.length }));
+  const pending = days.filter((d) => !d.tradeDate && nextWeekday(d.dataDate) >= A.ACCOUNT.START).map((d) => ({ dataDate: d.dataDate, n: d.picks.length }));
+  const money = allocate(results, tradeDates);
 
   const flat = results.flatMap((d) => d.rows.map((r) => ({ ...r, date: d.tradeDate })));
   const statsOf = (kind) => B.stats(flat.filter((r) => r.kind === kind && ['filled', 'nofill', 'gap'].includes(r.status)).map((r) => ({ ...r, ret: r.ret / 100 })));
@@ -120,7 +174,9 @@ async function evaluate() {
   const out = {
     generatedAt: new Date().toISOString(),
     window: WINDOW,
-    start: window.length ? window[0].tradeDate : null,
+    account: { ...A.ACCOUNT, riskAmt: A.riskAmt() },
+    money,
+    start: window.length ? window[0].tradeDate : A.ACCOUNT.START,
     progress: window.filter((d) => d.tradeDate <= tradeDates[tradeDates.length - 1]).length,
     lastTradeDate: tradeDates[tradeDates.length - 1],
     summary: {
@@ -133,6 +189,17 @@ async function evaluate() {
     days: results.reverse(),
     pending,
   };
+  if (fs.existsSync(TRACK)) {
+    // 重新開始前的紀錄另外保存一份（只存一次），網頁不顯示
+    const old = path.join(LATEST, 'forward.json');
+    if (fs.existsSync(old)) {
+      const o = readJson(old);
+      if (o.start && o.start < A.ACCOUNT.START) {
+        const dst = path.join(TRACK, 'archive', `forward-${o.start}.json`);
+        if (!fs.existsSync(dst)) { fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(old, dst); console.log('舊的測試紀錄另存到', path.relative(TRACK, dst)); }
+      }
+    }
+  }
   fs.writeFileSync(path.join(DATA, 'forward.json'), JSON.stringify(out, null, 1));
   if (fs.existsSync(TRACK)) { fs.mkdirSync(LATEST, { recursive: true }); fs.copyFileSync(path.join(DATA, 'forward.json'), path.join(LATEST, 'forward.json')); }
 
@@ -141,6 +208,7 @@ async function evaluate() {
   console.log(`  當沖 已成交 ${s.daytrade.n || 0} 筆，勝率 ${s.daytrade.winRate ?? '-'}%，期望值 ${s.daytrade.expR ?? '-'}R`);
   console.log(`  短線 已出場 ${s.swing.n || 0} 筆，勝率 ${s.swing.winRate ?? '-'}%，期望值 ${s.swing.expR ?? '-'}R；持有中 ${s.swingOpen.n} 筆（未實現 ${s.swingOpen.R}R）`);
   console.log(`  已實現合計 ${s.totalR}R`);
+  console.log(`  10 萬帳戶：已實現 ${money.realized} 元，未實現 ${money.unrealized} 元，目前資產 ${money.equity} 元；略過 ${money.skipped} 筆（資金或持股數量限制）`);
 }
 
 const cmd = process.argv[2];
