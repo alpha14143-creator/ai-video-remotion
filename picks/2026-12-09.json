@@ -1,6 +1,6 @@
 {
  "date": "2026-12-09",
- "generatedAt": "2026-12-09T23:40:49.987Z",
+ "generatedAt": "2026-12-10T02:44:43.013Z",
  "shortBan": true,
  "us": {
   "available": true,
@@ -8,145 +8,144 @@
  },
  "picks": [
   {
-   "code": "1477",
-   "name": "聚陽",
+   "code": "2887",
+   "name": "台新新光金",
    "market": "上市",
    "kind": "daytrade",
    "cheap": false,
    "plan": {
-    "id": "dt2",
-    "label": "做多・回測支撐",
-    "side": "long",
-    "when": "拉回到 266.00（支撐位）附近止跌、出現紅 K 時買進",
-    "entry": 266,
-    "stop": 262.5,
-    "t1": 271,
-    "t2": 276.5,
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 32.00（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 32,
+    "stop": 32.55,
+    "t1": 31.2,
+    "t2": 30.35,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.43
+    "rr": 1.45
    },
-   "estOpen": 270.5,
+   "estOpen": 31.85,
    "reasons": [
-    "多頭趨勢，月線向上",
-    "每日波動 3.9%",
-    "20 日均成交 6.9 億"
+    "空頭趨勢，月線向下",
+    "每日波動 5.3%",
+    "20 日均成交 27.3 億"
    ],
-   "atr": 10.64
+   "atr": 1.69
   },
   {
-   "code": "2603",
-   "name": "長榮",
+   "code": "2883",
+   "name": "凱基金",
    "market": "上市",
    "kind": "daytrade",
    "cheap": false,
    "plan": {
-    "id": "dt1",
-    "label": "做多・突破",
-    "side": "long",
-    "when": "價格站上 264.50（壓力位）並且量增時買進",
-    "entry": 264.5,
-    "stop": 261.5,
-    "t1": 269.5,
-    "t2": 275,
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 29.10（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 29.1,
+    "stop": 29.55,
+    "t1": 28.4,
+    "t2": 27.65,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.67
+    "rr": 1.56
    },
-   "estOpen": 263.5,
+   "estOpen": 28.9,
    "reasons": [
-    "多頭趨勢，月線向上",
-    "每日波動 4.0%",
-    "20 日均成交 48.9 億"
+    "空頭趨勢，月線向下",
+    "每日波動 5.0%",
+    "20 日均成交 14.0 億"
    ],
-   "atr": 10.43
+   "atr": 1.45
   },
   {
-   "code": "2412",
-   "name": "中華電",
+   "code": "2884",
+   "name": "玉山金",
    "market": "上市",
    "kind": "daytrade",
    "cheap": false,
    "plan": {
-    "id": "dt1",
-    "label": "做多・突破",
-    "side": "long",
-    "when": "價格站上 168.50（壓力位）並且量增時買進",
-    "entry": 168.5,
-    "stop": 167,
-    "t1": 171,
-    "t2": 173.5,
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 39.30（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 39.3,
+    "stop": 39.8,
+    "t1": 38.55,
+    "t2": 37.75,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.67
+    "rr": 1.5
    },
-   "estOpen": 167,
+   "estOpen": 39.05,
    "reasons": [
-    "多頭趨勢，月線向上",
-    "每日波動 3.1%",
-    "20 日均成交 48.3 億"
+    "空頭趨勢，月線向下",
+    "每日波動 4.1%",
+    "20 日均成交 18.7 億"
    ],
-   "atr": 5.21
+   "atr": 1.59
   },
   {
-   "code": "3029",
-   "name": "零壹",
+   "code": "2801",
+   "name": "彰銀",
    "market": "上市",
    "kind": "daytrade",
    "cheap": false,
    "plan": {
-    "id": "dt2",
-    "label": "做多・回測支撐",
-    "side": "long",
-    "when": "拉回到 141.50（支撐位）附近止跌、出現紅 K 時買進",
-    "entry": 141.5,
-    "stop": 138,
-    "t1": 146.5,
-    "t2": 152,
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 25.30（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 25.3,
+    "stop": 25.6,
+    "t1": 24.85,
+    "t2": 24.4,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.43
+    "rr": 1.5
    },
-   "estOpen": 145.5,
+   "estOpen": 25.2,
    "reasons": [
-    "多頭趨勢，月線向上",
-    "每日波動 7.5%",
-    "20 日均成交 10.9 億",
-    "近 5 日量增 2.0 倍"
+    "空頭趨勢，月線向下",
+    "每日波動 3.6%",
+    "20 日均成交 5.6 億"
    ],
-   "atr": 10.86
+   "atr": 0.91
   },
   {
-   "code": "9933",
-   "name": "中鼎",
+   "code": "2002",
+   "name": "中鋼",
    "market": "上市",
    "kind": "daytrade",
    "cheap": false,
    "plan": {
-    "id": "dt1",
-    "label": "做多・突破",
-    "side": "long",
-    "when": "價格站上 61.40（壓力位）並且量增時買進",
-    "entry": 61.4,
-    "stop": 60.3,
-    "t1": 63.2,
-    "t2": 65,
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 17.70（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 17.7,
+    "stop": 17.9,
+    "t1": 17.5,
+    "t2": 17.25,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.64
+    "rr": 1
    },
-   "estOpen": 60.8,
+   "estOpen": 17.6,
    "reasons": [
-    "多頭趨勢，月線向上",
-    "每日波動 6.0%",
-    "20 日均成交 12.1 億"
+    "空頭趨勢，月線向下",
+    "每日波動 2.9%",
+    "20 日均成交 6.7 億"
    ],
-   "atr": 3.63
+   "atr": 0.51
   },
   {
    "code": "6957",
@@ -233,6 +232,34 @@
    "atr": 28.43
   },
   {
+   "code": "2603",
+   "name": "長榮",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 258.50 不破時分批買進",
+    "entry": 258.5,
+    "stop": 246.5,
+    "t1": 282.5,
+    "t2": 294.5,
+    "valid": true,
+    "rr": 2
+   },
+   "estOpen": 263.5,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.4 個 ATR",
+    "RSI 60"
+   ],
+   "atr": 10.43
+  },
+  {
    "code": "6140",
    "name": "訊達",
    "market": "上櫃",
@@ -265,7 +292,7 @@
    "name": "華經",
    "market": "上市",
    "kind": "swing",
-   "cheap": false,
+   "cheap": true,
    "plan": {
     "id": "sw1",
     "label": "做多・拉回買",
@@ -287,6 +314,34 @@
     "RSI 58"
    ],
    "atr": 7.49
+  },
+  {
+   "code": "9933",
+   "name": "中鼎",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 58.80 不破時分批買進",
+    "entry": 58.8,
+    "stop": 54,
+    "t1": 68.2,
+    "t2": 72.9,
+    "valid": true,
+    "rr": 1.96
+   },
+   "estOpen": 60.8,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.5 個 ATR",
+    "RSI 58"
+   ],
+   "atr": 3.63
   },
   {
    "code": "2471",
@@ -371,62 +426,6 @@
     "RSI 57"
    ],
    "atr": 6.09
-  },
-  {
-   "code": "7767",
-   "name": "仁大資訊",
-   "market": "上櫃",
-   "kind": "swing",
-   "cheap": true,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "目前在 10 日線（63.88）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 62.8,
-    "stop": 57.7,
-    "t1": 72.8,
-    "t2": 77.8,
-    "valid": true,
-    "rr": 1.96
-   },
-   "estOpen": 62.9,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 -0.2 個 ATR",
-    "RSI 62"
-   ],
-   "atr": 6.53
-  },
-  {
-   "code": "6614",
-   "name": "資拓宏宇",
-   "market": "上市",
-   "kind": "swing",
-   "cheap": true,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "目前在 10 日線（50.93）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 49.6,
-    "stop": 45.6,
-    "t1": 57.5,
-    "t2": 61.5,
-    "valid": true,
-    "rr": 1.97
-   },
-   "estOpen": 49.65,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 -0.2 個 ATR",
-    "RSI 63"
-   ],
-   "atr": 5.69
   }
  ]
 }
