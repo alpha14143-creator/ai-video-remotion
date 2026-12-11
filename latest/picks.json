@@ -1,13 +1,13 @@
 {
  "date": "2026-12-11",
- "generatedAt": "2026-12-11T05:58:59.609Z",
+ "generatedAt": "2026-12-11T12:05:33.338Z",
  "market": {
   "close": 36814.39,
   "chg": -5.31,
   "trend": "空頭（收盤 < 月線 < 季線，月線向下）",
   "date": "2026-12-11",
-  "up": 15,
-  "down": 280,
+  "up": 22,
+  "down": 273,
   "upTrendPct": 9,
   "universe": 299
  },
@@ -49,7 +49,7 @@
     "chg": -5.03
    }
   ],
-  "fx": 33.06,
+  "fx": 33.04,
   "twDate": "2026-12-11",
   "window": 60,
   "models": [
@@ -92,12 +92,12 @@
   ],
   "available": false,
   "reason": "美股 2026-12-11 的交易還沒收盤，早上 7:40 更新後才有預測",
-  "adrPremium": 6.7
+  "adrPremium": 6.6
  },
  "shortBan": true,
  "candidates": {
-  "daytrade": 61,
-  "swing": 49
+  "daytrade": 63,
+  "swing": 51
  },
  "picks": [
   {
