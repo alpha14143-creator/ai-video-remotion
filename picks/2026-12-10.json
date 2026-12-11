@@ -1,10 +1,10 @@
 {
  "date": "2026-12-10",
- "generatedAt": "2026-12-10T14:30:57.603Z",
+ "generatedAt": "2026-12-11T01:01:23.113Z",
  "shortBan": true,
  "us": {
   "available": true,
-  "predGap": -0.2
+  "predGap": -1.47
  },
  "picks": [
   {
@@ -27,7 +27,7 @@
     "valid": true,
     "rr": 1.62
    },
-   "estOpen": 28.85,
+   "estOpen": 28.6,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.6%",
@@ -55,7 +55,7 @@
     "valid": true,
     "rr": 1.62
    },
-   "estOpen": 36.2,
+   "estOpen": 36,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 5.9%",
@@ -83,7 +83,7 @@
     "valid": true,
     "rr": 1.6
    },
-   "estOpen": 39.65,
+   "estOpen": 39.5,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.1%",
@@ -111,7 +111,7 @@
     "valid": true,
     "rr": 1.64
    },
-   "estOpen": 36.45,
+   "estOpen": 36.15,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 6.3%",
@@ -139,7 +139,7 @@
     "valid": true,
     "rr": 1.17
    },
-   "estOpen": 25.45,
+   "estOpen": 25.25,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 3.2%",
@@ -167,7 +167,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 536,
+   "estOpen": 528,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 1.8 倍",
@@ -195,7 +195,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": 4145,
+   "estOpen": 4055,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
@@ -223,7 +223,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": 190,
+   "estOpen": 189,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
@@ -251,7 +251,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 389,
+   "estOpen": 387.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.4 個 ATR",
@@ -279,7 +279,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": 64.8,
+   "estOpen": 63.3,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.4 個 ATR",
@@ -307,7 +307,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 73.5,
+   "estOpen": 73.2,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.4 個 ATR",
@@ -335,7 +335,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 80,
+   "estOpen": 79.6,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.6 個 ATR",
@@ -363,41 +363,13 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": 69,
+   "estOpen": 68.7,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.6 個 ATR",
     "RSI 63"
    ],
    "atr": 6.51
-  },
-  {
-   "code": "6614",
-   "name": "資拓宏宇",
-   "market": "上市",
-   "kind": "swing",
-   "cheap": true,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "目前在 10 日線（51.34）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 50.9,
-    "stop": 46.8,
-    "t1": 59,
-    "t2": 63.1,
-    "valid": true,
-    "rr": 1.98
-   },
-   "estOpen": 50.9,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 -0.1 個 ATR",
-    "RSI 61"
-   ],
-   "atr": 5.46
   },
   {
    "code": "4533",
@@ -419,13 +391,41 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 33,
+   "estOpen": 32.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.7 個 ATR",
     "RSI 67"
    ],
    "atr": 2.81
+  },
+  {
+   "code": "6140",
+   "name": "訊達",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 36.85 不破時分批買進",
+    "entry": 36.85,
+    "stop": 33.85,
+    "t1": 42.7,
+    "t2": 45.65,
+    "valid": true,
+    "rr": 1.95
+   },
+   "estOpen": 39.75,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.7 個 ATR",
+    "RSI 65"
+   ],
+   "atr": 4.17
   }
  ]
 }
