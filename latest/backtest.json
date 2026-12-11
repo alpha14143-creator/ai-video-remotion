@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T05:41:34.900Z",
+ "generatedAt": "2026-12-11T05:43:54.250Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-11",
@@ -340,7 +340,7 @@
     "avgWinR": 1.91,
     "avgLossR": -1.31,
     "expR": 0.026,
-    "expRet": 0.103,
+    "expRet": 0.104,
     "pf": 1.03,
     "hold": 8
    },
@@ -513,45 +513,45 @@
   "n": 1675,
   "stats": {
    "signals": 1675,
-   "n": 1169,
+   "n": 1170,
    "fillRate": 70,
    "winRate": 47.2,
    "avgWinR": 1.88,
    "avgLossR": -1.21,
-   "expR": 0.247,
-   "expRet": 1.194,
+   "expR": 0.246,
+   "expRet": 1.186,
    "pf": 1.38,
    "hold": 9
   },
   "long": {
    "signals": 1675,
-   "n": 1169,
+   "n": 1170,
    "fillRate": 70,
    "winRate": 47.2,
    "avgWinR": 1.88,
    "avgLossR": -1.21,
-   "expR": 0.247,
-   "expRet": 1.194,
+   "expR": 0.246,
+   "expRet": 1.186,
    "pf": 1.38,
    "hold": 9
   },
-  "beat": 51.2,
+  "beat": 49.8,
   "baseLongRet": 1.182,
   "setups": {
    "sw1": {
     "stats": {
      "signals": 1673,
-     "n": 1167,
+     "n": 1168,
      "fillRate": 70,
      "winRate": 47.1,
      "avgWinR": 1.88,
      "avgLossR": -1.21,
-     "expR": 0.245,
-     "expRet": 1.178,
+     "expR": 0.244,
+     "expRet": 1.17,
      "pf": 1.38,
      "hold": 9
     },
-    "probBeat": 49
+    "probBeat": 48.5
    },
    "sw2": {
     "stats": {
@@ -589,26 +589,26 @@
    "runs": 10000,
    "trades": 100,
    "ret": {
-    "p5": -4.3,
-    "p25": 12.1,
-    "p50": 25.5,
-    "p75": 41,
-    "p95": 66.7
+    "p5": -3.9,
+    "p25": 12.5,
+    "p50": 26,
+    "p75": 41.3,
+    "p95": 66.1
    },
    "mdd": {
     "p50": 10.4,
     "p95": 19.4
    },
-   "probLoss": 8.2,
-   "probDD20": 4,
+   "probLoss": 8,
+   "probDD20": 4.2,
    "probEdge": 100,
-   "sampleN": 1169
+   "sampleN": 1170
   }
  },
  "swingBeat": 46.8,
  "baseline": {
   "hold": 10,
-  "longRet": 0.991,
+  "longRet": 0.99,
   "shortRet": -1.755,
   "longWin": 48.1,
   "n": 105362
