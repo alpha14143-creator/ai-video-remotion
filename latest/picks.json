@@ -1,6 +1,6 @@
 {
  "date": "2026-12-10",
- "generatedAt": "2026-12-11T01:27:45.367Z",
+ "generatedAt": "2026-12-11T01:29:54.740Z",
  "market": {
   "close": 38880.12,
   "chg": 0.64,
@@ -49,7 +49,7 @@
     "chg": -5.03
    }
   ],
-  "fx": 33.07,
+  "fx": 33.08,
   "twDate": "2026-12-10",
   "window": 60,
   "models": [
@@ -98,7 +98,7 @@
   "hitRate": 77,
   "hitN": 39,
   "avgR": 0.74,
-  "adrPremium": 1.6
+  "adrPremium": 1.7
  },
  "shortBan": true,
  "candidates": {
