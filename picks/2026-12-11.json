@@ -1,6 +1,6 @@
 {
  "date": "2026-12-11",
- "generatedAt": "2026-12-11T05:38:12.455Z",
+ "generatedAt": "2026-12-11T05:40:24.226Z",
  "shortBan": true,
  "us": {
   "available": false
@@ -44,15 +44,15 @@
     "id": "dt4",
     "label": "做空・反彈遇壓",
     "side": "short",
-    "when": "反彈到 47.40（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 47.4,
+    "when": "反彈到 47.45（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 47.45,
     "stop": 48.15,
-    "t1": 46.25,
+    "t1": 46.3,
     "t2": 45.1,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.53
+    "rr": 1.64
    },
    "estOpen": null,
    "reasons": [
@@ -74,13 +74,13 @@
     "side": "short",
     "when": "反彈到 36.70（壓力位）過不去、出現黑 K 時先賣",
     "entry": 36.7,
-    "stop": 37.35,
-    "t1": 35.6,
+    "stop": 37.4,
+    "t1": 35.65,
     "t2": 34.55,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.69
+    "rr": 1.5
    },
    "estOpen": null,
    "reasons": [
@@ -132,11 +132,11 @@
     "rec": "good",
     "when": "拉回到 10 日線附近 37.70 不破時分批買進",
     "entry": 37.7,
-    "stop": 34.65,
-    "t1": 43.7,
+    "stop": 34.7,
+    "t1": 43.75,
     "t2": 46.75,
     "valid": true,
-    "rr": 1.97
+    "rr": 2.02
    },
    "estOpen": null,
    "reasons": [
@@ -186,18 +186,18 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "目前在 10 日線（77.00）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 76.9,
-    "stop": 70.7,
-    "t1": 89.2,
-    "t2": 95.3,
+    "when": "拉回到 10 日線附近 77.10 不破時分批買進",
+    "entry": 77.1,
+    "stop": 70.8,
+    "t1": 89.3,
+    "t2": 95.5,
     "valid": true,
-    "rr": 1.98
+    "rr": 1.94
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 -0.0 個 ATR",
+    "距 10 日線 +0.0 個 ATR",
     "RSI 66"
    ],
    "atr": 7.11
@@ -242,18 +242,18 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "目前在 10 日線（71.37）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 71.3,
-    "stop": 65.5,
-    "t1": 82.7,
-    "t2": 88.4,
+    "when": "拉回到 10 日線附近 71.40 不破時分批買進",
+    "entry": 71.4,
+    "stop": 65.6,
+    "t1": 82.8,
+    "t2": 88.5,
     "valid": true,
     "rr": 1.97
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 -0.0 個 ATR",
+    "距 10 日線 +0.0 個 ATR",
     "RSI 58"
    ],
    "atr": 6.86
