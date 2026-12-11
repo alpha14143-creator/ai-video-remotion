@@ -1,6 +1,6 @@
 {
  "date": "2026-12-11",
- "generatedAt": "2026-12-11T05:50:30.629Z",
+ "generatedAt": "2026-12-11T05:55:04.879Z",
  "shortBan": true,
  "us": {
   "available": false
@@ -97,18 +97,18 @@
    "kind": "daytrade",
    "cheap": false,
    "plan": {
-    "id": "dt1",
-    "label": "做多・突破",
+    "id": "dt2",
+    "label": "做多・回測支撐",
     "side": "long",
-    "when": "價格站上 79.30（壓力位）並且量增時買進",
-    "entry": 79.3,
-    "stop": 78.6,
-    "t1": 80.4,
-    "t2": 81.5,
+    "when": "拉回到 77.90（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 77.9,
+    "stop": 77.2,
+    "t1": 78.9,
+    "t2": 80,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.57
+    "rr": 1.43
    },
    "estOpen": null,
    "reasons": [
@@ -160,17 +160,17 @@
     "rec": "good",
     "when": "拉回到 10 日線附近 37.65 不破時分批買進",
     "entry": 37.65,
-    "stop": 34.65,
+    "stop": 34.6,
     "t1": 43.65,
-    "t2": 46.7,
+    "t2": 46.65,
     "valid": true,
-    "rr": 2
+    "rr": 1.97
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
-    "RSI 67"
+    "RSI 66"
    ],
    "atr": 4.18
   },
@@ -189,16 +189,16 @@
     "when": "拉回到 10 日線附近 384.50 不破時分批買進",
     "entry": 384.5,
     "stop": 359,
-    "t1": 435,
-    "t2": 460.5,
+    "t1": 434.5,
+    "t2": 460,
     "valid": true,
-    "rr": 1.98
+    "rr": 1.96
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.6 個 ATR",
-    "RSI 67"
+    "RSI 66"
    ],
    "atr": 17.46
   },
