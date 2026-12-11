@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T05:44:04.386Z",
+ "generatedAt": "2026-12-11T05:46:26.479Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -16,9 +16,9 @@
   "riskAmt": 1500
  },
  "money": {
-  "realized": -719,
-  "unrealized": -3468,
-  "equity": 95813,
+  "realized": -769,
+  "unrealized": -3435,
+  "equity": 95796,
   "skipped": 0,
   "holding": 5,
   "cashUsed": 94499
@@ -37,7 +37,7 @@
   },
   "swingOpen": {
    "n": 5,
-   "R": -2.22
+   "R": -2.2
   },
   "totalR": 0
  },
@@ -121,17 +121,17 @@
       "stop": 35.45000076293945,
       "exits": [
        {
-        "px": 35.85,
+        "px": 35.8,
         "w": 1
        }
       ],
-      "R": -0.65,
+      "R": -0.7,
       "reason": "close",
       "H": 36.35,
       "L": 35.45,
       "entryIdx": 6,
       "qty": 1000,
-      "pnl": -581,
+      "pnl": -631,
       "skip": null
      },
      "qty": null,
@@ -332,18 +332,18 @@
      "t1": 214,
      "t2": 228.5,
      "status": "open",
-     "R": -0.35,
-     "ret": -2.84,
+     "R": -0.31,
+     "ret": -2.57,
      "reason": "open",
      "hold": 0,
      "fill": 182,
      "exits": [],
-     "lastClose": 177.5,
+     "lastClose": 178,
      "fillDate": "2026-12-11",
      "exitDate": null,
      "orb": null,
      "qty": 109,
-     "pnl": -562,
+     "pnl": -508,
      "skip": null
     },
     {
@@ -410,18 +410,18 @@
      "t1": 81.6,
      "t2": 87.3,
      "status": "open",
-     "R": 0.08,
-     "ret": 0.61,
+     "R": 0.04,
+     "ret": 0.33,
      "reason": "open",
      "hold": 0,
      "fill": 70.4,
      "exits": [],
-     "lastClose": 71.1,
+     "lastClose": 70.9,
      "fillDate": "2026-12-11",
      "exitDate": null,
      "orb": null,
      "qty": 251,
-     "pnl": 109,
+     "pnl": 59,
      "skip": null
     },
     {
@@ -488,18 +488,18 @@
      "t1": 36.05,
      "t2": 38.55,
      "status": "open",
-     "R": -0.45,
-     "ret": -3.58,
+     "R": -0.43,
+     "ret": -3.42,
      "reason": "open",
      "hold": 0,
      "fill": 31.1,
      "exits": [],
-     "lastClose": 30.1,
+     "lastClose": 30.15,
      "fillDate": "2026-12-11",
      "exitDate": null,
      "orb": null,
      "qty": 572,
-     "pnl": -636,
+     "pnl": -607,
      "skip": null
     },
     {
