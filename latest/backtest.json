@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T01:20:12.130Z",
+ "generatedAt": "2026-12-11T01:22:22.155Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-10",
@@ -657,8 +657,8 @@
    "winRate": 43.2,
    "avgWinR": 0.55,
    "avgLossR": -0.6,
-   "expR": -0.103,
-   "expRet": -0.167,
+   "expR": -0.104,
+   "expRet": -0.168,
    "pf": 0.7
   },
   "orbEdge": 2.9
