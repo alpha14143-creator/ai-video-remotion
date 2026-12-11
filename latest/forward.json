@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T05:37:23.728Z",
+ "generatedAt": "2026-12-11T05:39:31.331Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -16,9 +16,9 @@
   "riskAmt": 1500
  },
  "money": {
-  "realized": -819,
-  "unrealized": -3412,
-  "equity": 95769,
+  "realized": -719,
+  "unrealized": -3237,
+  "equity": 96044,
   "skipped": 0,
   "holding": 5,
   "cashUsed": 94499
@@ -37,7 +37,7 @@
   },
   "swingOpen": {
    "n": 5,
-   "R": -2.2
+   "R": -2.08
   },
   "totalR": 0
  },
@@ -121,17 +121,17 @@
       "stop": 35.45000076293945,
       "exits": [
        {
-        "px": 35.75,
+        "px": 35.85,
         "w": 1
        }
       ],
-      "R": -0.76,
+      "R": -0.65,
       "reason": "close",
       "H": 36.35,
       "L": 35.45,
       "entryIdx": 6,
       "qty": 1000,
-      "pnl": -681,
+      "pnl": -581,
       "skip": null
      },
      "qty": null,
@@ -410,18 +410,18 @@
      "t1": 81.6,
      "t2": 87.3,
      "status": "open",
-     "R": 0.04,
-     "ret": 0.33,
+     "R": 0.16,
+     "ret": 1.32,
      "reason": "open",
      "hold": 0,
      "fill": 70.4,
      "exits": [],
-     "lastClose": 70.9,
+     "lastClose": 71.6,
      "fillDate": "2026-12-11",
      "exitDate": null,
      "orb": null,
      "qty": 251,
-     "pnl": 59,
+     "pnl": 234,
      "skip": null
     },
     {
