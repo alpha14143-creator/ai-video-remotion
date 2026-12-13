@@ -33,4 +33,4 @@ cartoon, illustration, painting, 3d render, cgi, plastic skin, deformed hands, d
 - 轉場：跟著節拍硬切、速度變化（ramp）；少用淡入淡出。
 - 字幕：粗黑體、白字黑描邊。
 - 節奏：每鏡約 1.5～3 秒，比小玥小則快。
-- 預設比例：【待補：9:16 或 16:9】
+- 預設比例：**9:16 直式**（1080×1920）
