@@ -1,6 +1,6 @@
 {
  "date": "2026-12-14",
- "generatedAt": "2026-12-14T05:36:34.117Z",
+ "generatedAt": "2026-12-14T05:39:06.342Z",
  "shortBan": true,
  "us": {
   "available": false
@@ -18,13 +18,13 @@
     "side": "short",
     "when": "反彈到 58.30（壓力位）過不去、出現黑 K 時先賣",
     "entry": 58.3,
-    "stop": 59,
-    "t1": 57.1,
+    "stop": 59.1,
+    "t1": 57.2,
     "t2": 55.9,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.71
+    "rr": 1.37
    },
    "estOpen": null,
    "reasons": [
@@ -58,7 +58,7 @@
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.5%",
-    "20 日均成交 26.6 億"
+    "20 日均成交 26.7 億"
    ],
    "atr": 1.36
   },
@@ -100,15 +100,15 @@
     "id": "dt4",
     "label": "做空・反彈遇壓",
     "side": "short",
-    "when": "反彈到 37.70（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 37.7,
-    "stop": 38.35,
+    "when": "反彈到 37.65（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 37.65,
+    "stop": 38.3,
     "t1": 36.7,
     "t2": 35.7,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.54
+    "rr": 1.46
    },
    "estOpen": null,
    "reasons": [
@@ -259,8 +259,8 @@
    "atr": 10.64
   },
   {
-   "code": "1216",
-   "name": "統一",
+   "code": "3661",
+   "name": "世芯-KY",
    "market": "上市",
    "kind": "swing",
    "cheap": false,
@@ -270,19 +270,47 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "拉回到 10 日線附近 77.30 不破時分批買進",
-    "entry": 77.3,
-    "stop": 75.1,
-    "t1": 81.7,
-    "t2": 84,
+    "when": "目前在 10 日線（4,082.00）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "entry": 4030,
+    "stop": 3705,
+    "t1": 4670,
+    "t2": 4995,
     "valid": true,
-    "rr": 2
+    "rr": 1.97
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 +0.7 個 ATR",
-    "RSI 57"
+    "距 10 日線 -0.1 個 ATR",
+    "RSI 52"
+   ],
+   "atr": 347.86
+  },
+  {
+   "code": "1216",
+   "name": "統一",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 77.40 不破時分批買進",
+    "entry": 77.4,
+    "stop": 75.1,
+    "t1": 81.8,
+    "t2": 84.1,
+    "valid": true,
+    "rr": 1.91
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.8 個 ATR",
+    "RSI 58"
    ],
    "atr": 2.03
   }
