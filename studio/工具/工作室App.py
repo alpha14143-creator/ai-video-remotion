@@ -179,6 +179,8 @@ def cmd_report(b, a) -> dict:
         raise SystemExit(f"類型要是：{'、'.join(KINDS)}")
     st = stage_index(a.階段)
     stage = p["stage"] if st is None else st
+    if a.類型 == "驗收" and not any(str(f).lower().endswith((".mp4", ".mov", ".webm")) for f in (a.檔案 or [])):
+        raise SystemExit("驗收一定要附成品影片（--檔案 成品.mp4 …），老闆才能在 App 看片確認。這次沒有送出。")
     media = upload(b, p["id"], a.檔案 or [])
     opts = a.選項 or []
     need = 1 if opts else 0
