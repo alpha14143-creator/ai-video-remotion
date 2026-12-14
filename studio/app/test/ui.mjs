@@ -45,6 +45,9 @@ await page.click("text=送出決定"); await page.waitForSelector("text=已決�
 await page.screenshot({ path: `${OUT}/3_送出後.png`, fullPage: true });
 await page.goto(base + "/#/p/20261213-xyxz-d4e5f6"); await page.waitForSelector("video");
 await page.screenshot({ path: `${OUT}/4_驗收.png`, fullPage: true });
+await page.click(".media img"); await page.waitForSelector(".lb img");
+await page.screenshot({ path: `${OUT}/4b_看大圖.png` });
+await page.click(".lb button"); console.log("大圖關閉後還在專案頁：", (await page.locator(".lb").count()) === 0 && page.url().includes("#/p/"));
 await page.goto(base + "/#/new"); await page.waitForSelector("#series");
 await page.selectOption("#series", "小玥小則"); await page.fill("#title", "學洗手"); await page.fill("#length", "30 秒");
 await page.click("#send"); await page.waitForSelector("text=工作紀錄", { timeout: 5000 });

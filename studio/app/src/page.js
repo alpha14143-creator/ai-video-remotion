@@ -18,7 +18,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 .ev{border-top:1px solid var(--line);padding:12px 0}.ev:first-child{border-top:0}.ev .meta{font-size:12px;color:var(--mute)}
 .ev .msg{white-space:pre-wrap;word-break:break-word;margin-top:2px}.ev.need{background:#221d0c;margin:0 -14px;padding:12px 14px;border-radius:10px}
 .media{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.media img{width:100%;border-radius:8px;display:block}
-.media video{grid-column:1/-1;width:100%;border-radius:8px;background:#000}
+.media video{grid-column:1/-1;width:100%;border-radius:8px;background:#000}.media audio{grid-column:1/-1;width:100%}.media img{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;padding-top:calc(12px + env(safe-area-inset-top))}.lb img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:8px}.lb button{margin-top:16px;min-height:50px;min-width:160px;border:0;border-radius:12px;background:var(--amber);color:#15191b;font:800 17px inherit}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.opts button{flex:1 1 40%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:#111517;color:var(--ink);font:700 16px inherit}
 .opts button[aria-pressed=true]{border-color:var(--amber);background:#2a2410}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}input,textarea,select{width:100%;font:16px inherit;color:var(--ink);background:#111517;border:1px solid #3a4448;border-radius:10px;padding:12px}
@@ -47,7 +48,9 @@ function steps(stage){return '<div class="steps">'+STAGES.map((s,i)=>'<i class="
 function seriesTag(s){return '<span class="tag '+(s==='XMOTO'?'xm':'')+'">'+esc(s)+'</span>';}
 function statusTag(s){return '<span class="tag '+(s==='等你決定'?'wait':s==='完成'?'ok':'')+'">'+esc(s)+'</span>';}
 function media(list){if(!list||!list.length)return'';return '<div class="media">'+list.map(k=>{const u='/media/'+encodeURIComponent(k).replace(/%2F/g,'/');
-return /\\.(mp4|mov|webm)$/i.test(k)?'<video src="'+u+'" controls playsinline preload="metadata"></video>':'<a href="'+u+'" target="_blank"><img src="'+u+'" loading="lazy" alt=""></a>';}).join('')+'</div>';}
+if(/\\.(mp4|mov|webm)$/i.test(k))return '<video src="'+u+'" controls playsinline preload="metadata"></video>';if(/\\.(mp3|wav|m4a)$/i.test(k))return '<audio src="'+u+'" controls preload="none"></audio>';return '<img src="'+u+'" loading="lazy" alt="" data-big="'+u+'">';}).join('')+'</div>';}
+function bigImg(u){const d=document.createElement('div');d.className='lb';d.innerHTML='<img alt=""><button type="button">✕ 關閉</button>';d.querySelector('img').src=u;d.onclick=()=>d.remove();document.body.appendChild(d);}
+document.addEventListener('click',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.big){e.preventDefault();bigImg(t.dataset.big);}});
 const parse=s=>{try{const v=JSON.parse(s||'[]');return Array.isArray(v)?v:[];}catch{return[];}};
 function setNav(n){document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===n));}
 
