@@ -147,10 +147,11 @@ const emailList = (v) => String(v || "").split(",").map((s) => s.trim().toLowerC
 // ---------- App 有事才叫醒總監（Claude 排程任務的 API 觸發） ----------
 // 每 5 分鐘（Cloudflare 免費排程）看有沒有「新交付的工作」或「老闆按了但還沒處理的決定」。
 // 有新的待辦才呼叫一次；同一批待辦 90 分鐘內不重複叫，超過 90 分鐘還沒處理再叫一次。
-export async function wakeDirector(env, now = new Date()) {
+// force：老闆在 App 按「立即叫醒總監」→ 不管時段與 90 分鐘規則，但 3 分鐘內不重複叫（避免連按）。
+export async function wakeDirector(env, now = new Date(), opts = {}) {
   if (!env.CLAUDE_FIRE_URL || !env.CLAUDE_FIRE_TOKEN) return { fired: false, reason: "沒有設定叫醒網址或金鑰" };
   const hour = (now.getUTCHours() + 8) % 24; // 台灣時間
-  if (hour < 9 || hour > 21) return { fired: false, reason: "不在 9～21 點" };
+  if (!opts.force && (hour < 9 || hour > 21)) return { fired: false, reason: "不在 9～21 點" };
   const projects = (await env.DB.prepare("SELECT id FROM projects WHERE status='待接單'").all()).results;
   const events = (await env.DB.prepare(
     "SELECT id FROM events WHERE needs_decision=1 AND decision IS NOT NULL AND decision<>'已作廢' AND handled=0"
@@ -161,7 +162,10 @@ export async function wakeDirector(env, now = new Date()) {
   const before = new Set(parseList(st.fired_keys));
   const fresh = keys.filter((k) => !before.has(k));
   const stale = st.fired_at && now - new Date(st.fired_at) > 90 * 60000;
-  if (!fresh.length && !stale) return { fired: false, reason: "已叫醒過，等總監處理" };
+  if (opts.force) {
+    const mins = st.fired_at ? (now - new Date(st.fired_at)) / 60000 : 999;
+    if (mins < 3) return { fired: false, reason: `剛剛（${Math.max(1, Math.round(mins))} 分鐘內）已叫醒過，總監正在啟動，請稍等` };
+  } else if (!fresh.length && !stale) return { fired: false, reason: "已叫醒過，等總監處理" };
   const text = `App 有待辦：新工作 ${projects.length} 件、老闆已決定 ${events.length} 件。`;
   let result;
   try {
@@ -274,6 +278,11 @@ export default {
         if (!project) return json({ error: "找不到專案" }, 404);
         const events = (await env.DB.prepare("SELECT * FROM events WHERE project_id=? ORDER BY id DESC LIMIT 200").bind(mProj[1]).all()).results;
         return json({ project, events, stages: STAGES });
+      }
+      if (p === "/api/wake" && request.method === "POST") {
+        // 老闆按「立即叫醒總監」：不用等每 5 分鐘的排程
+        const r = await wakeDirector(env, new Date(), { force: true });
+        return json({ ok: r.fired, reason: r.reason });
       }
       if (p === "/api/notify-test" && request.method === "POST") {
         // 老闆按「寄測試通知信」：立刻寄一封給自己，並回報結果（方便檢查寄信設定）

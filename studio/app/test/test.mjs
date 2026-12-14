@@ -205,6 +205,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     wenv._fail = false;
     r = await wakeDirector(wenv, new Date(noon.getTime() + 115 * 60000));
     assert.equal(r.fired, true); ok("叫醒失敗 → 5 分鐘後自動再試");
+    // 老闆按「立即叫醒總監」（force）
+    const base = noon.getTime() + 115 * 60000;
+    r = await wakeDirector(wenv, new Date(base + 1 * 60000), { force: true });
+    assert.equal(r.fired, false); assert.match(r.reason, /請稍等/); ok("按立即叫醒：剛叫過 3 分鐘內 → 不重複叫（避免連按）");
+    r = await wakeDirector(wenv, new Date(base + 4 * 60000), { force: true });
+    assert.equal(r.fired, true); assert.equal(calls.length, 6); ok("按立即叫醒：同一件已叫過也會馬上再叫");
+    r = await wakeDirector(wenv, new Date("2026-12-14T15:00:00Z"), { force: true });
+    assert.equal(r.fired, true); ok("按立即叫醒：晚上 23 點也會叫（老闆自己按的）");
+    wdb.prepare("UPDATE projects SET status='進行中'").run();
+    r = await wakeDirector(wenv, new Date("2026-12-14T16:00:00Z"), { force: true });
+    assert.equal(r.reason, "沒有待辦"); ok("按立即叫醒：沒有待辦 → 不叫、不花額度");
+    // API 路由
+    wdb.prepare("UPDATE projects SET status='待接單' WHERE id='p2'").run();
+    wdb.prepare("UPDATE wake_state SET fired_at='2000-01-01T00:00:00Z'").run();
+    const wr = await call(wenv, "/api/wake", { method: "POST" });
+    assert.equal(wr.data.ok, true); ok("App 的 /api/wake 按鈕可以叫醒");
   }
 
   console.log(`\n全部 ${n} 項通過`);
