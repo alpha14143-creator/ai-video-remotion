@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS events (
   decision_note TEXT,
   decided_by TEXT,
   decided_at TEXT,
-  handled INTEGER NOT NULL DEFAULT 0 -- 總監是否已處理老闆的決定
+  handled INTEGER NOT NULL DEFAULT 0, -- 總監是否已處理老闆的決定
+  notified INTEGER NOT NULL DEFAULT 0 -- 是否已寄 Email 通知老闆
 );
 CREATE INDEX IF NOT EXISTS idx_events_project ON events(project_id, id);
 CREATE INDEX IF NOT EXISTS idx_events_pending ON events(needs_decision, decision);

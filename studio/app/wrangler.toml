@@ -18,4 +18,14 @@ bucket_name = "xmoto-studio-media"
 # Cloudflare Access 應用程式「studio」（Email 驗證碼登入，原則：工作室成員）
 TEAM_DOMAIN = "still-boat-3706.cloudflareaccess.com"
 POLICY_AUD = "2cac7d7422bcce3acbf02019b85fd5bdeb033ac611310a6593efdc8869089238"
+MAIL_FROM = "studio@xmotofy.com"
+SITE_URL = "https://studio.xmotofy.com"
 # ALLOWED_EMAILS（可登入的 Email，逗號分隔）設為 Worker 機密：wrangler secret put ALLOWED_EMAILS
+
+# 每 5 分鐘檢查：有「等你決定」的新事項就寄 Email 給老闆
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Cloudflare Email Routing 寄信（只能寄給已驗證的收件信箱）
+[[send_email]]
+name = "EMAIL"

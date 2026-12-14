@@ -2,7 +2,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import worker, { verifyAccess } from "../src/index.js";
+import worker, { verifyAccess, notifyPending } from "../src/index.js";
 
 export function makeEnv(allowed = "boss@example.com,staff@example.com") {
   const db = new DatabaseSync(":memory:");
@@ -122,5 +122,30 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assert.equal(JSON.parse(pd.data.project.request_json).topic, "<script>alert(1)</script>"); ok("特殊字元原樣保存（畫面會跳脫）");
   // verifyAccess 未設定時
   assert.equal((await verifyAccess(new Request("https://x"), {})).ok, false); ok("沒設定登入名單 → 一律擋下");
+
+  // Email 通知
+  {
+    const { db: ndb, env: nenv } = makeEnv("Boss@Example.com, staff@example.com");
+    const now = "2026-12-14T00:00:00Z";
+    ndb.prepare("INSERT INTO projects(id,series,title,stage,status,created_at,updated_at) VALUES('p1','XMOTO','天冷也要洗車',3,'等你決定',?,?)").run(now, now);
+    const addEv = (kind, msg, need, decision = null) => ndb.prepare("INSERT INTO events(project_id,at,actor,kind,message,needs_decision,options_json,decision) VALUES('p1',?,'美術部',?,?,?,'[\"同意\",\"不同意\"]',?)").run(now, kind, msg, need, decision);
+    addEv("進度", "分鏡完成", 0); addEv("估價", "FUN 約 120 點 <b>", 1); addEv("驗收", "已決定的", 1, "同意");
+    assert.equal((await notifyPending(nenv)).reason, "沒有寄信設定"); ok("沒設定寄信 → 不寄、不出錯");
+    const mails = [];
+    nenv.EMAIL = { send: async (m) => { mails.push(m); return { messageId: "x" }; } };
+    const r1 = await notifyPending(nenv);
+    assert.equal(r1.sent, 2); assert.equal(r1.items, 1); ok("有一件等你決定 → 寄給 2 個帳號");
+    assert.deepEqual(mails.map((m) => m.to), ["boss@example.com", "staff@example.com"]);
+    assert.match(mails[0].subject, /1 件等你決定：天冷也要洗車/); assert.match(mails[0].text, /studio\.xmotofy\.com\/#\/p\/p1/);
+    assert.ok(mails[0].html.includes("&lt;b&gt;") && !mails[0].html.includes("<b>FUN")); ok("信件有標題、連結，特殊字元已跳脫");
+    assert.equal((await notifyPending(nenv)).sent, 0); ok("同一件不會重複寄");
+    addEv("問題", "第 3 鏡要重做嗎", 1);
+    nenv.EMAIL = { send: async () => { throw new Error("E_RECIPIENT_NOT_ALLOWED"); } };
+    const r3 = await notifyPending(nenv);
+    assert.equal(r3.sent, 0); assert.equal(r3.errors.length, 2);
+    assert.equal(ndb.prepare("SELECT notified FROM events WHERE kind='問題'").get().notified, 0); ok("寄信失敗 → 不標記，下次再寄");
+    nenv.EMAIL = { send: async (m) => { if (m.to === "staff@example.com") throw new Error("未驗證"); mails.push(m); } };
+    assert.equal((await notifyPending(nenv)).sent, 1); ok("其中一個信箱失敗，另一個照寄");
+  }
   console.log(`\n全部 ${n} 項通過`);
 }

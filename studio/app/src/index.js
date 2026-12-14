@@ -127,8 +127,48 @@ async function serveMedia(request, env, key) {
   return new Response(obj.body, { headers: h });
 }
 
+
+// ---------- Email 通知：有「等你決定」的新事項就寄信（每 5 分鐘由排程檢查） ----------
+const escHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const emailList = (v) => String(v || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+export async function notifyPending(env) {
+  if (!env.EMAIL) return { sent: 0, reason: "沒有寄信設定" };
+  const rows = (await env.DB.prepare(
+    "SELECT e.id,e.kind,e.message,e.project_id,p.title,p.series FROM events e JOIN projects p ON p.id=e.project_id " +
+    "WHERE e.needs_decision=1 AND e.decision IS NULL AND e.notified=0 ORDER BY e.id LIMIT 20"
+  ).all()).results;
+  if (!rows.length) return { sent: 0, reason: "沒有新事項" };
+  const to = emailList(env.NOTIFY_EMAILS || env.ALLOWED_EMAILS);
+  if (!to.length) return { sent: 0, reason: "沒有收件人" };
+  const site = env.SITE_URL || "https://studio.xmotofy.com";
+  const subject = `【AI 影片工作室】${rows.length} 件等你決定：${rows[0].title}${rows.length > 1 ? " 等" : ""}`;
+  const text = rows.map((r) => `【${r.kind}】${r.series}｜${r.title}\n${r.message}\n${site}/#/p/${encodeURIComponent(r.project_id)}`).join("\n\n") +
+    `\n\n打開 App 處理：${site}`;
+  const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">` + rows.map((r) =>
+    `<p><b>【${escHtml(r.kind)}】${escHtml(r.series)}｜${escHtml(r.title)}</b><br>${escHtml(r.message).replace(/\n/g, "<br>")}<br>` +
+    `<a href="${site}/#/p/${encodeURIComponent(r.project_id)}">打開這個專案</a></p>`).join("") +
+    `<p><a href="${site}">打開 AI 影片工作室</a></p></div>`;
+  let sent = 0; const errors = [];
+  for (const addr of to) {
+    try {
+      await env.EMAIL.send({ from: { email: env.MAIL_FROM || "studio@xmotofy.com", name: "AI 影片工作室" }, to: addr, subject, text, html });
+      sent++;
+    } catch (e) { errors.push(`${addr}: ${e.message}`); }
+  }
+  if (sent) {
+    const ids = rows.map((r) => r.id);
+    await env.DB.prepare(`UPDATE events SET notified=1 WHERE id IN (${ids.map(() => "?").join(",")})`).bind(...ids).run();
+  }
+  if (errors.length) console.log("寄信失敗", errors);
+  return { sent, items: rows.length, errors };
+}
+
 // ---------- 主程式 ----------
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(notifyPending(env));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/manifest.webmanifest") {

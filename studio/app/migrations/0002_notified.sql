@@ -1,0 +1,2 @@
+-- 2026-12-14 新增：Email 通知紀錄
+ALTER TABLE events ADD COLUMN notified INTEGER NOT NULL DEFAULT 0;
