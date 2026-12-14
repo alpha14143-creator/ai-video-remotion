@@ -1,3 +1,4 @@
+import { ICON_180, ICON_512 } from "./icons.js";
 // AI 影片工作室 App：Cloudflare Worker（Access Email 登入 + D1 + R2）
 import { PAGE } from "./page.js";
 
@@ -182,9 +183,16 @@ export default {
   },
   async fetch(request, env) {
     const url = new URL(request.url);
+    const icon = { "/apple-touch-icon.png": ICON_180, "/icon-512.png": ICON_512 }[url.pathname];
+    if (icon) {
+      return new Response(Uint8Array.from(atob(icon), (c) => c.charCodeAt(0)), {
+        headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" },
+      });
+    }
     if (url.pathname === "/manifest.webmanifest") {
       return new Response(
-        JSON.stringify({ name: "AI 影片工作室", short_name: "工作室", start_url: "/", display: "standalone", background_color: "#15191b", theme_color: "#15191b", lang: "zh-Hant" }),
+        JSON.stringify({ name: "AI 影片工作室", short_name: "工作室", start_url: "/", display: "standalone", background_color: "#15191b", theme_color: "#15191b", lang: "zh-Hant",
+          icons: [{ src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }] }),
         { headers: { "content-type": "application/manifest+json" } }
       );
     }
