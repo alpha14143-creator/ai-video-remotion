@@ -146,6 +146,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     assert.equal(ndb.prepare("SELECT notified FROM events WHERE kind='問題'").get().notified, 0); ok("寄信失敗 → 不標記，下次再寄");
     nenv.EMAIL = { send: async (m) => { if (m.to === "staff@example.com") throw new Error("未驗證"); mails.push(m); } };
     assert.equal((await notifyPending(nenv)).sent, 1); ok("其中一個信箱失敗，另一個照寄");
+    // 寄測試通知信按鈕
+    const tm = [];
+    nenv.EMAIL = { send: async (m) => { tm.push(m); return { messageId: "m1" }; } };
+    const nt = await call(nenv, "/api/notify-test", { method: "POST" });
+    assert.equal(nt.status, 200); assert.equal(nt.data.ok, true); assert.equal(tm[0].to, "boss@example.com"); ok("按「寄測試通知信」→ 寄給登入的人");
+    nenv.EMAIL = { send: async () => { const e = new Error("Recipient not allowed"); e.code = "E_RECIPIENT_NOT_ALLOWED"; throw e; } };
+    const nt2 = await call(nenv, "/api/notify-test", { method: "POST" });
+    assert.equal(nt2.data.ok, false); assert.match(nt2.data.error, /E_RECIPIENT_NOT_ALLOWED/); ok("寄信失敗 → 畫面顯示錯誤原因");
+    assert.equal((await call(nenv, "/api/notify-test", { method: "POST", email: null })).status, 401); ok("沒登入不能按");
   }
   console.log(`\n全部 ${n} 項通過`);
 }

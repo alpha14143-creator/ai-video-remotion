@@ -51,11 +51,12 @@ return /\\.(mp4|mov|webm)$/i.test(k)?'<video src="'+u+'" controls playsinline pr
 const parse=s=>{try{const v=JSON.parse(s||'[]');return Array.isArray(v)?v:[];}catch{return[];}};
 function setNav(n){document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===n));}
 
+async function notifyTest(){const b=document.getElementById('ntest'),o=document.getElementById('nout');b.disabled=true;o.className='out';o.textContent='寄送中…';const r=await fetch('/api/notify-test',{method:'POST'});const d=await r.json().catch(()=>({error:'讀取失敗'}));b.disabled=false;if(d.ok){o.className='out ok';o.textContent='已寄出到 '+d.to+'，請到信箱查看（也看一下垃圾郵件）';}else{o.className='out err';o.textContent='寄送失敗：'+(d.error||'未知錯誤');}}
 async function home(){setNav('home');view.innerHTML='<div class="card mute">讀取中…</div>';
 try{const d=await api('/api/overview');STAGES=d.stages;
 const pend=d.pending.length?d.pending.map(e=>'<a class="item" href="#/p/'+encodeURIComponent(e.project_id)+'"><span class="tag wait">'+esc(e.kind)+'</span><b>'+esc(e.title)+'</b><span class="mute">'+esc(e.message.slice(0,60))+'</span></a>').join(''):'<p class="mute">目前沒有需要你處理的事 👍</p>';
 const projs=d.projects.length?d.projects.map(p=>'<a class="item" href="#/p/'+encodeURIComponent(p.id)+'">'+seriesTag(p.series)+statusTag(p.status)+'<b>'+esc(p.title)+'</b>'+steps(p.stage)+'<span class="mute">更新：'+fmt(p.updated_at)+(p.credits?'　花費：'+esc(p.credits):'')+'</span></a>').join(''):'<p class="mute">還沒有專案，按下方「交付工作」開始。</p>';
-view.innerHTML='<div class="card"><h2>待你處理'+(d.pending.length?'<span class="badge">'+d.pending.length+'</span>':'')+'</h2>'+pend+'</div><div class="card"><h2>專案進度</h2>'+projs+'</div>';}
+view.innerHTML='<div class="card"><h2>待你處理'+(d.pending.length?'<span class="badge">'+d.pending.length+'</span>':'')+'</h2>'+pend+'</div><div class="card"><h2>專案進度</h2>'+projs+'</div><div class="card"><h2>通知</h2><div class="mute">有「等你決定」的事項時，會寄 Email 給你。</div><button class="go" id="ntest">寄測試通知信</button><div class="out" id="nout"></div></div>';document.getElementById('ntest').onclick=notifyTest;}
 catch(e){view.innerHTML='<div class="card err-box">讀取失敗：'+esc(e.message)+'</div>';}}
 
 async function project(id){setNav('');view.innerHTML='<div class="card mute">讀取中…</div>';

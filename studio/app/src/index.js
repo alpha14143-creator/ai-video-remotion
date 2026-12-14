@@ -210,6 +210,20 @@ export default {
         const events = (await env.DB.prepare("SELECT * FROM events WHERE project_id=? ORDER BY id DESC LIMIT 200").bind(mProj[1]).all()).results;
         return json({ project, events, stages: STAGES });
       }
+      if (p === "/api/notify-test" && request.method === "POST") {
+        // 老闆按「寄測試通知信」：立刻寄一封給自己，並回報結果（方便檢查寄信設定）
+        if (!env.EMAIL) return json({ ok: false, error: "App 沒有寄信設定" }, 500);
+        try {
+          const r = await env.EMAIL.send({
+            from: { email: env.MAIL_FROM || "studio@xmotofy.com", name: "AI 影片工作室" }, to: auth.email,
+            subject: "【AI 影片工作室】測試通知信", text: "收到這封信，代表 App 的 Email 通知設定正常。",
+            html: "<p>收到這封信，代表 App 的 Email 通知設定正常。</p>",
+          });
+          return json({ ok: true, to: auth.email, id: r?.messageId || "" });
+        } catch (e) {
+          return json({ ok: false, to: auth.email, error: `${e.code || ""} ${e.message}`.trim() }, 502);
+        }
+      }
       if (p === "/api/requests" && request.method === "POST") {
         if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "格式錯誤" }, 415);
         let r;
