@@ -8,7 +8,7 @@ routes = [{ pattern = "studio.xmotofy.com", custom_domain = true }]
 [[d1_databases]]
 binding = "DB"
 database_name = "xmoto-studio"
-database_id = "__D1_ID__"
+database_id = "568dde14-d782-435c-a582-3696082d9c63"
 
 [[r2_buckets]]
 binding = "MEDIA"
