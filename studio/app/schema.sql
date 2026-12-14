@@ -31,3 +31,9 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS idx_events_project ON events(project_id, id);
 CREATE INDEX IF NOT EXISTS idx_events_pending ON events(needs_decision, decision);
+CREATE TABLE IF NOT EXISTS wake_state (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  fired_keys TEXT NOT NULL DEFAULT '[]',
+  fired_at TEXT,
+  last_result TEXT
+);

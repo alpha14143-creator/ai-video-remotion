@@ -20,6 +20,8 @@ TEAM_DOMAIN = "still-boat-3706.cloudflareaccess.com"
 POLICY_AUD = "2cac7d7422bcce3acbf02019b85fd5bdeb033ac611310a6593efdc8869089238"
 MAIL_FROM = "studio@xmotofy.com"
 SITE_URL = "https://studio.xmotofy.com"
+# App 有事才叫醒總監：Claude 排程任務的 API 觸發網址（金鑰另存 secret CLAUDE_FIRE_TOKEN）
+CLAUDE_FIRE_URL = "https://api.anthropic.com/v1/claude_code/routines/trig_01Ufw4MXv55aatA5mqpU3gQt/fire"
 # ALLOWED_EMAILS（可登入的 Email，逗號分隔）設為 Worker 機密：wrangler secret put ALLOWED_EMAILS
 
 # 每 5 分鐘檢查：有「等你決定」的新事項就寄 Email 給老闆

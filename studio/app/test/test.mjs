@@ -2,7 +2,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import worker, { verifyAccess, notifyPending } from "../src/index.js";
+import worker, { verifyAccess, notifyPending, wakeDirector } from "../src/index.js";
 
 export function makeEnv(allowed = "boss@example.com,staff@example.com") {
   const db = new DatabaseSync(":memory:");
@@ -171,5 +171,41 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     assert.equal(nt2.data.ok, false); assert.match(nt2.data.error, /E_RECIPIENT_NOT_ALLOWED/); ok("寄信失敗 → 畫面顯示錯誤原因");
     assert.equal((await call(nenv, "/api/notify-test", { method: "POST", email: null })).status, 401); ok("沒登入不能按");
   }
+  // App 有事才叫醒總監
+  {
+    const { env: wenv, db: wdb } = makeEnv();
+    const calls = [];
+    wenv.FETCH = async (url, opt) => { calls.push({ url, opt }); return { ok: wenv._fail ? false : true, status: wenv._fail ? 500 : 200 }; };
+    const noon = new Date("2026-12-14T04:00:00Z"); // 台灣 12:00
+    assert.equal((await wakeDirector(wenv, noon)).reason, "沒有設定叫醒網址或金鑰"); ok("沒設定金鑰 → 不叫醒");
+    wenv.CLAUDE_FIRE_URL = "https://api.example/fire"; wenv.CLAUDE_FIRE_TOKEN = "tok";
+    assert.equal((await wakeDirector(wenv, noon)).reason, "沒有待辦"); assert.equal(calls.length, 0); ok("沒有待辦 → 不叫醒、不花額度");
+    const t = noon.toISOString();
+    wdb.prepare("INSERT INTO projects (id,series,title,stage,status,request_json,created_by,created_at,updated_at) VALUES ('p1','小玥小則','x',0,'待接單','{}','b',?,?)").run(t, t);
+    assert.equal((await wakeDirector(wenv, new Date("2026-12-14T14:30:00Z"))).reason, "不在 9～21 點"); ok("晚上 22:30 → 不叫醒");
+    let r = await wakeDirector(wenv, noon);
+    assert.equal(r.fired, true); assert.equal(calls.length, 1);
+    assert.equal(calls[0].opt.headers.authorization, "Bearer tok"); assert.equal(calls[0].opt.headers["anthropic-beta"], "experimental-cc-routine-2026-04-01");
+    ok("老闆交付新工作 → 叫醒總監一次（帶金鑰與正確標頭）");
+    r = await wakeDirector(wenv, new Date(noon.getTime() + 5 * 60000));
+    assert.equal(r.fired, false); assert.equal(calls.length, 1); ok("5 分鐘後同一件還沒處理 → 不重複叫醒");
+    wdb.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,needs_decision,decision,handled) VALUES ('p1',?,'x',1,'估價','m',1,'同意',0)").run(t);
+    r = await wakeDirector(wenv, new Date(noon.getTime() + 10 * 60000));
+    assert.equal(r.fired, true); assert.equal(calls.length, 2); ok("老闆又按了一個決定 → 再叫醒一次");
+    wdb.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,needs_decision,decision,handled) VALUES ('p1',?,'x',1,'估價','m',1,'已作廢',0)").run(t);
+    r = await wakeDirector(wenv, new Date(noon.getTime() + 15 * 60000));
+    assert.equal(r.fired, false); ok("作廢的事項不會叫醒");
+    r = await wakeDirector(wenv, new Date(noon.getTime() + 105 * 60000));
+    assert.equal(r.fired, true); assert.equal(calls.length, 3); ok("超過 90 分鐘還沒處理 → 再叫一次（備援）");
+    wdb.prepare("UPDATE projects SET status='進行中'").run(); wdb.prepare("UPDATE events SET handled=1").run();
+    wdb.prepare("INSERT INTO projects (id,series,title,stage,status,request_json,created_by,created_at,updated_at) VALUES ('p2','XMOTO','y',0,'待接單','{}','b',?,?)").run(t, t);
+    wenv._fail = true;
+    r = await wakeDirector(wenv, new Date(noon.getTime() + 110 * 60000));
+    assert.equal(r.fired, false); assert.match(r.reason, /HTTP 500/);
+    wenv._fail = false;
+    r = await wakeDirector(wenv, new Date(noon.getTime() + 115 * 60000));
+    assert.equal(r.fired, true); ok("叫醒失敗 → 5 分鐘後自動再試");
+  }
+
   console.log(`\n全部 ${n} 項通過`);
 }

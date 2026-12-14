@@ -144,6 +144,52 @@ async function serveMedia(request, env, key) {
 const escHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const emailList = (v) => String(v || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 
+// ---------- App 有事才叫醒總監（Claude 排程任務的 API 觸發） ----------
+// 每 5 分鐘（Cloudflare 免費排程）看有沒有「新交付的工作」或「老闆按了但還沒處理的決定」。
+// 有新的待辦才呼叫一次；同一批待辦 90 分鐘內不重複叫，超過 90 分鐘還沒處理再叫一次。
+export async function wakeDirector(env, now = new Date()) {
+  if (!env.CLAUDE_FIRE_URL || !env.CLAUDE_FIRE_TOKEN) return { fired: false, reason: "沒有設定叫醒網址或金鑰" };
+  const hour = (now.getUTCHours() + 8) % 24; // 台灣時間
+  if (hour < 9 || hour > 21) return { fired: false, reason: "不在 9～21 點" };
+  const projects = (await env.DB.prepare("SELECT id FROM projects WHERE status='待接單'").all()).results;
+  const events = (await env.DB.prepare(
+    "SELECT id FROM events WHERE needs_decision=1 AND decision IS NOT NULL AND decision<>'已作廢' AND handled=0"
+  ).all()).results;
+  const keys = [...projects.map((r) => "p:" + r.id), ...events.map((r) => "e:" + r.id)];
+  if (!keys.length) return { fired: false, reason: "沒有待辦" };
+  const st = (await env.DB.prepare("SELECT fired_keys,fired_at FROM wake_state WHERE id=1").first()) || {};
+  const before = new Set(parseList(st.fired_keys));
+  const fresh = keys.filter((k) => !before.has(k));
+  const stale = st.fired_at && now - new Date(st.fired_at) > 90 * 60000;
+  if (!fresh.length && !stale) return { fired: false, reason: "已叫醒過，等總監處理" };
+  const text = `App 有待辦：新工作 ${projects.length} 件、老闆已決定 ${events.length} 件。`;
+  let result;
+  try {
+    const r = await (env.FETCH || fetch)(env.CLAUDE_FIRE_URL, {
+      method: "POST",
+      headers: {
+        authorization: "Bearer " + env.CLAUDE_FIRE_TOKEN,
+        "anthropic-beta": "experimental-cc-routine-2026-04-01",
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ text }),
+    });
+    result = r.ok ? "ok" : "HTTP " + r.status;
+  } catch (e) {
+    result = "連線失敗 " + String(e.message || e).slice(0, 100);
+  }
+  const t = now.toISOString();
+  if (result === "ok") {
+    await env.DB.prepare("INSERT INTO wake_state (id,fired_keys,fired_at,last_result) VALUES (1,?,?,?) ON CONFLICT(id) DO UPDATE SET fired_keys=excluded.fired_keys,fired_at=excluded.fired_at,last_result=excluded.last_result")
+      .bind(JSON.stringify(keys), t, "ok " + t).run();
+  } else {
+    await env.DB.prepare("INSERT INTO wake_state (id,fired_keys,last_result) VALUES (1,'[]',?) ON CONFLICT(id) DO UPDATE SET last_result=excluded.last_result")
+      .bind(result + " " + t).run();
+  }
+  return { fired: result === "ok", reason: result, keys };
+}
+
 export async function notifyPending(env) {
   if (!env.EMAIL) return { sent: 0, reason: "沒有寄信設定" };
   const rows = (await env.DB.prepare(
@@ -179,7 +225,7 @@ export async function notifyPending(env) {
 // ---------- 主程式 ----------
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(notifyPending(env));
+    ctx.waitUntil(Promise.all([notifyPending(env), wakeDirector(env)]));
   },
   async fetch(request, env) {
     const url = new URL(request.url);
