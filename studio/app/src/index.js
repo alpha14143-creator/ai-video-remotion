@@ -4,6 +4,7 @@ import { PAGE } from "./page.js";
 export const STAGES = ["需求", "企劃", "分鏡", "美術", "配音", "剪輯", "品管", "驗收", "完成"];
 export const SERIES = ["小玥小則", "XMOTO"];
 export const TYPES = ["影片", "唱跳影片"];
+export const BGM = ["要製作新的", "用資產庫現有的", "不需要"];
 export const VOCALS = ["女聲（小玥）", "男聲（小則）", "小玥小則對唱", "不限"];
 
 // ---------- 登入驗證（沿用 xmoto-admin 的 Cloudflare Access 做法） ----------
@@ -87,6 +88,10 @@ export function buildRequest(body, email, now = new Date()) {
     budget: clean(body.budget, 40),
     deadline: clean(body.deadline, 40),
   };
+  if (type === "影片") {
+    if (!BGM.includes(body.bgm)) throw new Error("請選擇要不要製作背景音樂");
+    req.bgm = body.bgm;
+  }
   if (type === "唱跳影片") req.vocal = VOCALS.includes(body.vocal) ? body.vocal : "不限";
   const d = now.toISOString().slice(0, 10).replace(/-/g, "");
   const id = `${d}-${series === "XMOTO" ? "xmoto" : "xyxz"}-${crypto.randomUUID().slice(0, 6)}`;

@@ -65,7 +65,7 @@ catch(e){view.innerHTML='<div class="card err-box">讀取失敗：'+esc(e.messag
 
 async function project(id){setNav('');view.innerHTML='<div class="card mute">讀取中…</div>';
 try{const d=await api('/api/projects/'+encodeURIComponent(id));STAGES=d.stages;const p=d.project;let req={};try{req=JSON.parse(p.request_json||'{}');}catch{}
-const reqHtml=['type:類型','vocal:誰來唱','topic:主題／方向','length:長度','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');return req[k]?'<div style="white-space:pre-line"><span class="mute">'+l+'：</span>'+esc(req[k])+'</div>':'';}).join('');
+const reqHtml=['type:類型','bgm:背景音樂','vocal:誰來唱','topic:主題／方向','length:長度','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');return req[k]?'<div style="white-space:pre-line"><span class="mute">'+l+'：</span>'+esc(req[k])+'</div>':'';}).join('');
 const evs=d.events.map(e=>{const need=e.needs_decision&&!e.decision;const opts=parse(e.options_json);
 let dec='';if(need){dec='<div class="opts" data-ev="'+e.id+'">'+(opts.length?opts:['好','不好']).map(o=>'<button type="button" data-opt="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><label>補充說明（例：退回第 3 鏡太暗）</label><textarea data-note="'+e.id+'" maxlength="500"></textarea><button class="go" data-send="'+e.id+'" disabled>送出決定</button><p class="out" data-out="'+e.id+'"></p>';}
 else if(e.needs_decision){dec='<div class="mute">✅ 已決定：'+esc(e.decision)+(e.decision_note?'（'+esc(e.decision_note)+'）':'')+'　'+fmt(e.decided_at)+'</div>';}
@@ -81,13 +81,14 @@ function newJob(){setNav('new');
 view.innerHTML='<div class="card"><h2>交付新工作</h2><label>工作類型</label><div class="opts" id="types"><button type="button" data-t="影片">🎬 影片</button><button type="button" data-t="唱跳影片">🎤 唱跳影片</button></div>'+
 '<label>系列</label><select id="series"><option value="">請選擇</option><option>小玥小則</option><option>XMOTO</option></select>'+
 '<label>標題</label><input id="title" maxlength="40" placeholder="例：天冷也要洗車">'+
+'<div data-for="影片"><label>背景音樂</label><div class="opts" id="bgms"><button type="button" data-b="要製作新的">🎵 要製作新的</button><button type="button" data-b="用資產庫現有的">📁 用資產庫現有的</button><button type="button" data-b="不需要">🚫 不需要</button></div><p class="mute" id="bgmHint"></p></div>'+
 '<div data-for="唱跳影片"><label>誰來唱</label><select id="vocal"><option>女聲（小玥）</option><option>男聲（小則）</option><option>小玥小則對唱</option><option>不限</option></select></div>'+
 '<label id="topicL">主題／想講什麼</label><textarea id="topic" maxlength="500"></textarea>'+
 '<label>長度</label><input id="length" maxlength="20" placeholder="例：15 秒"><label>一定要有</label><textarea id="must" maxlength="300" placeholder="例：男店長、女店長都要出現"></textarea>'+
 '<label>不要出現</label><textarea id="avoid" maxlength="300"></textarea><label>預算上限（可不填）</label><input id="budget" maxlength="40"><label>截止日（可不填）</label><input id="deadline" maxlength="40">'+
 '<button class="go" id="send">送出給總監</button><p class="out" id="out"></p><p class="mute" id="hint" style="white-space:pre-line"></p></div>';
 let type='影片';
-const hints={'影片':'送出後，總監下次檢查（每小時一次）會接單，並在 App 問你要不要製作背景音樂（要的話會附上寫好的音樂提示詞給你確認）。\\n企劃書和分鏡會先給你看，這兩步不花錢。','唱跳影片':'給大概方向就好。送出後，編劇部會寫好歌詞、曲風提示詞給你確認（不花錢）。\\n你按同意才製作音樂（每次約 0.05 美元、2 首候選），選好歌、量好歌曲長度，再依歌曲做唱跳影片。'};
+const hints={'影片':'送出後，總監下次檢查（每小時一次）會接單。\\n企劃書和分鏡會先給你看，這兩步不花錢。','唱跳影片':'給大概方向就好。送出後，編劇部會寫好歌詞、曲風提示詞給你確認（不花錢）。\\n你按同意才製作音樂（每次約 0.05 美元、2 首候選），選好歌、量好歌曲長度，再依歌曲做唱跳影片。'};
 function setType(t){type=t;document.querySelectorAll('#types button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
 document.querySelectorAll('[data-for]').forEach(d=>d.hidden=!d.dataset.for.split(' ').includes(t));
 $('title').placeholder=t==='影片'?'例：天冷也要洗車':'例：小玥小則刷牙歌';
@@ -96,7 +97,9 @@ $('topic').placeholder=t==='影片'?'':'例：教小朋友刷牙，輕快可愛�
 $('length').placeholder=t==='影片'?'例：15 秒':'例：60 秒左右（以做出來的歌為準）';$('hint').textContent=hints[t];
 if(t==='唱跳影片'&&!$('series').value)$('series').value='小玥小則';}
 document.querySelectorAll('#types button').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));setType('影片');
-$('send').addEventListener('click',async()=>{const out=$('out');const b={type};['series','title','topic','length','must','avoid','budget','deadline','vocal'].forEach(k=>{const el=$(k);if(!el.closest('[hidden]'))b[k]=el.value;});
+let bgm='';const bgmHints={'要製作新的':'工作室會寫好音樂提示詞＋估價送到 App 給你確認，同意才製作；音樂先做好，影片再依音樂長度剪。','用資產庫現有的':'工作室從資產庫挑 2～3 首給你選，不花錢。','不需要':'這支影片不放背景音樂。'};
+document.querySelectorAll('#bgms button').forEach(b=>b.addEventListener('click',()=>{bgm=b.dataset.b;document.querySelectorAll('#bgms button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('bgmHint').textContent=bgmHints[bgm];$('out').textContent='';}));
+$('send').addEventListener('click',async()=>{const out=$('out');const b={type,bgm:type==='影片'?bgm:undefined};['series','title','topic','length','must','avoid','budget','deadline','vocal'].forEach(k=>{const el=$(k);if(!el.closest('[hidden]'))b[k]=el.value;});
 $('send').disabled=true;out.className='out';out.textContent='送出中…';try{const d=await post('/api/requests',b);out.className='out ok';out.textContent='✅ 已送出';setTimeout(()=>location.hash='#/p/'+encodeURIComponent(d.id),800);}
 catch(e){out.className='out err';out.textContent='❌ '+e.message;$('send').disabled=false;}});}
 

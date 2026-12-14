@@ -84,7 +84,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // 交付工作
   assert.equal((await call(env, "/api/requests", { method: "POST", body: { series: "別的", title: "x" } })).status, 400); ok("系列錯誤 → 拒絕");
   assert.equal((await call(env, "/api/requests", { method: "POST", body: { series: "XMOTO", title: "" } })).status, 400); ok("沒標題 → 拒絕");
-  const r1 = await call(env, "/api/requests", { method: "POST", body: { series: "XMOTO", title: "天冷也要洗車", topic: "<script>alert(1)</script>", length: "15 秒" } });
+  const r1 = await call(env, "/api/requests", { method: "POST", body: { series: "XMOTO", bgm: "不需要", title: "天冷也要洗車", topic: "<script>alert(1)</script>", length: "15 秒" } });
   assert.equal(r1.status, 200); const pid = r1.data.id; assert.match(pid, /^\d{8}-xmoto-[0-9a-f]{6}$/); ok("交付新工作 → 建立專案 " + pid);
   let ov = await call(env, "/api/overview");
   assert.equal(ov.data.projects.length, 1); assert.equal(ov.data.projects[0].status, "待接單"); assert.equal(ov.data.pending.length, 0); ok("首頁看得到新專案（待接單）");
@@ -95,9 +95,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assert.equal(song.status, 200);
   let req = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(song.data.id).request_json);
   assert.equal(req.type, "唱跳影片"); assert.equal(req.vocal, "小玥小則對唱"); assert.equal(req.topic, "教小朋友刷牙，輕快可愛"); ok("唱跳影片 → 存下方向、誰來唱");
-  const v2 = await call(env, "/api/requests", { method: "POST", body: { series: "XMOTO", title: "舊版表單", vocal: "男聲（小則）" } });
+  assert.equal((await call(env, "/api/requests", { method: "POST", body: { series: "小玥小則", title: "沒選音樂" } })).status, 400); ok("影片沒選背景音樂 → 拒絕，請老闆選");
+  const v2 = await call(env, "/api/requests", { method: "POST", body: { series: "小玥小則", title: "學洗手", bgm: "要製作新的", vocal: "男聲（小則）" } });
   req = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(v2.data.id).request_json);
-  assert.equal(req.type, "影片"); assert.equal(req.vocal, undefined); ok("沒填類型 → 算影片，不存人聲欄位");
+  assert.equal(req.type, "影片"); assert.equal(req.bgm, "要製作新的"); assert.equal(req.vocal, undefined); ok("小玥小則影片 → 存下背景音樂選擇，不存人聲欄位");
   ov = await call(env, "/api/overview");
   assert.deepEqual(ov.data.projects.map((p) => p.type).sort(), ["唱跳影片", "影片", "影片"].sort()); ok("首頁清單帶出工作類型");
   db.prepare("DELETE FROM events WHERE project_id IN (?,?)").run(song.data.id, v2.data.id);
