@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T01:04:20.530Z",
+ "generatedAt": "2026-12-14T01:06:34.145Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-11",
@@ -24,77 +24,77 @@
   "us": {
    "daytrade": {
     "pess": {
-     "signals": 1792,
-     "n": 706,
-     "fillRate": 39,
-     "winRate": 31.3,
-     "avgWinR": 1.11,
+     "signals": 1790,
+     "n": 714,
+     "fillRate": 40,
+     "winRate": 31.5,
+     "avgWinR": 1.16,
      "avgLossR": -1.14,
-     "expR": -0.433,
-     "expRet": -0.558,
-     "pf": 0.45
+     "expR": -0.414,
+     "expRet": -0.512,
+     "pf": 0.47
     },
     "opt": {
-     "signals": 1792,
-     "n": 706,
-     "fillRate": 39,
-     "winRate": 57.8,
-     "avgWinR": 1.09,
+     "signals": 1790,
+     "n": 714,
+     "fillRate": 40,
+     "winRate": 58,
+     "avgWinR": 1.12,
      "avgLossR": -1.11,
-     "expR": 0.161,
-     "expRet": 0.267,
-     "pf": 1.34
+     "expR": 0.181,
+     "expRet": 0.31,
+     "pf": 1.39
     }
    },
    "swing": {
-    "signals": 1808,
-    "n": 1334,
-    "fillRate": 74,
-    "winRate": 47.2,
-    "avgWinR": 1.73,
-    "avgLossR": -1.27,
-    "expR": 0.147,
-    "expRet": 1.065,
-    "pf": 1.22,
-    "hold": 9
+    "signals": 1810,
+    "n": 1325,
+    "fillRate": 73,
+    "winRate": 47,
+    "avgWinR": 1.75,
+    "avgLossR": -1.29,
+    "expR": 0.139,
+    "expRet": 1.075,
+    "pf": 1.2,
+    "hold": 8.7
    }
   },
   "nous": {
    "daytrade": {
     "pess": {
-     "signals": 1792,
-     "n": 705,
-     "fillRate": 39,
-     "winRate": 29.8,
-     "avgWinR": 1.14,
+     "signals": 1791,
+     "n": 710,
+     "fillRate": 40,
+     "winRate": 30.3,
+     "avgWinR": 1.17,
      "avgLossR": -1.14,
-     "expR": -0.463,
-     "expRet": -0.594,
-     "pf": 0.42
+     "expR": -0.439,
+     "expRet": -0.547,
+     "pf": 0.45
     },
     "opt": {
-     "signals": 1792,
-     "n": 705,
-     "fillRate": 39,
-     "winRate": 56.2,
-     "avgWinR": 1.1,
-     "avgLossR": -1.12,
-     "expR": 0.128,
-     "expRet": 0.233,
-     "pf": 1.26
+     "signals": 1791,
+     "n": 710,
+     "fillRate": 40,
+     "winRate": 56.9,
+     "avgWinR": 1.12,
+     "avgLossR": -1.11,
+     "expR": 0.159,
+     "expRet": 0.288,
+     "pf": 1.33
     }
    },
    "swing": {
-    "signals": 1808,
-    "n": 1337,
-    "fillRate": 74,
-    "winRate": 47.1,
-    "avgWinR": 1.74,
-    "avgLossR": -1.27,
-    "expR": 0.145,
-    "expRet": 1.048,
-    "pf": 1.21,
-    "hold": 9
+    "signals": 1809,
+    "n": 1328,
+    "fillRate": 73,
+    "winRate": 46.9,
+    "avgWinR": 1.75,
+    "avgLossR": -1.29,
+    "expR": 0.135,
+    "expRet": 1.047,
+    "pf": 1.2,
+    "hold": 8.7
    }
   }
  },
@@ -104,47 +104,47 @@
    "label": "做多・突破",
    "kind": "daytrade",
    "stats": {
-    "signals": 755,
-    "n": 295,
-    "fillRate": 39,
-    "winRate": 9.8,
-    "avgWinR": 1.38,
+    "signals": 751,
+    "n": 299,
+    "fillRate": 40,
+    "winRate": 9.4,
+    "avgWinR": 1.39,
     "avgLossR": -1.17,
-    "expR": -0.921,
-    "expRet": -1.155,
-    "pf": 0.13
+    "expR": -0.93,
+    "expRet": -1.153,
+    "pf": 0.12
    },
    "opt": {
-    "signals": 755,
-    "n": 295,
-    "fillRate": 39,
-    "winRate": 43.4,
-    "avgWinR": 1.25,
+    "signals": 751,
+    "n": 299,
+    "fillRate": 40,
+    "winRate": 43.8,
+    "avgWinR": 1.26,
     "avgLossR": -1.16,
-    "expR": -0.114,
-    "expRet": -0.072,
-    "pf": 0.83
+    "expR": -0.099,
+    "expRet": -0.041,
+    "pf": 0.85
    },
    "first": {
-    "signals": 376,
-    "n": 149,
+    "signals": 374,
+    "n": 151,
     "fillRate": 40,
-    "winRate": 13.4,
-    "avgWinR": 1.49,
-    "avgLossR": -1.14,
-    "expR": -0.786,
-    "expRet": -1.083,
-    "pf": 0.2
+    "winRate": 11.9,
+    "avgWinR": 1.57,
+    "avgLossR": -1.13,
+    "expR": -0.811,
+    "expRet": -1.112,
+    "pf": 0.19
    },
    "second": {
-    "signals": 379,
-    "n": 146,
+    "signals": 377,
+    "n": 148,
     "fillRate": 39,
-    "winRate": 6.2,
-    "avgWinR": 1.11,
-    "avgLossR": -1.2,
-    "expR": -1.059,
-    "expRet": -1.228,
+    "winRate": 6.8,
+    "avgWinR": 1.08,
+    "avgLossR": -1.21,
+    "expR": -1.051,
+    "expRet": -1.196,
     "pf": 0.06
    },
    "probEdge": 0,
@@ -155,50 +155,50 @@
    "label": "做多・回測支撐",
    "kind": "daytrade",
    "stats": {
-    "signals": 685,
-    "n": 286,
+    "signals": 678,
+    "n": 285,
     "fillRate": 42,
-    "winRate": 54.2,
-    "avgWinR": 1.07,
-    "avgLossR": -1.09,
-    "expR": 0.082,
-    "expRet": 0.09,
-    "pf": 1.16
+    "winRate": 55.4,
+    "avgWinR": 1.1,
+    "avgLossR": -1.1,
+    "expR": 0.123,
+    "expRet": 0.176,
+    "pf": 1.25
    },
    "opt": {
-    "signals": 685,
-    "n": 286,
+    "signals": 678,
+    "n": 285,
     "fillRate": 42,
-    "winRate": 76.2,
-    "avgWinR": 1.03,
-    "avgLossR": -1,
-    "expR": 0.548,
-    "expRet": 0.769,
-    "pf": 3.3
+    "winRate": 76.5,
+    "avgWinR": 1.05,
+    "avgLossR": -1.03,
+    "expR": 0.562,
+    "expRet": 0.805,
+    "pf": 3.33
    },
    "first": {
-    "signals": 385,
-    "n": 160,
+    "signals": 387,
+    "n": 164,
     "fillRate": 42,
-    "winRate": 56.3,
-    "avgWinR": 1.06,
-    "avgLossR": -1.12,
-    "expR": 0.107,
-    "expRet": 0.135,
-    "pf": 1.22
+    "winRate": 56.1,
+    "avgWinR": 1.12,
+    "avgLossR": -1.11,
+    "expR": 0.138,
+    "expRet": 0.195,
+    "pf": 1.28
    },
    "second": {
-    "signals": 300,
-    "n": 126,
+    "signals": 291,
+    "n": 121,
     "fillRate": 42,
-    "winRate": 51.6,
+    "winRate": 54.5,
     "avgWinR": 1.09,
-    "avgLossR": -1.05,
-    "expR": 0.05,
-    "expRet": 0.034,
-    "pf": 1.1
+    "avgLossR": -1.08,
+    "expR": 0.104,
+    "expRet": 0.15,
+    "pf": 1.21
    },
-   "probEdge": 88.1,
+   "probEdge": 96,
    "probBeat": null
   },
   {
@@ -206,48 +206,48 @@
    "label": "做空・跌破",
    "kind": "daytrade",
    "stats": {
-    "signals": 224,
-    "n": 84,
-    "fillRate": 38,
-    "winRate": 19,
-    "avgWinR": 1,
+    "signals": 228,
+    "n": 85,
+    "fillRate": 37,
+    "winRate": 18.8,
+    "avgWinR": 1.1,
     "avgLossR": -1.15,
-    "expR": -0.741,
-    "expRet": -1.025,
-    "pf": 0.2
+    "expR": -0.727,
+    "expRet": -0.985,
+    "pf": 0.22
    },
    "opt": {
-    "signals": 224,
-    "n": 84,
-    "fillRate": 38,
-    "winRate": 41.7,
-    "avgWinR": 0.9,
+    "signals": 228,
+    "n": 85,
+    "fillRate": 37,
+    "winRate": 42.4,
+    "avgWinR": 0.97,
     "avgLossR": -1.14,
-    "expR": -0.291,
-    "expRet": -0.354,
-    "pf": 0.56
+    "expR": -0.247,
+    "expRet": -0.258,
+    "pf": 0.63
    },
    "first": {
-    "signals": 88,
-    "n": 28,
-    "fillRate": 32,
-    "winRate": 25,
-    "avgWinR": 0.87,
+    "signals": 87,
+    "n": 29,
+    "fillRate": 33,
+    "winRate": 24.1,
+    "avgWinR": 0.9,
     "avgLossR": -1.2,
-    "expR": -0.681,
-    "expRet": -0.759,
+    "expR": -0.693,
+    "expRet": -0.731,
     "pf": 0.24
    },
    "second": {
-    "signals": 136,
+    "signals": 141,
     "n": 56,
-    "fillRate": 41,
+    "fillRate": 40,
     "winRate": 16.1,
-    "avgWinR": 1.09,
+    "avgWinR": 1.26,
     "avgLossR": -1.13,
-    "expR": -0.771,
-    "expRet": -1.159,
-    "pf": 0.19
+    "expR": -0.744,
+    "expRet": -1.117,
+    "pf": 0.21
    },
    "probEdge": 0,
    "probBeat": null
@@ -257,50 +257,50 @@
    "label": "做空・反彈遇壓",
    "kind": "daytrade",
    "stats": {
-    "signals": 128,
-    "n": 41,
-    "fillRate": 32,
-    "winRate": 51.2,
-    "avgWinR": 1.18,
-    "avgLossR": -1.01,
-    "expR": 0.115,
-    "expRet": 0.176,
-    "pf": 1.23
+    "signals": 133,
+    "n": 45,
+    "fillRate": 34,
+    "winRate": 51.1,
+    "avgWinR": 1.3,
+    "avgLossR": -0.96,
+    "expR": 0.195,
+    "expRet": 0.289,
+    "pf": 1.42
    },
    "opt": {
-    "signals": 128,
-    "n": 41,
-    "fillRate": 32,
-    "winRate": 65.9,
-    "avgWinR": 1.04,
-    "avgLossR": -0.92,
-    "expR": 0.372,
-    "expRet": 0.48,
-    "pf": 2.18
+    "signals": 133,
+    "n": 45,
+    "fillRate": 34,
+    "winRate": 64.4,
+    "avgWinR": 1.14,
+    "avgLossR": -0.86,
+    "expR": 0.426,
+    "expRet": 0.573,
+    "pf": 2.39
    },
    "first": {
-    "signals": 43,
-    "n": 16,
-    "fillRate": 37,
+    "signals": 44,
+    "n": 18,
+    "fillRate": 41,
     "winRate": 50,
-    "avgWinR": 1.21,
-    "avgLossR": -0.96,
-    "expR": 0.122,
-    "expRet": 0.2,
-    "pf": 1.25
+    "avgWinR": 1.31,
+    "avgLossR": -0.94,
+    "expR": 0.184,
+    "expRet": 0.316,
+    "pf": 1.39
    },
    "second": {
-    "signals": 85,
-    "n": 25,
-    "fillRate": 29,
-    "winRate": 52,
-    "avgWinR": 1.17,
-    "avgLossR": -1.04,
-    "expR": 0.111,
-    "expRet": 0.161,
-    "pf": 1.22
+    "signals": 89,
+    "n": 27,
+    "fillRate": 30,
+    "winRate": 51.9,
+    "avgWinR": 1.29,
+    "avgLossR": -0.96,
+    "expR": 0.203,
+    "expRet": 0.271,
+    "pf": 1.44
    },
-   "probEdge": 73.5,
+   "probEdge": 85.8,
    "probBeat": null
   },
   {
@@ -308,88 +308,88 @@
    "label": "做多・拉回買",
    "kind": "swing",
    "stats": {
-    "signals": 612,
-    "n": 408,
+    "signals": 563,
+    "n": 376,
     "fillRate": 67,
-    "winRate": 46.3,
-    "avgWinR": 1.84,
+    "winRate": 45.2,
+    "avgWinR": 1.79,
     "avgLossR": -1.29,
-    "expR": 0.162,
-    "expRet": 0.94,
-    "pf": 1.23,
-    "hold": 9
+    "expR": 0.104,
+    "expRet": 0.693,
+    "pf": 1.15,
+    "hold": 8.6
    },
    "opt": null,
    "first": {
-    "signals": 236,
-    "n": 147,
-    "fillRate": 62,
-    "winRate": 50.3,
-    "avgWinR": 1.76,
-    "avgLossR": -1.25,
-    "expR": 0.268,
-    "expRet": 1.807,
-    "pf": 1.43,
-    "hold": 9.7
+    "signals": 202,
+    "n": 128,
+    "fillRate": 63,
+    "winRate": 51.6,
+    "avgWinR": 1.65,
+    "avgLossR": -1.22,
+    "expR": 0.258,
+    "expRet": 1.992,
+    "pf": 1.44,
+    "hold": 9.9
    },
    "second": {
-    "signals": 376,
-    "n": 261,
+    "signals": 361,
+    "n": 248,
     "fillRate": 69,
-    "winRate": 44.1,
+    "winRate": 41.9,
     "avgWinR": 1.89,
-    "avgLossR": -1.31,
-    "expR": 0.103,
-    "expRet": 0.452,
-    "pf": 1.14,
-    "hold": 8.6
+    "avgLossR": -1.32,
+    "expR": 0.024,
+    "expRet": 0.022,
+    "pf": 1.03,
+    "hold": 7.9
    },
-   "probEdge": 97.6,
-   "probBeat": 69.1
+   "probEdge": 89.2,
+   "probBeat": 29.1
   },
   {
    "id": "sw2",
    "label": "做多・突破買",
    "kind": "swing",
    "stats": {
-    "signals": 1196,
-    "n": 926,
-    "fillRate": 77,
-    "winRate": 47.6,
-    "avgWinR": 1.69,
-    "avgLossR": -1.27,
-    "expR": 0.141,
-    "expRet": 1.12,
-    "pf": 1.21,
-    "hold": 9
+    "signals": 1247,
+    "n": 949,
+    "fillRate": 76,
+    "winRate": 47.7,
+    "avgWinR": 1.74,
+    "avgLossR": -1.3,
+    "expR": 0.153,
+    "expRet": 1.226,
+    "pf": 1.23,
+    "hold": 8.8
    },
    "opt": null,
    "first": {
-    "signals": 672,
-    "n": 526,
-    "fillRate": 78,
-    "winRate": 51.5,
-    "avgWinR": 1.69,
-    "avgLossR": -1.23,
-    "expR": 0.273,
-    "expRet": 2.154,
-    "pf": 1.46,
-    "hold": 9.8
+    "signals": 706,
+    "n": 542,
+    "fillRate": 77,
+    "winRate": 50.6,
+    "avgWinR": 1.72,
+    "avgLossR": -1.24,
+    "expR": 0.259,
+    "expRet": 2.06,
+    "pf": 1.42,
+    "hold": 9.9
    },
    "second": {
-    "signals": 524,
-    "n": 400,
-    "fillRate": 76,
-    "winRate": 42.5,
-    "avgWinR": 1.69,
-    "avgLossR": -1.31,
-    "expR": -0.034,
-    "expRet": -0.24,
-    "pf": 0.96,
-    "hold": 8.1
+    "signals": 541,
+    "n": 407,
+    "fillRate": 75,
+    "winRate": 44,
+    "avgWinR": 1.76,
+    "avgLossR": -1.36,
+    "expR": 0.013,
+    "expRet": 0.115,
+    "pf": 1.02,
+    "hold": 7.3
    },
-   "probEdge": 99.6,
-   "probBeat": 86.1
+   "probEdge": 99.8,
+   "probBeat": 70.4
   },
   {
    "id": "sw3",
@@ -437,72 +437,72 @@
    "runs": 10000,
    "trades": 100,
    "ret": {
-    "p5": -27.6,
-    "p25": -19.4,
-    "p50": -12.7,
-    "p75": -5.6,
-    "p95": 6.5
+    "p5": -24.1,
+    "p25": -15,
+    "p50": -7.9,
+    "p75": 0.1,
+    "p95": 12.6
    },
    "mdd": {
-    "p50": 18.1,
-    "p95": 30.1
+    "p50": 15.4,
+    "p95": 27.3
    },
-   "probLoss": 87.5,
-   "probDD20": 39.8,
-   "probEdge": 18.2,
-   "sampleN": 73
+   "probLoss": 74.6,
+   "probDD20": 25.4,
+   "probEdge": 30.6,
+   "sampleN": 70
   },
   "swing": {
    "runs": 10000,
    "trades": 100,
    "ret": {
-    "p5": -12.8,
-    "p25": 1.9,
-    "p50": 14,
-    "p75": 27.6,
-    "p95": 50.3
+    "p5": -13.2,
+    "p25": 1.6,
+    "p50": 13.7,
+    "p75": 27,
+    "p95": 49.1
    },
    "mdd": {
-    "p50": 12,
-    "p95": 22.8
+    "p50": 12.2,
+    "p95": 23.3
    },
-   "probLoss": 21.6,
-   "probDD20": 9.7,
-   "probEdge": 100,
-   "sampleN": 1334
+   "probLoss": 22.2,
+   "probDD20": 10.5,
+   "probEdge": 99.9,
+   "sampleN": 1325
   },
   "all": {
    "runs": 10000,
    "trades": 100,
    "ret": {
-    "p5": -12.7,
-    "p25": 1,
-    "p50": 12.4,
-    "p75": 25.4,
-    "p95": 46.4
+    "p5": -13.7,
+    "p25": 0.6,
+    "p50": 12.3,
+    "p75": 25.5,
+    "p95": 46.7
    },
    "mdd": {
-    "p50": 12.1,
-    "p95": 22.7
+    "p50": 12.3,
+    "p95": 23.4
    },
-   "probLoss": 23.1,
-   "probDD20": 9.9,
+   "probLoss": 24,
+   "probDD20": 10.8,
    "probEdge": 99.9,
-   "sampleN": 1407
+   "sampleN": 1395
   }
  },
  "swingSide": {
   "long": {
-   "signals": 1808,
-   "n": 1334,
-   "fillRate": 74,
-   "winRate": 47.2,
-   "avgWinR": 1.73,
-   "avgLossR": -1.27,
-   "expR": 0.147,
-   "expRet": 1.065,
-   "pf": 1.22,
-   "hold": 9
+   "signals": 1810,
+   "n": 1325,
+   "fillRate": 73,
+   "winRate": 47,
+   "avgWinR": 1.75,
+   "avgLossR": -1.29,
+   "expR": 0.139,
+   "expRet": 1.075,
+   "pf": 1.2,
+   "hold": 8.7
   },
   "short": {
    "signals": 0,
@@ -510,53 +510,61 @@
   }
  },
  "cheap": {
-  "n": 1711,
+  "n": 1670,
   "stats": {
-   "signals": 1711,
-   "n": 1206,
+   "signals": 1670,
+   "n": 1167,
    "fillRate": 70,
-   "winRate": 45.9,
-   "avgWinR": 1.86,
-   "avgLossR": -1.24,
-   "expR": 0.184,
-   "expRet": 0.774,
-   "pf": 1.28,
-   "hold": 9.2
+   "winRate": 47.9,
+   "avgWinR": 1.88,
+   "avgLossR": -1.22,
+   "expR": 0.262,
+   "expRet": 1.257,
+   "pf": 1.41,
+   "hold": 9.1
   },
   "long": {
-   "signals": 1711,
-   "n": 1206,
+   "signals": 1670,
+   "n": 1167,
    "fillRate": 70,
-   "winRate": 45.9,
-   "avgWinR": 1.86,
-   "avgLossR": -1.24,
-   "expR": 0.184,
-   "expRet": 0.774,
-   "pf": 1.28,
-   "hold": 9.2
+   "winRate": 47.9,
+   "avgWinR": 1.88,
+   "avgLossR": -1.22,
+   "expR": 0.262,
+   "expRet": 1.257,
+   "pf": 1.41,
+   "hold": 9.1
   },
-  "beat": 50,
-  "baseLongRet": 0.77,
+  "beat": 62.7,
+  "baseLongRet": 1.153,
   "setups": {
    "sw1": {
     "stats": {
-     "signals": 1711,
-     "n": 1206,
+     "signals": 1669,
+     "n": 1166,
      "fillRate": 70,
-     "winRate": 45.9,
-     "avgWinR": 1.86,
-     "avgLossR": -1.24,
-     "expR": 0.184,
-     "expRet": 0.774,
-     "pf": 1.28,
-     "hold": 9.2
+     "winRate": 47.9,
+     "avgWinR": 1.88,
+     "avgLossR": -1.22,
+     "expR": 0.262,
+     "expRet": 1.257,
+     "pf": 1.41,
+     "hold": 9.1
     },
-    "probBeat": 50
+    "probBeat": 62.5
    },
    "sw2": {
     "stats": {
-     "signals": 0,
-     "n": 0
+     "signals": 1,
+     "n": 1,
+     "fillRate": 100,
+     "winRate": 100,
+     "avgWinR": 0.18,
+     "avgLossR": null,
+     "expR": 0.181,
+     "expRet": 1.384,
+     "pf": null,
+     "hold": 4
     },
     "probBeat": null
    },
@@ -575,99 +583,99 @@
     "probBeat": null
    }
   },
-  "perDay": 4.8,
-  "sw1PerDay": 4.8,
+  "perDay": 4.7,
+  "sw1PerDay": 4.7,
   "montecarlo": {
    "runs": 10000,
    "trades": 100,
    "ret": {
-    "p5": -9.4,
-    "p25": 6.1,
-    "p50": 18.7,
-    "p75": 32.7,
-    "p95": 55.5
+    "p5": -3,
+    "p25": 13.9,
+    "p50": 28,
+    "p75": 43.1,
+    "p95": 68.8
    },
    "mdd": {
-    "p50": 11.5,
-    "p95": 21.4
+    "p50": 10.3,
+    "p95": 19.3
    },
-   "probLoss": 15.4,
-   "probDD20": 7.3,
+   "probLoss": 7.1,
+   "probDD20": 4.1,
    "probEdge": 100,
-   "sampleN": 1206
+   "sampleN": 1167
   }
  },
- "swingBeat": 87.9,
+ "swingBeat": 58.3,
  "baseline": {
   "hold": 10,
-  "longRet": 0.673,
-  "shortRet": -1.436,
-  "longWin": 47.2,
-  "n": 105424
+  "longRet": 0.999,
+  "shortRet": -1.764,
+  "longWin": 48.2,
+  "n": 105413
  },
  "intraday": {
   "from": "2026-10-18",
-  "n": 192,
+  "n": 191,
   "exact": {
-   "signals": 192,
-   "n": 73,
-   "fillRate": 38,
-   "winRate": 45.2,
-   "avgWinR": 1.08,
+   "signals": 191,
+   "n": 70,
+   "fillRate": 37,
+   "winRate": 47.1,
+   "avgWinR": 1.1,
    "avgLossR": -1.12,
-   "expR": -0.125,
-   "expRet": -0.157,
-   "pf": 0.8
+   "expR": -0.072,
+   "expRet": -0.065,
+   "pf": 0.88
   },
   "dailyPess": {
-   "signals": 192,
-   "n": 74,
-   "fillRate": 39,
-   "winRate": 28.4,
-   "avgWinR": 1.19,
+   "signals": 191,
+   "n": 71,
+   "fillRate": 37,
+   "winRate": 29.6,
+   "avgWinR": 1.27,
    "avgLossR": -1.16,
-   "expR": -0.493,
-   "expRet": -0.652,
-   "pf": 0.41
+   "expR": -0.443,
+   "expRet": -0.548,
+   "pf": 0.46
   },
   "dailyOpt": {
-   "signals": 192,
-   "n": 74,
-   "fillRate": 39,
-   "winRate": 59.5,
-   "avgWinR": 0.96,
+   "signals": 191,
+   "n": 71,
+   "fillRate": 37,
+   "winRate": 62,
+   "avgWinR": 1,
    "avgLossR": -1.13,
-   "expR": 0.112,
-   "expRet": 0.138,
-   "pf": 1.24
+   "expR": 0.188,
+   "expRet": 0.275,
+   "pf": 1.44
   },
-  "exactEdge": 18.2,
+  "exactEdge": 30.6,
   "orb": {
-   "signals": 192,
-   "n": 166,
+   "signals": 191,
+   "n": 165,
    "fillRate": 86,
-   "winRate": 44,
-   "avgWinR": 0.55,
-   "avgLossR": -0.57,
-   "expR": -0.077,
-   "expRet": -0.122,
-   "pf": 0.76
+   "winRate": 42.4,
+   "avgWinR": 0.56,
+   "avgLossR": -0.58,
+   "expR": -0.097,
+   "expRet": -0.165,
+   "pf": 0.71
   },
-  "orbEdge": 7.8
+  "orbEdge": 3.9
  },
  "reasons": {
   "daytrade": {
-   "stop": 456,
-   "close": 65,
-   "t1": 141,
-   "t2": 44
+   "stop": 459,
+   "close": 64,
+   "t1": 142,
+   "t2": 49
   },
   "swing": {
-   "stop": 618,
-   "time": 193,
-   "ma10": 127,
-   "t2": 350,
-   "breakeven": 46
+   "stop": 625,
+   "time": 180,
+   "ma10": 138,
+   "t2": 343,
+   "breakeven": 39
   }
  }
 }
