@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T01:18:32.772Z",
+ "generatedAt": "2026-12-14T01:21:00.173Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -16,9 +16,9 @@
   "riskAmt": 1500
  },
  "money": {
-  "realized": -1019,
+  "realized": -769,
   "unrealized": -3737,
-  "equity": 95244,
+  "equity": 95494,
   "skipped": 0,
   "holding": 5,
   "cashUsed": 94499
@@ -121,17 +121,17 @@
       "stop": 35.45000076293945,
       "exits": [
        {
-        "px": 35.7,
+        "px": 35.8,
         "w": 1
        }
       ],
-      "R": -0.81,
+      "R": -0.7,
       "reason": "close",
       "H": 36.35,
       "L": 35.45,
       "entryIdx": 6,
       "qty": 1000,
-      "pnl": -731,
+      "pnl": -631,
       "skip": null
      },
      "qty": null,
@@ -206,17 +206,17 @@
       "stop": 35.54999923706055,
       "exits": [
        {
-        "px": 36.15,
+        "px": 36.3,
         "w": 1
        }
       ],
-      "R": 0.03,
+      "R": 0.33,
       "reason": "close",
       "H": 36.05,
       "L": 35.55,
       "entryIdx": 6,
       "qty": 1000,
-      "pnl": 18,
+      "pnl": 168,
       "skip": null
      },
      "qty": null,
