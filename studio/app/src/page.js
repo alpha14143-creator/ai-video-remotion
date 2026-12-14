@@ -12,7 +12,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 .card h2{margin:0 0 8px;font-size:16px;color:var(--amber)}.mute{color:var(--mute);font-size:13px}
 .item{display:block;color:inherit;text-decoration:none;padding:12px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}
 .item b{display:block}.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#2a3135;color:var(--mute);margin-right:6px}
-.tag.wait{background:#3a2d0c;color:var(--amber)}.tag.ok{background:#123326;color:#5fd99c}.tag.xm{background:#13283d;color:var(--blue)}.tag.mu{background:#2d1838;color:#e3a6ff}
+.tag.wait{background:#3a2d0c;color:var(--amber)}.tag.ok{background:#123326;color:#5fd99c}.tag.run{background:#10304a;color:#7cc4ff}.tag.xm{background:#13283d;color:var(--blue)}.tag.mu{background:#2d1838;color:#e3a6ff}
 .steps{display:flex;gap:3px;margin:8px 0 2px}.steps i{flex:1;height:6px;border-radius:3px;background:#2c3438}.steps i.done{background:var(--ok)}.steps i.cur{background:var(--amber)}
 .stepname{font-size:12px;color:var(--mute)}.item .mute{white-space:pre-line}
 .ev{border-top:1px solid var(--line);padding:12px 0}.ev:first-child{border-top:0}.ev .meta{font-size:12px;color:var(--mute)}
@@ -47,7 +47,7 @@ const post=(path,body)=>api(path,{method:'POST',headers:{'content-type':'applica
 function steps(stage){return '<div class="steps">'+STAGES.map((s,i)=>'<i class="'+(i<stage?'done':i===stage?'cur':'')+'"></i>').join('')+'</div><div class="stepname">目前：'+esc(STAGES[stage]||'')+'</div>';}
 function typeTag(t){return t&&t!=='影片'?'<span class="tag mu">🎤 '+esc(t)+'</span>':'';}
 function seriesTag(s){return '<span class="tag '+(s==='XMOTO'?'xm':'')+'">'+esc(s)+'</span>';}
-function statusTag(s){return '<span class="tag '+(s==='等你決定'?'wait':s==='完成'?'ok':'')+'">'+esc(s)+'</span>';}
+function statusTag(s){return '<span class="tag '+(s==='等你決定'?'wait':s==='完成'?'ok':s==='進行中'?'run':'')+'">'+(s==='進行中'?'⚙️ ':s==='等總監處理'||s==='等待中'?'⏸ ':'')+esc(s)+'</span>';}
 function media(list){if(!list||!list.length)return'';return '<div class="media">'+list.map(k=>{const u='/media/'+encodeURIComponent(k).replace(/%2F/g,'/');
 if(/\\.(mp4|mov|webm)$/i.test(k))return '<video src="'+u+'" controls playsinline preload="metadata"></video>';if(/\\.(mp3|wav|m4a)$/i.test(k))return '<audio src="'+u+'" controls preload="none"></audio>';return '<img src="'+u+'" loading="lazy" alt="" data-big="'+u+'">';}).join('')+'</div>';}
 function bigImg(u){const d=document.createElement('div');d.className='lb';d.innerHTML='<img alt=""><button type="button">✕ 關閉</button>';d.querySelector('img').src=u;d.onclick=()=>d.remove();document.body.appendChild(d);}

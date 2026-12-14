@@ -120,7 +120,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const row = db.prepare("SELECT decision,decision_note,decided_by,handled FROM events WHERE id=?").get(evId);
   assert.deepEqual({ ...row }, { decision: "同意", decision_note: "預算內", decided_by: "boss@example.com", handled: 0 }); ok("資料庫記下：誰、決定什麼、總監尚未處理");
   const pd = await call(env, `/api/projects/${pid}`);
-  assert.equal(pd.data.project.status, "進行中"); assert.equal(pd.data.events[0].kind, "決定"); ok("專案狀態變回「進行中」，紀錄多一筆「決定」");
+  assert.equal(pd.data.project.status, "等總監處理"); assert.equal(pd.data.events[0].kind, "決定"); ok("專案狀態變成「等總監處理」（還沒有人在做），紀錄多一筆「決定」");
   assert.equal((await call(env, `/api/events/1/decision`, { method: "POST", body: { decision: "好" } })).status, 404); ok("不需要決定的項目 → 拒絕");
 
   // 影片／圖片

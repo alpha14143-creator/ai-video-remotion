@@ -40,7 +40,7 @@ BUCKET = "xmoto-studio-media"
 STAGES = ["需求", "企劃", "分鏡", "美術", "配音", "剪輯", "品管", "驗收", "完成"]
 SERIES = {"小玥小則": "xyxz", "XMOTO": "xmoto"}
 KINDS = ["進度", "估價", "問題", "驗收", "決定", "需求"]
-STATUSES = ["待接單", "進行中", "等你決定", "暫停", "完成", "取消"]
+STATUSES = ["待接單", "進行中", "等總監處理", "等待中", "等你決定", "暫停", "完成", "取消"]
 MAX_FILE = 95 * 1024 * 1024  # wrangler r2 object put 單檔上限約 100MB
 
 
@@ -253,7 +253,11 @@ def cmd_new(b, a) -> dict:
 
 def cmd_handled(b, a) -> dict:
     ids = [int(x) for x in a.事件ID]
-    b.sql(f"UPDATE events SET handled=1 WHERE id IN ({','.join(map(str, ids))}) AND decision IS NOT NULL;\n")
+    idl = ','.join(map(str, ids))
+    # 總監接手老闆的決定 → 專案從「等總監處理」變成「進行中」（真的有人在做）
+    b.sql(f"UPDATE events SET handled=1 WHERE id IN ({idl}) AND decision IS NOT NULL;\n"
+          f"UPDATE projects SET status='進行中',updated_at={q(now_iso())} WHERE status IN ('等總監處理','等待中') "
+          f"AND id IN (SELECT project_id FROM events WHERE id IN ({idl}));\n")
     return {"ok": True, "已處理": ids}
 
 

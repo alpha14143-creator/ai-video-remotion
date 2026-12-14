@@ -327,7 +327,7 @@ export default {
           env.DB.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message) VALUES (?,?,?,?,'決定',?)").bind(
             ev.project_id, t, "老闆", ev.stage, `${ev.kind}：${d.decision}${d.note ? "（" + d.note + "）" : ""}`
           ),
-          env.DB.prepare("UPDATE projects SET status='進行中',updated_at=? WHERE id=?").bind(t, ev.project_id),
+          env.DB.prepare("UPDATE projects SET status='等總監處理',updated_at=? WHERE id=?").bind(t, ev.project_id),
         ]);
         return json({ ok: true });
       }
