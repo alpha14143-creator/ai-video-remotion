@@ -22,7 +22,8 @@ POLL_URL = 'https://api.toapis.com/v1/music/tasks/'
 WEBHOOK = 'http://127.0.0.1:5678/webhook/studio-music-v1'
 TOKEN_FILE = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ScriptMaterialStudio' / 'n8n_token.dpapi'
 BRIDGE_DIR = Path.home() / 'Desktop' / '自動化製作影片' / '工具' / '腳本素材工作台'
-DEFAULT_OUT = Path.home() / 'Desktop' / '自動化製作影片' / '資產庫' / '04_配樂'
+ASSET_MUSIC = Path.home() / 'Desktop' / '自動化製作影片' / '資產庫' / '02_背景音樂'
+DEFAULT_OUT = {'bgm': ASSET_MUSIC / 'AI配樂', 'song': ASSET_MUSIC / 'AI唱跳'}
 KINDS = {'配樂': 'bgm', '唱跳': 'song', 'bgm': 'bgm', 'song': 'song'}
 MAX_POLLS = 60          # 15 秒一次，約 15 分鐘
 MAX_DOWNLOAD = 60 * 1024 * 1024
@@ -162,7 +163,7 @@ def record_poll(job_id, data, root=None, fetch=download):
             state(p, status='needs_attention', poll_count=count, message='已完成但沒有音檔網址；請到 ToAPIs 後台下載，勿重送。')
             return {'job_id': job_id, 'poll': False}
         m = json.loads((p / 'manifest.json').read_text(encoding='utf-8'))
-        out = Path(m.get('output_dir') or DEFAULT_OUT)
+        out = Path(m.get('output_dir') or DEFAULT_OUT[m['kind']])
         out.mkdir(parents=True, exist_ok=True)
         base = f"{m['project']}_{'配樂' if m['kind'] == 'bgm' else '唱跳'}_{safe_name(m.get('title') or m.get('label') or '')}"
         files, errors = [], []
