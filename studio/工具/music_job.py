@@ -13,7 +13,7 @@
 付費生成只在 manifest 為 production、且附上老闆在 App 按「同意」的事件編號時才會送出；每張工單只送一次，不自動重送。
 """
 from __future__ import annotations
-import argparse, base64, datetime, json, os, re, secrets, sys, urllib.parse, urllib.request
+import argparse, base64, datetime, json, os, re, secrets, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path.home() / '.n8n-files' / 'StudioMusicJobs'
@@ -234,8 +234,12 @@ def token():
 def call_webhook(body: dict):
     req = urllib.request.Request(WEBHOOK, data=json.dumps(body).encode(), method='POST',
                                  headers={'Content-Type': 'application/json', 'X-Studio-Token': token()})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read().decode('utf-8') or '{}')
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.loads(r.read().decode('utf-8') or '{}')
+    except urllib.error.HTTPError as e:
+        return {'accepted': False, 'http': e.code,
+                'message': 'n8n 拒絕這張工單：可能已送過（不會重送）或內容不合格；請看 status 與 n8n 執行紀錄。'}
 
 
 def main():
