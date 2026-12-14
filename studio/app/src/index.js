@@ -3,9 +3,8 @@ import { PAGE } from "./page.js";
 
 export const STAGES = ["需求", "企劃", "分鏡", "美術", "配音", "剪輯", "品管", "驗收", "完成"];
 export const SERIES = ["小玥小則", "XMOTO"];
-export const TYPES = ["影片", "背景音樂", "唱跳歌曲"];
+export const TYPES = ["影片", "唱跳影片"];
 export const VOCALS = ["女聲（小玥）", "男聲（小則）", "小玥小則對唱", "不限"];
-export const SONG_OUTPUTS = ["只做歌", "歌＋唱跳影片"];
 
 // ---------- 登入驗證（沿用 xmoto-admin 的 Cloudflare Access 做法） ----------
 let jwksCache = { at: 0, keys: [] };
@@ -88,12 +87,7 @@ export function buildRequest(body, email, now = new Date()) {
     budget: clean(body.budget, 40),
     deadline: clean(body.deadline, 40),
   };
-  if (type !== "影片") req.style = clean(body.style, 200);
-  if (type === "唱跳歌曲") {
-    req.vocal = VOCALS.includes(body.vocal) ? body.vocal : "不限";
-    req.lyrics = clean(body.lyrics, 3000);
-    req.output = SONG_OUTPUTS.includes(body.output) ? body.output : "只做歌";
-  }
+  if (type === "唱跳影片") req.vocal = VOCALS.includes(body.vocal) ? body.vocal : "不限";
   const d = now.toISOString().slice(0, 10).replace(/-/g, "");
   const id = `${d}-${series === "XMOTO" ? "xmoto" : "xyxz"}-${crypto.randomUUID().slice(0, 6)}`;
   return { id, req, email };
