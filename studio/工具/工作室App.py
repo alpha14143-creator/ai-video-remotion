@@ -12,6 +12,8 @@
       → 有 --選項 就會變成「等你決定」，App 會在 5 分鐘內寄 Email 給老闆
   python 工作室App.py 已處理 <事件ID> [<事件ID> ...]
       → 總監照老闆的決定做完後標記，下次「待辦」就不會再列出
+  python 工作室App.py 作廢 <事件ID> [...] [--理由 "內容有誤，已重送更正版"]
+      → 撤回還沒被老闆決定的「等你決定」（例如內容寫錯），App 會顯示已作廢
   python 工作室App.py 專案 <專案ID>
       → 查看專案與最近的紀錄
 
@@ -255,6 +257,14 @@ def cmd_handled(b, a) -> dict:
     return {"ok": True, "已處理": ids}
 
 
+def cmd_void(b, a) -> dict:
+    ids = [int(x) for x in a.事件ID]
+    t = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    b.sql(f"UPDATE events SET decision={q('已作廢')},decision_note={q(a.理由 or '總監撤回')},decided_by={q('總監')},decided_at={q(t)},handled=1 "
+          f"WHERE id IN ({','.join(map(str, ids))}) AND decision IS NULL;\n")
+    return {"ok": True, "已作廢": ids}
+
+
 def cmd_show(b, a) -> dict:
     p = get_project(b, a.專案ID)
     ev = b.query(f"SELECT id,at,actor,kind,message,decision,decision_note,handled FROM events WHERE project_id={qa(p['id'])} ORDER BY id DESC LIMIT 20")
@@ -274,10 +284,11 @@ def main() -> int:
     s.add_argument("--類型", default="進度"); s.add_argument("--階段"); s.add_argument("--檔案", nargs="*")
     s.add_argument("--選項", nargs="*"); s.add_argument("--花費"); s.add_argument("--狀態")
     s = sub.add_parser("已處理"); s.add_argument("事件ID", nargs="+")
+    s = sub.add_parser("作廢"); s.add_argument("事件ID", nargs="+"); s.add_argument("--理由")
     s = sub.add_parser("專案"); s.add_argument("專案ID")
     a = ap.parse_args()
     b = backend()
-    fn = {"待辦": cmd_pending, "接單": cmd_accept, "開專案": cmd_new, "回報": cmd_report, "已處理": cmd_handled, "專案": cmd_show}[a.cmd]
+    fn = {"待辦": cmd_pending, "接單": cmd_accept, "開專案": cmd_new, "回報": cmd_report, "已處理": cmd_handled, "作廢": cmd_void, "專案": cmd_show}[a.cmd]
     print(json.dumps(fn(b, a), ensure_ascii=False, indent=1))
     return 0
 
