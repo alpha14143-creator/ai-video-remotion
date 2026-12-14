@@ -39,7 +39,8 @@ const errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on(
 await page.goto(base + "/"); await page.waitForSelector(".item");
 await page.screenshot({ path: `${OUT}/1_首頁.png`, fullPage: true });
 await page.click("text=天冷也要洗車 >> nth=0"); await page.waitForSelector(".ev");
-await page.click('[data-opt="同意"]'); await page.fill("textarea", "預算內，可以開始");
+await page.fill("textarea", "預算內，可以開始"); await page.click("text=送出決定"); await page.waitForSelector("text=請先點上面一個選項"); console.log("沒選選項就送出 → 顯示提醒：true");
+await page.click('[data-opt="同意"]');
 await page.screenshot({ path: `${OUT}/2_估價審核.png`, fullPage: true });
 await page.click("text=送出決定"); await page.waitForSelector("text=已決定：同意", { timeout: 5000 });
 await page.screenshot({ path: `${OUT}/3_送出後.png`, fullPage: true });
