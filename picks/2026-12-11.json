@@ -1,12 +1,40 @@
 {
  "date": "2026-12-11",
- "generatedAt": "2026-12-11T15:11:35.986Z",
+ "generatedAt": "2026-12-14T01:01:11.260Z",
  "shortBan": true,
  "us": {
   "available": true,
-  "predGap": 0.23
+  "predGap": 0.74
  },
  "picks": [
+  {
+   "code": "1216",
+   "name": "統一",
+   "market": "上市",
+   "kind": "daytrade",
+   "cheap": false,
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 77.90（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 77.9,
+    "stop": 77.2,
+    "t1": 78.9,
+    "t2": 80,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.43
+   },
+   "estOpen": 78.6,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 2.8%",
+    "20 日均成交 11.9 億"
+   ],
+   "atr": 2.18
+  },
   {
    "code": "2886",
    "name": "兆豐金",
@@ -27,7 +55,7 @@
     "valid": true,
     "rr": 1.64
    },
-   "estOpen": 46.8,
+   "estOpen": 46.85,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 5.0%",
@@ -55,7 +83,7 @@
     "valid": true,
     "rr": 1.6
    },
-   "estOpen": 22.7,
+   "estOpen": 22.85,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 7.3%",
@@ -83,41 +111,13 @@
     "valid": true,
     "rr": 1.69
    },
-   "estOpen": 36.2,
+   "estOpen": 36.3,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 6.0%",
     "20 日均成交 27.4 億"
    ],
    "atr": 2.17
-  },
-  {
-   "code": "1216",
-   "name": "統一",
-   "market": "上市",
-   "kind": "daytrade",
-   "cheap": false,
-   "plan": {
-    "id": "dt2",
-    "label": "做多・回測支撐",
-    "side": "long",
-    "when": "拉回到 77.90（支撐位）附近止跌、出現紅 K 時買進",
-    "entry": 77.9,
-    "stop": 77.2,
-    "t1": 78.9,
-    "t2": 80,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.43
-   },
-   "estOpen": 78.5,
-   "reasons": [
-    "多頭趨勢，月線向上",
-    "每日波動 2.8%",
-    "20 日均成交 11.9 億"
-   ],
-   "atr": 2.18
   },
   {
    "code": "2474",
@@ -139,7 +139,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": 200.5,
+   "estOpen": 201,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
@@ -167,7 +167,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": 38.4,
+   "estOpen": 38.45,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
@@ -195,7 +195,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 394.5,
+   "estOpen": 395,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.6 個 ATR",
@@ -223,13 +223,41 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 76.1,
+   "estOpen": 76.2,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.1 個 ATR",
     "RSI 65"
    ],
    "atr": 7.16
+  },
+  {
+   "code": "6614",
+   "name": "資拓宏宇",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 52.50 不破時分批買進",
+    "entry": 52.5,
+    "stop": 48.3,
+    "t1": 60.9,
+    "t2": 65.1,
+    "valid": true,
+    "rr": 2
+   },
+   "estOpen": 56,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.6 個 ATR",
+    "RSI 62"
+   ],
+   "atr": 5.32
   },
   {
    "code": "3715",
@@ -251,7 +279,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 156,
+   "estOpen": 157.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.1 個 ATR",
@@ -264,7 +292,7 @@
    "name": "華經",
    "market": "上市",
    "kind": "swing",
-   "cheap": false,
+   "cheap": true,
    "plan": {
     "id": "sw1",
     "label": "做多・拉回買",
@@ -279,7 +307,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 70.7,
+   "estOpen": 70.9,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.1 個 ATR",
