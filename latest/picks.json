@@ -1,14 +1,14 @@
 {
  "date": "2026-12-11",
- "generatedAt": "2026-12-14T05:15:54.553Z",
+ "generatedAt": "2026-12-14T05:17:54.256Z",
  "market": {
   "close": 36814.39,
   "chg": -5.31,
   "trend": "空頭（收盤 < 月線 < 季線，月線向下）",
   "date": "2026-12-11",
-  "up": 13,
-  "down": 283,
-  "upTrendPct": 8,
+  "up": 26,
+  "down": 271,
+  "upTrendPct": 10,
   "universe": 300
  },
  "us": {
@@ -49,7 +49,7 @@
     "chg": 2.07
    }
   ],
-  "fx": 33.08,
+  "fx": 33.09,
   "twDate": "2026-12-11",
   "window": 60,
   "models": [
@@ -98,12 +98,12 @@
   "hitRate": 77,
   "hitN": 39,
   "avgR": 0.74,
-  "adrPremium": 8.9
+  "adrPremium": 9
  },
  "shortBan": true,
  "candidates": {
-  "daytrade": 58,
-  "swing": 43
+  "daytrade": 65,
+  "swing": 51
  },
  "picks": [
   {
@@ -446,6 +446,73 @@
    }
   },
   {
+   "code": "6140",
+   "name": "訊達",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": false,
+   "score": 3.67,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.2 個 ATR",
+    "RSI 66"
+   ],
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 37.65 不破時分批買進",
+    "entry": 37.65,
+    "stop": 34.6,
+    "t1": 43.65,
+    "t2": 46.65,
+    "valid": true,
+    "rr": 1.97
+   },
+   "beta": 0.3,
+   "estOpen": 38.45,
+   "usNotes": [
+    "✅ 和美股方向一致"
+   ],
+   "x": {
+    "n": 124,
+    "last": {
+     "date": "2026-12-11",
+     "open": 38.8,
+     "high": 41.2,
+     "low": 38.15,
+     "close": 38.35,
+     "vol": 30959
+    },
+    "prev": {
+     "date": "2026-12-10",
+     "open": 38.8,
+     "high": 39.95,
+     "low": 37.7,
+     "close": 39.95,
+     "vol": 15143
+    },
+    "ma5": 39.13,
+    "ma10": 37.64,
+    "ma20": 34.17,
+    "ma60": 26.02,
+    "ma20Prev": 31.01,
+    "atr": 4.18,
+    "rsi": 66.3,
+    "hh20": 44.25,
+    "ll20": 24.75,
+    "hh10": 44.25,
+    "ll10": 29.75,
+    "hh20Prev": 44.25,
+    "ll20Prev": 24.75,
+    "vol5": 26356,
+    "vol20": 12612,
+    "value20": 469666083
+   }
+  },
+  {
    "code": "1476",
    "name": "儒鴻",
    "market": "上市",
@@ -718,7 +785,7 @@
    "name": "華經",
    "market": "上市",
    "kind": "swing",
-   "cheap": false,
+   "cheap": true,
    "score": 2.91,
    "reasons": [
     "多頭趨勢中拉回",
