@@ -3,6 +3,9 @@ import { PAGE } from "./page.js";
 
 export const STAGES = ["需求", "企劃", "分鏡", "美術", "配音", "剪輯", "品管", "驗收", "完成"];
 export const SERIES = ["小玥小則", "XMOTO"];
+export const TYPES = ["影片", "背景音樂", "唱跳歌曲"];
+export const VOCALS = ["女聲（小玥）", "男聲（小則）", "小玥小則對唱", "不限"];
+export const SONG_OUTPUTS = ["只做歌", "歌＋唱跳影片"];
 
 // ---------- 登入驗證（沿用 xmoto-admin 的 Cloudflare Access 做法） ----------
 let jwksCache = { at: 0, keys: [] };
@@ -72,7 +75,10 @@ export function buildRequest(body, email, now = new Date()) {
   if (!series) throw new Error("請選擇系列");
   const title = clean(body.title, 40);
   if (!title) throw new Error("請填標題");
+  const type = body.type ? (TYPES.includes(body.type) ? body.type : null) : "影片";
+  if (!type) throw new Error("工作類型不正確");
   const req = {
+    type,
     series,
     title,
     topic: clean(body.topic, 500),
@@ -82,6 +88,12 @@ export function buildRequest(body, email, now = new Date()) {
     budget: clean(body.budget, 40),
     deadline: clean(body.deadline, 40),
   };
+  if (type !== "影片") req.style = clean(body.style, 200);
+  if (type === "唱跳歌曲") {
+    req.vocal = VOCALS.includes(body.vocal) ? body.vocal : "不限";
+    req.lyrics = clean(body.lyrics, 3000);
+    req.output = SONG_OUTPUTS.includes(body.output) ? body.output : "只做歌";
+  }
   const d = now.toISOString().slice(0, 10).replace(/-/g, "");
   const id = `${d}-${series === "XMOTO" ? "xmoto" : "xyxz"}-${crypto.randomUUID().slice(0, 6)}`;
   return { id, req, email };
@@ -195,7 +207,7 @@ export default {
       if (p.startsWith("/media/") && request.method === "GET") return serveMedia(request, env, decodeURIComponent(p.slice(7)));
 
       if (p === "/api/overview" && request.method === "GET") {
-        const projects = (await env.DB.prepare("SELECT id,series,title,stage,status,credits,updated_at FROM projects ORDER BY updated_at DESC LIMIT 100").all()).results;
+        const projects = (await env.DB.prepare("SELECT id,series,title,stage,status,credits,updated_at,json_extract(request_json,'$.type') AS type FROM projects ORDER BY updated_at DESC LIMIT 100").all()).results;
         const pending = (
           await env.DB.prepare(
             "SELECT e.id,e.project_id,e.kind,e.message,e.at,p.title FROM events e JOIN projects p ON p.id=e.project_id WHERE e.needs_decision=1 AND e.decision IS NULL ORDER BY e.id"

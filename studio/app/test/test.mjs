@@ -89,6 +89,21 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let ov = await call(env, "/api/overview");
   assert.equal(ov.data.projects.length, 1); assert.equal(ov.data.projects[0].status, "待接單"); assert.equal(ov.data.pending.length, 0); ok("首頁看得到新專案（待接單）");
 
+  // 背景音樂、唱跳歌曲
+  assert.equal((await call(env, "/api/requests", { method: "POST", body: { type: "別的", series: "小玥小則", title: "x" } })).status, 400); ok("工作類型錯誤 → 拒絕");
+  const song = await call(env, "/api/requests", { method: "POST", body: { type: "唱跳歌曲", series: "小玥小則", title: "小玥小則刷牙歌", style: "兒童流行、可跳舞", vocal: "小玥小則對唱", output: "歌＋唱跳影片", lyrics: "[主歌]\n刷刷牙\n[副歌]\n亮晶晶", must: "不該存" } });
+  assert.equal(song.status, 200);
+  let req = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(song.data.id).request_json);
+  assert.equal(req.type, "唱跳歌曲"); assert.equal(req.vocal, "小玥小則對唱"); assert.equal(req.output, "歌＋唱跳影片"); assert.match(req.lyrics, /\[副歌\]\n亮晶晶/);
+  ok("唱跳歌曲 → 存下歌名、曲風、人聲、歌詞（保留換行）、要不要做影片");
+  const bgm = await call(env, "/api/requests", { method: "POST", body: { type: "背景音樂", series: "XMOTO", title: "片頭", style: "熱血搖滾", vocal: "男聲（小則）" } });
+  req = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(bgm.data.id).request_json);
+  assert.equal(req.type, "背景音樂"); assert.equal(req.style, "熱血搖滾"); assert.equal(req.vocal, undefined); ok("背景音樂 → 不存人聲欄位");
+  ov = await call(env, "/api/overview");
+  assert.deepEqual(ov.data.projects.map((p) => p.type).sort(), ["唱跳歌曲", "影片", "背景音樂"].sort()); ok("首頁清單帶出工作類型（沒填的舊工作算影片）");
+  db.prepare("DELETE FROM events WHERE project_id IN (?,?)").run(song.data.id, bgm.data.id);
+  db.prepare("DELETE FROM projects WHERE id IN (?,?)").run(song.data.id, bgm.data.id);
+
   // 總監回報估價（模擬總監寫入資料庫）
   db.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,options_json,needs_decision,media_json) VALUES (?,?,?,?,?,?,?,1,?)")
     .run(pid, new Date().toISOString(), "美術部", 3, "估價", "4 鏡 FUN，約 120 點", JSON.stringify(["同意", "不同意"]), JSON.stringify([`projects/${pid}/鏡01.jpg`]));

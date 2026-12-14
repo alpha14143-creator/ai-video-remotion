@@ -12,7 +12,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 .card h2{margin:0 0 8px;font-size:16px;color:var(--amber)}.mute{color:var(--mute);font-size:13px}
 .item{display:block;color:inherit;text-decoration:none;padding:12px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}
 .item b{display:block}.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#2a3135;color:var(--mute);margin-right:6px}
-.tag.wait{background:#3a2d0c;color:var(--amber)}.tag.ok{background:#123326;color:#5fd99c}.tag.xm{background:#13283d;color:var(--blue)}
+.tag.wait{background:#3a2d0c;color:var(--amber)}.tag.ok{background:#123326;color:#5fd99c}.tag.xm{background:#13283d;color:var(--blue)}.tag.mu{background:#2d1838;color:#e3a6ff}
 .steps{display:flex;gap:3px;margin:8px 0 2px}.steps i{flex:1;height:6px;border-radius:3px;background:#2c3438}.steps i.done{background:var(--ok)}.steps i.cur{background:var(--amber)}
 .stepname{font-size:12px;color:var(--mute)}.item .mute{white-space:pre-line}
 .ev{border-top:1px solid var(--line);padding:12px 0}.ev:first-child{border-top:0}.ev .meta{font-size:12px;color:var(--mute)}
@@ -45,6 +45,7 @@ if($('err').textContent.trim()){$('err').hidden=false;$('nav').hidden=true;}
 async function api(path,opt){const r=await fetch(path,Object.assign({cache:'no-store'},opt));const d=await r.json().catch(()=>({error:'讀取失敗'}));if(!r.ok)throw new Error(d.error||'讀取失敗');return d;}
 const post=(path,body)=>api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
 function steps(stage){return '<div class="steps">'+STAGES.map((s,i)=>'<i class="'+(i<stage?'done':i===stage?'cur':'')+'"></i>').join('')+'</div><div class="stepname">目前：'+esc(STAGES[stage]||'')+'</div>';}
+function typeTag(t){return t&&t!=='影片'?'<span class="tag mu">'+(t==='唱跳歌曲'?'🎤 ':'🎵 ')+esc(t)+'</span>':'';}
 function seriesTag(s){return '<span class="tag '+(s==='XMOTO'?'xm':'')+'">'+esc(s)+'</span>';}
 function statusTag(s){return '<span class="tag '+(s==='等你決定'?'wait':s==='完成'?'ok':'')+'">'+esc(s)+'</span>';}
 function media(list){if(!list||!list.length)return'';return '<div class="media">'+list.map(k=>{const u='/media/'+encodeURIComponent(k).replace(/%2F/g,'/');
@@ -58,18 +59,18 @@ async function notifyTest(){const b=document.getElementById('ntest'),o=document.
 async function home(){setNav('home');view.innerHTML='<div class="card mute">讀取中…</div>';
 try{const d=await api('/api/overview');STAGES=d.stages;
 const pend=d.pending.length?d.pending.map(e=>'<a class="item" href="#/p/'+encodeURIComponent(e.project_id)+'"><span class="tag wait">'+esc(e.kind)+'</span><b>'+esc(e.title)+'</b><span class="mute">'+esc(e.message.slice(0,60))+'</span></a>').join(''):'<p class="mute">目前沒有需要你處理的事 👍</p>';
-const projs=d.projects.length?d.projects.map(p=>'<a class="item" href="#/p/'+encodeURIComponent(p.id)+'">'+seriesTag(p.series)+statusTag(p.status)+'<b>'+esc(p.title)+'</b>'+steps(p.stage)+'<span class="mute">更新：'+fmt(p.updated_at)+(p.credits?'　花費：'+esc(p.credits):'')+'</span></a>').join(''):'<p class="mute">還沒有專案，按下方「交付工作」開始。</p>';
+const projs=d.projects.length?d.projects.map(p=>'<a class="item" href="#/p/'+encodeURIComponent(p.id)+'">'+seriesTag(p.series)+typeTag(p.type)+statusTag(p.status)+'<b>'+esc(p.title)+'</b>'+steps(p.stage)+'<span class="mute">更新：'+fmt(p.updated_at)+(p.credits?'　花費：'+esc(p.credits):'')+'</span></a>').join(''):'<p class="mute">還沒有專案，按下方「交付工作」開始。</p>';
 view.innerHTML='<div class="card"><h2>待你處理'+(d.pending.length?'<span class="badge">'+d.pending.length+'</span>':'')+'</h2>'+pend+'</div><div class="card"><h2>專案進度</h2>'+projs+'</div><div class="card"><h2>通知</h2><div class="mute">有「等你決定」的事項時，會寄 Email 給你。</div><button class="go" id="ntest">寄測試通知信</button><div class="out" id="nout"></div></div>';document.getElementById('ntest').onclick=notifyTest;}
 catch(e){view.innerHTML='<div class="card err-box">讀取失敗：'+esc(e.message)+'</div>';}}
 
 async function project(id){setNav('');view.innerHTML='<div class="card mute">讀取中…</div>';
 try{const d=await api('/api/projects/'+encodeURIComponent(id));STAGES=d.stages;const p=d.project;let req={};try{req=JSON.parse(p.request_json||'{}');}catch{}
-const reqHtml=['topic:主題','length:長度','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');return req[k]?'<div><span class="mute">'+l+'：</span>'+esc(req[k])+'</div>':'';}).join('');
+const reqHtml=['type:類型','style:曲風／情緒','vocal:人聲','output:要做到','topic:主題','length:長度','lyrics:歌詞','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');return req[k]?'<div style="white-space:pre-line"><span class="mute">'+l+'：</span>'+(k==='lyrics'?'\\n':'')+esc(req[k])+'</div>':'';}).join('');
 const evs=d.events.map(e=>{const need=e.needs_decision&&!e.decision;const opts=parse(e.options_json);
 let dec='';if(need){dec='<div class="opts" data-ev="'+e.id+'">'+(opts.length?opts:['好','不好']).map(o=>'<button type="button" data-opt="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><label>補充說明（例：退回第 3 鏡太暗）</label><textarea data-note="'+e.id+'" maxlength="500"></textarea><button class="go" data-send="'+e.id+'" disabled>送出決定</button><p class="out" data-out="'+e.id+'"></p>';}
 else if(e.needs_decision){dec='<div class="mute">✅ 已決定：'+esc(e.decision)+(e.decision_note?'（'+esc(e.decision_note)+'）':'')+'　'+fmt(e.decided_at)+'</div>';}
 return '<div class="ev'+(need?' need':'')+'"><div class="meta">'+fmt(e.at)+'　'+esc(e.actor)+'　<span class="tag'+(need?' wait':'')+'">'+esc(e.kind)+'</span></div><div class="msg">'+esc(e.message)+'</div>'+media(parse(e.media_json))+dec+'</div>';}).join('');
-view.innerHTML='<a class="back" href="#/">← 回首頁</a><div class="card">'+seriesTag(p.series)+statusTag(p.status)+'<h2 style="margin-top:6px">'+esc(p.title)+'</h2>'+steps(p.stage)+(p.credits?'<div class="mute">花費：'+esc(p.credits)+'</div>':'')+(reqHtml?'<details style="margin-top:8px"><summary class="mute">需求單</summary>'+reqHtml+'</details>':'')+'</div><div class="card"><h2>工作紀錄</h2>'+(evs||'<p class="mute">還沒有紀錄</p>')+'</div>';
+view.innerHTML='<a class="back" href="#/">← 回首頁</a><div class="card">'+seriesTag(p.series)+typeTag(req.type)+statusTag(p.status)+'<h2 style="margin-top:6px">'+esc(p.title)+'</h2>'+steps(p.stage)+(p.credits?'<div class="mute">花費：'+esc(p.credits)+'</div>':'')+(reqHtml?'<details style="margin-top:8px"><summary class="mute">需求單</summary>'+reqHtml+'</details>':'')+'</div><div class="card"><h2>工作紀錄</h2>'+(evs||'<p class="mute">還沒有紀錄</p>')+'</div>';
 view.querySelectorAll('.opts').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));g.dataset.pick=b.dataset.opt;view.querySelector('[data-send="'+g.dataset.ev+'"]').disabled=false;})));
 view.querySelectorAll('[data-send]').forEach(btn=>btn.addEventListener('click',async()=>{const ev=btn.dataset.send;const g=view.querySelector('.opts[data-ev="'+ev+'"]');const out=view.querySelector('[data-out="'+ev+'"]');
 btn.disabled=true;out.className='out';out.textContent='送出中…';try{await post('/api/events/'+ev+'/decision',{decision:g.dataset.pick,note:view.querySelector('[data-note="'+ev+'"]').value});out.className='out ok';out.textContent='✅ 已送出，總監下次檢查時會接著做';setTimeout(()=>project(id),1200);}
@@ -77,12 +78,28 @@ catch(e){out.className='out err';out.textContent='❌ '+e.message;btn.disabled=f
 catch(e){view.innerHTML='<a class="back" href="#/">← 回首頁</a><div class="card err-box">讀取失敗：'+esc(e.message)+'</div>';}}
 
 function newJob(){setNav('new');
-view.innerHTML='<div class="card"><h2>交付新工作</h2><label>系列</label><select id="series"><option value="">請選擇</option><option>小玥小則</option><option>XMOTO</option></select>'+
-'<label>標題</label><input id="title" maxlength="40" placeholder="例：天冷也要洗車"><label>主題／想講什麼</label><textarea id="topic" maxlength="500"></textarea>'+
-'<label>長度</label><input id="length" maxlength="20" placeholder="例：15 秒"><label>一定要有</label><textarea id="must" maxlength="300" placeholder="例：男店長、女店長都要出現"></textarea>'+
-'<label>不要出現</label><textarea id="avoid" maxlength="300"></textarea><label>預算上限（可不填）</label><input id="budget" maxlength="40"><label>截止日（可不填）</label><input id="deadline" maxlength="40">'+
-'<button class="go" id="send">送出給總監</button><p class="out" id="out"></p><p class="mute">送出後，總監下次檢查（每小時一次）會接單，先交企劃書和分鏡給你看，這兩步不花錢。</p></div>';
-$('send').addEventListener('click',async()=>{const out=$('out');const b={};['series','title','topic','length','must','avoid','budget','deadline'].forEach(k=>b[k]=$(k).value);
+view.innerHTML='<div class="card"><h2>交付新工作</h2><label>工作類型</label><div class="opts" id="types"><button type="button" data-t="影片">🎬 影片</button><button type="button" data-t="背景音樂">🎵 背景音樂</button><button type="button" data-t="唱跳歌曲">🎤 唱跳歌曲</button></div>'+
+'<label>系列</label><select id="series"><option value="">請選擇</option><option>小玥小則</option><option>XMOTO</option></select>'+
+'<label id="titleL">標題</label><input id="title" maxlength="40" placeholder="例：天冷也要洗車">'+
+'<div data-for="背景音樂 唱跳歌曲"><label>曲風／情緒</label><input id="style" maxlength="200" placeholder="例：輕快、可愛、兒童流行、適合跳舞"></div>'+
+'<div data-for="唱跳歌曲"><label>誰來唱</label><select id="vocal"><option>女聲（小玥）</option><option>男聲（小則）</option><option>小玥小則對唱</option><option>不限</option></select>'+
+'<label>要做到</label><select id="output"><option>只做歌</option><option>歌＋唱跳影片</option></select>'+
+'<label>歌詞（可不填，不填由編劇部寫，先給你看過）</label><textarea id="lyrics" maxlength="3000" rows="6" placeholder="[主歌]&#10;……&#10;[副歌]&#10;……"></textarea></div>'+
+'<label id="topicL">主題／想講什麼</label><textarea id="topic" maxlength="500"></textarea>'+
+'<label>長度</label><input id="length" maxlength="20" placeholder="例：15 秒"><div data-for="影片"><label>一定要有</label><textarea id="must" maxlength="300" placeholder="例：男店長、女店長都要出現"></textarea>'+
+'<label>不要出現</label><textarea id="avoid" maxlength="300"></textarea></div><label>預算上限（可不填）</label><input id="budget" maxlength="40"><label>截止日（可不填）</label><input id="deadline" maxlength="40">'+
+'<button class="go" id="send">送出給總監</button><p class="out" id="out"></p><p class="mute" id="hint"></p></div>';
+let type='影片';
+const hints={'影片':'送出後，總監下次檢查（每小時一次）會接單，先交企劃書和分鏡給你看，這兩步不花錢。','背景音樂':'送出後，總監會先找資產庫有沒有合適的配樂；要生成時會先給你估價（每次約 0.05 美元、2 首候選），你按同意才生成，再由你選一首。','唱跳歌曲':'送出後，編劇部先寫好歌詞（或用你填的）給你看；你同意後才生成歌曲（每次約 0.05 美元、2 首候選），選好歌再決定要不要做唱跳影片。'};
+function setType(t){type=t;document.querySelectorAll('#types button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+document.querySelectorAll('[data-for]').forEach(d=>d.hidden=!d.dataset.for.split(' ').includes(t));
+$('titleL').textContent=t==='影片'?'標題':t==='唱跳歌曲'?'歌名':'配樂名稱（用在哪裡）';
+$('title').placeholder=t==='影片'?'例：天冷也要洗車':t==='唱跳歌曲'?'例：小玥小則刷牙歌':'例：小玥小則片頭';
+$('topicL').textContent=t==='影片'?'主題／想講什麼':t==='唱跳歌曲'?'歌在講什麼（給編劇部寫歌詞用）':'用途、想要的感覺';
+$('length').placeholder=t==='影片'?'例：15 秒':'例：60 秒';$('hint').textContent=hints[t];
+if(t==='唱跳歌曲'&&!$('series').value)$('series').value='小玥小則';}
+document.querySelectorAll('#types button').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));setType('影片');
+$('send').addEventListener('click',async()=>{const out=$('out');const b={type};['series','title','topic','length','must','avoid','budget','deadline','style','vocal','output','lyrics'].forEach(k=>{const el=$(k);if(!el.closest('[hidden]'))b[k]=el.value;});
 $('send').disabled=true;out.className='out';out.textContent='送出中…';try{const d=await post('/api/requests',b);out.className='out ok';out.textContent='✅ 已送出';setTimeout(()=>location.hash='#/p/'+encodeURIComponent(d.id),800);}
 catch(e){out.className='out err';out.textContent='❌ '+e.message;$('send').disabled=false;}});}
 
