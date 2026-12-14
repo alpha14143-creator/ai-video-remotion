@@ -4,5 +4,18 @@
       "mcp__Remote_Desktop_Commander",
       "mcp__Remote_Desktop_Commander__*"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_chinese.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
   }
 }
