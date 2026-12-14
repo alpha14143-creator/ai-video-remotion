@@ -12,7 +12,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 .card h2{margin:0 0 8px;font-size:16px;color:var(--amber)}.mute{color:var(--mute);font-size:13px}
 .item{display:block;color:inherit;text-decoration:none;padding:12px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}
 .item b{display:block}.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#2a3135;color:var(--mute);margin-right:6px}
-.tag.wait{background:#3a2d0c;color:var(--amber)}.tag.ok{background:#123326;color:#5fd99c}.tag.run{background:#10304a;color:#7cc4ff}.tag.xm{background:#13283d;color:var(--blue)}.tag.mu{background:#2d1838;color:#e3a6ff}
+.tag.wait{background:#3a2d0c;color:var(--amber)}.tag.ok{background:#123326;color:#5fd99c}#ptr{position:fixed;left:50%;top:-36px;margin-left:-70px;width:140px;text-align:center;padding:6px 0;border-radius:99px;background:#1c2327;color:var(--mute);font-size:13px;opacity:0;transition:opacity .15s;z-index:50;pointer-events:none}html,body{overscroll-behavior-y:contain}.tag.run{background:#10304a;color:#7cc4ff}.tag.xm{background:#13283d;color:var(--blue)}.tag.mu{background:#2d1838;color:#e3a6ff}
 .steps{display:flex;gap:3px;margin:8px 0 2px}.steps i{flex:1;height:6px;border-radius:3px;background:#2c3438}.steps i.done{background:var(--ok)}.steps i.cur{background:var(--amber)}
 .stepname{font-size:12px;color:var(--mute)}.item .mute{white-space:pre-line}
 .ev{border-top:1px solid var(--line);padding:12px 0}.ev:first-child{border-top:0}.ev .meta{font-size:12px;color:var(--mute)}
@@ -107,5 +107,13 @@ catch(e){out.className='out err';out.textContent='❌ '+e.message;$('send').disa
 function route(){if(!$('err').hidden)return;const h=location.hash||'#/';const m=/^#\\/p\\/(.+)$/.exec(h);
 if(m)project(decodeURIComponent(m[1]));else if(h==='#/new')newJob();else home();window.scrollTo(0,0);}
 window.addEventListener('hashchange',route);route();
+// 往下拉重新整理（手機 App 模式沒有瀏覽器的下拉更新，自己做）；填表單頁不啟用，避免打的字不見
+(function(){const ind=document.createElement('div');ind.id='ptr';ind.textContent='⬇️ 往下拉更新';document.body.appendChild(ind);
+let y0=null,dy=0,busy=false;const TH=70;
+function show(d,t){ind.style.transform='translateY('+Math.min(d,TH+20)+'px)';ind.style.opacity=d>10?'1':'0';ind.textContent=t;}
+window.addEventListener('touchstart',e=>{if(busy||window.scrollY>0||location.hash==='#/new'||e.touches.length!==1){y0=null;return;}y0=e.touches[0].clientY;dy=0;},{passive:true});
+window.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0){show(0,'');return;}show(dy/2,dy/2>TH?'⟳ 放開更新':'⬇️ 往下拉更新');},{passive:true});
+window.addEventListener('touchend',async()=>{if(y0===null)return;const go=dy/2>TH;y0=null;if(!go){show(0,'');return;}
+busy=true;show(TH,'⟳ 更新中…');try{route();await new Promise(r=>setTimeout(r,600));}finally{busy=false;show(0,'');}});})();
 }
 </script></body></html>`;

@@ -65,6 +65,17 @@ await page.screenshot({ path: `${OUT}/6_唱跳影片表單.png`, fullPage: true 
 await page.click("#send"); await page.waitForSelector("text=工作紀錄", { timeout: 5000 });
 await page.click("summary"); await page.screenshot({ path: `${OUT}/7_唱跳專案頁.png`, fullPage: true });
 await page.goto(base + "/#/"); await page.waitForSelector(".item"); await page.screenshot({ path: `${OUT}/9_首頁類型標籤.png`, fullPage: true });
+// 往下拉重新整理：模擬手指從上往下拉 200px
+let calls = 0; page.on("request", (r) => r.url().includes("/api/overview") && calls++);
+const pull = async (dist) => page.evaluate(async (d) => {
+  const mk = (y) => new Touch({ identifier: 1, target: document.body, clientX: 200, clientY: y });
+  document.body.dispatchEvent(new TouchEvent("touchstart", { touches: [mk(100)], bubbles: true }));
+  for (let y = 100; y <= 100 + d; y += 20) document.body.dispatchEvent(new TouchEvent("touchmove", { touches: [mk(y)], bubbles: true }));
+  document.body.dispatchEvent(new TouchEvent("touchend", { touches: [], bubbles: true }));
+}, dist);
+await pull(40); await page.waitForTimeout(300); const small = calls;
+await pull(200); await page.waitForTimeout(900);
+console.log("輕輕拉不更新：", small === 0, "；拉到底放開會重新讀取：", calls > small);
 const ev = db.prepare("SELECT decision,decision_note FROM events WHERE kind='估價'").get();
 console.log("資料庫裡的決定：", ev.decision, "／", ev.decision_note);
 console.log("新專案：", db.prepare("SELECT title,status FROM projects WHERE title='學洗手'").get());
