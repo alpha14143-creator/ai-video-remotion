@@ -1,0 +1,89 @@
+// 手機畫面（單頁，網址 # 切換：首頁 / 專案 / 交付新工作）
+export const PAGE = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#15191b"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="工作室"><link rel="manifest" href="/manifest.webmanifest">
+<title>AI 影片工作室</title><style>
+:root{--bg:#15191b;--panel:#1d2326;--line:#2c3438;--ink:#e8eeea;--mute:#93a69d;--amber:#f2c230;--ok:#35c27f;--bad:#e0564f;--blue:#6fb3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif}
+main{width:min(100% - 28px,640px);margin:0 auto;padding:14px 0 96px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}h1{font-size:20px;margin:0}.who{color:var(--mute);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:16px;color:var(--amber)}.mute{color:var(--mute);font-size:13px}
+.item{display:block;color:inherit;text-decoration:none;padding:12px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}
+.item b{display:block}.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#2a3135;color:var(--mute);margin-right:6px}
+.tag.wait{background:#3a2d0c;color:var(--amber)}.tag.ok{background:#123326;color:#5fd99c}.tag.xm{background:#13283d;color:var(--blue)}
+.steps{display:flex;gap:3px;margin:8px 0 2px}.steps i{flex:1;height:6px;border-radius:3px;background:#2c3438}.steps i.done{background:var(--ok)}.steps i.cur{background:var(--amber)}
+.stepname{font-size:12px;color:var(--mute)}.item .mute{white-space:pre-line}
+.ev{border-top:1px solid var(--line);padding:12px 0}.ev:first-child{border-top:0}.ev .meta{font-size:12px;color:var(--mute)}
+.ev .msg{white-space:pre-wrap;word-break:break-word;margin-top:2px}.ev.need{background:#221d0c;margin:0 -14px;padding:12px 14px;border-radius:10px}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.media img{width:100%;border-radius:8px;display:block}
+.media video{grid-column:1/-1;width:100%;border-radius:8px;background:#000}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.opts button{flex:1 1 40%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:#111517;color:var(--ink);font:700 16px inherit}
+.opts button[aria-pressed=true]{border-color:var(--amber);background:#2a2410}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}input,textarea,select{width:100%;font:16px inherit;color:var(--ink);background:#111517;border:1px solid #3a4448;border-radius:10px;padding:12px}
+textarea{min-height:76px;resize:vertical}.go{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:12px;background:var(--amber);color:#15191b;font:800 17px inherit}
+.go:disabled{opacity:.5}.out{margin-top:10px;font-weight:700}.out.ok{color:#5fd99c}.out.err{color:#ff8a82}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101416;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:12px 0;color:var(--mute);text-decoration:none;font-weight:700}nav a.on{color:var(--amber)}
+a{color:var(--amber)}.back{display:inline-block;margin-bottom:8px}[hidden]{display:none!important}.err-box{border-color:#6b2a26;background:#2d1816;color:#ffb3ad}
+.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;margin-left:4px}
+</style></head><body><main>
+<header><h1>AI 影片工作室</h1><span class="who">__EMAIL__</span></header>
+<div class="card err-box" id="err" hidden>__MSG__</div>
+<div id="view"></div>
+</main>
+<nav id="nav"><a href="#/" data-nav="home">首頁</a><a href="#/new" data-nav="new">交付工作</a></nav>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{if(!t)return'';const d=new Date(t);return d.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});};
+const view=$('view');let STAGES=[];
+if($('err').textContent.trim()){$('err').hidden=false;$('nav').hidden=true;}
+async function api(path,opt){const r=await fetch(path,Object.assign({cache:'no-store'},opt));const d=await r.json().catch(()=>({error:'讀取失敗'}));if(!r.ok)throw new Error(d.error||'讀取失敗');return d;}
+const post=(path,body)=>api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+function steps(stage){return '<div class="steps">'+STAGES.map((s,i)=>'<i class="'+(i<stage?'done':i===stage?'cur':'')+'"></i>').join('')+'</div><div class="stepname">目前：'+esc(STAGES[stage]||'')+'</div>';}
+function seriesTag(s){return '<span class="tag '+(s==='XMOTO'?'xm':'')+'">'+esc(s)+'</span>';}
+function statusTag(s){return '<span class="tag '+(s==='等你決定'?'wait':s==='完成'?'ok':'')+'">'+esc(s)+'</span>';}
+function media(list){if(!list||!list.length)return'';return '<div class="media">'+list.map(k=>{const u='/media/'+encodeURIComponent(k).replace(/%2F/g,'/');
+return /\\.(mp4|mov|webm)$/i.test(k)?'<video src="'+u+'" controls playsinline preload="metadata"></video>':'<a href="'+u+'" target="_blank"><img src="'+u+'" loading="lazy" alt=""></a>';}).join('')+'</div>';}
+const parse=s=>{try{const v=JSON.parse(s||'[]');return Array.isArray(v)?v:[];}catch{return[];}};
+function setNav(n){document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===n));}
+
+async function home(){setNav('home');view.innerHTML='<div class="card mute">讀取中…</div>';
+try{const d=await api('/api/overview');STAGES=d.stages;
+const pend=d.pending.length?d.pending.map(e=>'<a class="item" href="#/p/'+encodeURIComponent(e.project_id)+'"><span class="tag wait">'+esc(e.kind)+'</span><b>'+esc(e.title)+'</b><span class="mute">'+esc(e.message.slice(0,60))+'</span></a>').join(''):'<p class="mute">目前沒有需要你處理的事 👍</p>';
+const projs=d.projects.length?d.projects.map(p=>'<a class="item" href="#/p/'+encodeURIComponent(p.id)+'">'+seriesTag(p.series)+statusTag(p.status)+'<b>'+esc(p.title)+'</b>'+steps(p.stage)+'<span class="mute">更新：'+fmt(p.updated_at)+(p.credits?'　花費：'+esc(p.credits):'')+'</span></a>').join(''):'<p class="mute">還沒有專案，按下方「交付工作」開始。</p>';
+view.innerHTML='<div class="card"><h2>待你處理'+(d.pending.length?'<span class="badge">'+d.pending.length+'</span>':'')+'</h2>'+pend+'</div><div class="card"><h2>專案進度</h2>'+projs+'</div>';}
+catch(e){view.innerHTML='<div class="card err-box">讀取失敗：'+esc(e.message)+'</div>';}}
+
+async function project(id){setNav('');view.innerHTML='<div class="card mute">讀取中…</div>';
+try{const d=await api('/api/projects/'+encodeURIComponent(id));STAGES=d.stages;const p=d.project;let req={};try{req=JSON.parse(p.request_json||'{}');}catch{}
+const reqHtml=['topic:主題','length:長度','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');return req[k]?'<div><span class="mute">'+l+'：</span>'+esc(req[k])+'</div>':'';}).join('');
+const evs=d.events.map(e=>{const need=e.needs_decision&&!e.decision;const opts=parse(e.options_json);
+let dec='';if(need){dec='<div class="opts" data-ev="'+e.id+'">'+(opts.length?opts:['好','不好']).map(o=>'<button type="button" data-opt="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><label>補充說明（例：退回第 3 鏡太暗）</label><textarea data-note="'+e.id+'" maxlength="500"></textarea><button class="go" data-send="'+e.id+'" disabled>送出決定</button><p class="out" data-out="'+e.id+'"></p>';}
+else if(e.needs_decision){dec='<div class="mute">✅ 已決定：'+esc(e.decision)+(e.decision_note?'（'+esc(e.decision_note)+'）':'')+'　'+fmt(e.decided_at)+'</div>';}
+return '<div class="ev'+(need?' need':'')+'"><div class="meta">'+fmt(e.at)+'　'+esc(e.actor)+'　<span class="tag'+(need?' wait':'')+'">'+esc(e.kind)+'</span></div><div class="msg">'+esc(e.message)+'</div>'+media(parse(e.media_json))+dec+'</div>';}).join('');
+view.innerHTML='<a class="back" href="#/">← 回首頁</a><div class="card">'+seriesTag(p.series)+statusTag(p.status)+'<h2 style="margin-top:6px">'+esc(p.title)+'</h2>'+steps(p.stage)+(p.credits?'<div class="mute">花費：'+esc(p.credits)+'</div>':'')+(reqHtml?'<details style="margin-top:8px"><summary class="mute">需求單</summary>'+reqHtml+'</details>':'')+'</div><div class="card"><h2>工作紀錄</h2>'+(evs||'<p class="mute">還沒有紀錄</p>')+'</div>';
+view.querySelectorAll('.opts').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));g.dataset.pick=b.dataset.opt;view.querySelector('[data-send="'+g.dataset.ev+'"]').disabled=false;})));
+view.querySelectorAll('[data-send]').forEach(btn=>btn.addEventListener('click',async()=>{const ev=btn.dataset.send;const g=view.querySelector('.opts[data-ev="'+ev+'"]');const out=view.querySelector('[data-out="'+ev+'"]');
+btn.disabled=true;out.className='out';out.textContent='送出中…';try{await post('/api/events/'+ev+'/decision',{decision:g.dataset.pick,note:view.querySelector('[data-note="'+ev+'"]').value});out.className='out ok';out.textContent='✅ 已送出，總監下次檢查時會接著做';setTimeout(()=>project(id),1200);}
+catch(e){out.className='out err';out.textContent='❌ '+e.message;btn.disabled=false;}}));}
+catch(e){view.innerHTML='<a class="back" href="#/">← 回首頁</a><div class="card err-box">讀取失敗：'+esc(e.message)+'</div>';}}
+
+function newJob(){setNav('new');
+view.innerHTML='<div class="card"><h2>交付新工作</h2><label>系列</label><select id="series"><option value="">請選擇</option><option>小玥小則</option><option>XMOTO</option></select>'+
+'<label>標題</label><input id="title" maxlength="40" placeholder="例：天冷也要洗車"><label>主題／想講什麼</label><textarea id="topic" maxlength="500"></textarea>'+
+'<label>長度</label><input id="length" maxlength="20" placeholder="例：15 秒"><label>一定要有</label><textarea id="must" maxlength="300" placeholder="例：男店長、女店長都要出現"></textarea>'+
+'<label>不要出現</label><textarea id="avoid" maxlength="300"></textarea><label>預算上限（可不填）</label><input id="budget" maxlength="40"><label>截止日（可不填）</label><input id="deadline" maxlength="40">'+
+'<button class="go" id="send">送出給總監</button><p class="out" id="out"></p><p class="mute">送出後，總監下次檢查（每小時一次）會接單，先交企劃書和分鏡給你看，這兩步不花錢。</p></div>';
+$('send').addEventListener('click',async()=>{const out=$('out');const b={};['series','title','topic','length','must','avoid','budget','deadline'].forEach(k=>b[k]=$(k).value);
+$('send').disabled=true;out.className='out';out.textContent='送出中…';try{const d=await post('/api/requests',b);out.className='out ok';out.textContent='✅ 已送出';setTimeout(()=>location.hash='#/p/'+encodeURIComponent(d.id),800);}
+catch(e){out.className='out err';out.textContent='❌ '+e.message;$('send').disabled=false;}});}
+
+function route(){if(!$('err').hidden)return;const h=location.hash||'#/';const m=/^#\\/p\\/(.+)$/.exec(h);
+if(m)project(decodeURIComponent(m[1]));else if(h==='#/new')newJob();else home();window.scrollTo(0,0);}
+window.addEventListener('hashchange',route);route();
+}
+</script></body></html>`;

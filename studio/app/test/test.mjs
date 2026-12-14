@@ -1,0 +1,126 @@
+// 本機測試：用 Node 內建 SQLite 模擬 D1、用記憶體模擬 R2、自己簽登入憑證，實際呼叫 Worker
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import worker, { verifyAccess } from "../src/index.js";
+
+export function makeEnv(allowed = "boss@example.com,staff@example.com") {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
+    first: async () => db.prepare(sql).get(...args) ?? null,
+    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
+  });
+  const store = new Map();
+  const MEDIA = {
+    put: async (k, v, o) => store.set(k, { data: Buffer.from(v), type: o?.httpMetadata?.contentType }),
+    get: async (k, opts = {}) => {
+      const o = store.get(k);
+      if (!o) return null;
+      let data = o.data, range;
+      if (opts.range) {
+        const off = opts.range.offset ?? o.data.length - opts.range.suffix;
+        const len = opts.range.length ?? o.data.length - off;
+        data = o.data.subarray(off, off + len);
+        range = { offset: off, length: len };
+      }
+      return { body: data, size: o.data.length, range, httpEtag: '"x"', writeHttpMetadata: (h) => o.type && h.set("content-type", o.type) };
+    },
+  };
+  return {
+    db,
+    env: {
+      DB: { prepare: (sql) => stmt(sql), batch: async (list) => { for (const s of list) await s.run(); } },
+      MEDIA,
+      TEAM_DOMAIN: "team.example.com",
+      POLICY_AUD: "aud123",
+      ALLOWED_EMAILS: allowed,
+    },
+  };
+}
+
+// 產生登入憑證（RS256）並攔截取憑證的網路請求
+const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+const pub = { ...(await crypto.subtle.exportKey("jwk", kp.publicKey)), kid: "k1" };
+globalThis.fetch = async (u) => {
+  if (String(u).endsWith("/cdn-cgi/access/certs")) return new Response(JSON.stringify({ keys: [pub] }));
+  throw new Error("測試中不應連外：" + u);
+};
+const b64u = (b) => Buffer.from(b).toString("base64url");
+export async function token(email, { aud = "aud123", exp = Date.now() / 1000 + 3600 } = {}) {
+  const h = b64u(JSON.stringify({ alg: "RS256", kid: "k1" }));
+  const p = b64u(JSON.stringify({ email, aud: [aud], exp, iss: "https://team.example.com" }));
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(`${h}.${p}`));
+  return `${h}.${p}.${b64u(new Uint8Array(sig))}`;
+}
+export { worker };
+
+async function call(env, path, { email = "boss@example.com", method = "GET", body, headers = {}, tok } = {}) {
+  const h = { ...headers };
+  if (email) h["Cf-Access-Jwt-Assertion"] = tok ?? (await token(email));
+  if (body) h["content-type"] = "application/json";
+  const r = await worker.fetch(new Request("https://studio.test" + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }), env);
+  const ct = r.headers.get("content-type") || "";
+  return { status: r.status, headers: r.headers, data: ct.includes("json") ? await r.json() : await r.text() };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  let n = 0;
+  const ok = (name) => console.log(`✅ ${++n}. ${name}`);
+  const { db, env } = makeEnv();
+
+  // 登入
+  assert.equal((await call(env, "/api/overview", { email: null })).status, 401); ok("沒登入 → 擋下");
+  assert.equal((await call(env, "/api/overview", { email: "hacker@example.com" })).status, 401); ok("不在名單的信箱 → 擋下");
+  assert.equal((await call(env, "/api/overview", { tok: await token("boss@example.com", { aud: "別的" }) })).status, 401); ok("登入對象不符 → 擋下");
+  assert.equal((await call(env, "/api/overview", { tok: await token("boss@example.com", { exp: 1 }) })).status, 401); ok("登入過期 → 擋下");
+  assert.equal((await call(env, "/api/overview", { tok: (await token("boss@example.com")).slice(0, -4) + "AAAA" })).status, 401); ok("簽章被竄改 → 擋下");
+  assert.equal((await call(env, "/api/overview", { email: "STAFF@example.com" })).status, 200); ok("第二組帳號（大小寫不同）→ 可登入");
+  const page = await call(env, "/", { email: null });
+  assert.equal(page.status, 401); assert.match(page.data, /請先登入/); ok("沒登入看首頁 → 顯示「請先登入」");
+
+  // 交付工作
+  assert.equal((await call(env, "/api/requests", { method: "POST", body: { series: "別的", title: "x" } })).status, 400); ok("系列錯誤 → 拒絕");
+  assert.equal((await call(env, "/api/requests", { method: "POST", body: { series: "XMOTO", title: "" } })).status, 400); ok("沒標題 → 拒絕");
+  const r1 = await call(env, "/api/requests", { method: "POST", body: { series: "XMOTO", title: "天冷也要洗車", topic: "<script>alert(1)</script>", length: "15 秒" } });
+  assert.equal(r1.status, 200); const pid = r1.data.id; assert.match(pid, /^\d{8}-xmoto-[0-9a-f]{6}$/); ok("交付新工作 → 建立專案 " + pid);
+  let ov = await call(env, "/api/overview");
+  assert.equal(ov.data.projects.length, 1); assert.equal(ov.data.projects[0].status, "待接單"); assert.equal(ov.data.pending.length, 0); ok("首頁看得到新專案（待接單）");
+
+  // 總監回報估價（模擬總監寫入資料庫）
+  db.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,options_json,needs_decision,media_json) VALUES (?,?,?,?,?,?,?,1,?)")
+    .run(pid, new Date().toISOString(), "美術部", 3, "估價", "4 鏡 FUN，約 120 點", JSON.stringify(["同意", "不同意"]), JSON.stringify([`projects/${pid}/鏡01.jpg`]));
+  db.prepare("UPDATE projects SET stage=3,status='等你決定' WHERE id=?").run(pid);
+  ov = await call(env, "/api/overview");
+  assert.equal(ov.data.pending.length, 1); assert.equal(ov.data.pending[0].kind, "估價"); ok("待你處理出現估價單");
+  const evId = ov.data.pending[0].id;
+
+  // 決定
+  assert.equal((await call(env, `/api/events/${evId}/decision`, { method: "POST", body: { decision: "亂選" } })).status, 400); ok("不在選項內 → 拒絕");
+  const d1 = await call(env, `/api/events/${evId}/decision`, { method: "POST", body: { decision: "同意", note: "預算內" } });
+  assert.equal(d1.status, 200); ok("按「同意」→ 成功");
+  assert.equal((await call(env, `/api/events/${evId}/decision`, { method: "POST", body: { decision: "不同意" } })).status, 409); ok("重複決定 → 拒絕（不會被改掉）");
+  const row = db.prepare("SELECT decision,decision_note,decided_by,handled FROM events WHERE id=?").get(evId);
+  assert.deepEqual({ ...row }, { decision: "同意", decision_note: "預算內", decided_by: "boss@example.com", handled: 0 }); ok("資料庫記下：誰、決定什麼、總監尚未處理");
+  const pd = await call(env, `/api/projects/${pid}`);
+  assert.equal(pd.data.project.status, "進行中"); assert.equal(pd.data.events[0].kind, "決定"); ok("專案狀態變回「進行中」，紀錄多一筆「決定」");
+  assert.equal((await call(env, `/api/events/1/decision`, { method: "POST", body: { decision: "好" } })).status, 404); ok("不需要決定的項目 → 拒絕");
+
+  // 影片／圖片
+  await env.MEDIA.put(`projects/${pid}/成品.mp4`, Buffer.from("0123456789"), { httpMetadata: { contentType: "video/mp4" } });
+  const full = await call(env, `/media/projects/${pid}/${encodeURIComponent("成品.mp4")}`);
+  assert.equal(full.status, 200); ok("登入後可以看影片");
+  const part = await call(env, `/media/projects/${pid}/${encodeURIComponent("成品.mp4")}`, { headers: { range: "bytes=2-5" } });
+  assert.equal(part.status, 206); assert.equal(part.headers.get("content-range"), "bytes 2-5/10"); assert.equal(part.data, "2345"); ok("影片拖拉（Range 206）正常");
+  assert.equal((await call(env, `/media/projects/${pid}/${encodeURIComponent("成品.mp4")}`, { email: null })).status, 401); ok("沒登入看影片 → 擋下");
+  assert.equal((await call(env, `/media/projects%2F..%2F..%2Fsecret`)).status, 400); ok("編碼過的 .. 路徑 → 拒絕");
+  assert.notEqual((await call(env, `/media/../secret`)).status, 200); ok("一般 .. 路徑 → 拿不到檔案");
+
+  // 安全：XSS 內容原樣存起來，畫面端用 esc() 顯示
+  assert.equal(JSON.parse(pd.data.project.request_json).topic, "<script>alert(1)</script>"); ok("特殊字元原樣保存（畫面會跳脫）");
+  // verifyAccess 未設定時
+  assert.equal((await verifyAccess(new Request("https://x"), {})).ok, false); ok("沒設定登入名單 → 一律擋下");
+  console.log(`\n全部 ${n} 項通過`);
+}

@@ -1,0 +1,220 @@
+// AI 影片工作室 App：Cloudflare Worker（Access Email 登入 + D1 + R2）
+import { PAGE } from "./page.js";
+
+export const STAGES = ["需求", "企劃", "分鏡", "美術", "配音", "剪輯", "品管", "驗收", "完成"];
+export const SERIES = ["小玥小則", "XMOTO"];
+
+// ---------- 登入驗證（沿用 xmoto-admin 的 Cloudflare Access 做法） ----------
+let jwksCache = { at: 0, keys: [] };
+const b64urlToBytes = (s) => {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+};
+const decodePart = (s) => JSON.parse(new TextDecoder().decode(b64urlToBytes(s)));
+
+async function getKeys(env, now) {
+  if (now - jwksCache.at < 36e5 && jwksCache.keys.length) return jwksCache.keys;
+  const r = await fetch(`https://${env.TEAM_DOMAIN}/cdn-cgi/access/certs`);
+  if (!r.ok) throw new Error("無法取得登入憑證");
+  const { keys } = await r.json();
+  jwksCache = { at: now, keys };
+  return keys;
+}
+
+export async function verifyAccess(request, env, opts = {}) {
+  const now = opts.now ?? Date.now();
+  if (!env.TEAM_DOMAIN || !env.POLICY_AUD || !env.ALLOWED_EMAILS) return { ok: false, reason: "後台尚未完成 Email 登入設定" };
+  const token = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (!token) return { ok: false, reason: "請先登入" };
+  const parts = token.split(".");
+  if (parts.length !== 3) return { ok: false, reason: "登入資訊格式錯誤" };
+  let header, payload;
+  try {
+    header = decodePart(parts[0]);
+    payload = decodePart(parts[1]);
+  } catch {
+    return { ok: false, reason: "登入資訊格式錯誤" };
+  }
+  if (header.alg !== "RS256") return { ok: false, reason: "不支援的簽章方式" };
+  const keys = opts.keys ?? (await getKeys(env, now));
+  const jwk = keys.find((k) => k.kid === header.kid);
+  if (!jwk) return { ok: false, reason: "找不到對應的登入金鑰" };
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64urlToBytes(parts[2]), new TextEncoder().encode(`${parts[0]}.${parts[1]}`));
+  if (!valid) return { ok: false, reason: "登入簽章無效" };
+  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!aud.includes(env.POLICY_AUD)) return { ok: false, reason: "登入對象不符" };
+  if (typeof payload.exp !== "number" || payload.exp * 1e3 < now) return { ok: false, reason: "登入已過期，請重新整理" };
+  if (payload.iss && payload.iss !== `https://${env.TEAM_DOMAIN}`) return { ok: false, reason: "登入來源不符" };
+  const allowed = env.ALLOWED_EMAILS.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const email = String(payload.email || "").toLowerCase();
+  if (!allowed.includes(email)) return { ok: false, reason: "此帳號沒有權限" };
+  return { ok: true, email };
+}
+
+// ---------- 工具 ----------
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+export const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, max);
+const nowIso = () => new Date().toISOString();
+const parseList = (s) => {
+  try {
+    const v = JSON.parse(s || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+};
+
+export function buildRequest(body, email, now = new Date()) {
+  const series = SERIES.includes(body?.series) ? body.series : null;
+  if (!series) throw new Error("請選擇系列");
+  const title = clean(body.title, 40);
+  if (!title) throw new Error("請填標題");
+  const req = {
+    series,
+    title,
+    topic: clean(body.topic, 500),
+    length: clean(body.length, 20),
+    must: clean(body.must, 300),
+    avoid: clean(body.avoid, 300),
+    budget: clean(body.budget, 40),
+    deadline: clean(body.deadline, 40),
+  };
+  const d = now.toISOString().slice(0, 10).replace(/-/g, "");
+  const id = `${d}-${series === "XMOTO" ? "xmoto" : "xyxz"}-${crypto.randomUUID().slice(0, 6)}`;
+  return { id, req, email };
+}
+
+export function buildDecision(body, event) {
+  const options = parseList(event.options_json);
+  const decision = clean(body?.decision, 40);
+  if (!decision) throw new Error("請選擇決定");
+  if (options.length && !options.includes(decision)) throw new Error("選項不正確");
+  return { decision, note: clean(body.note, 500) };
+}
+
+// ---------- 影片／圖片（R2，支援影片拖拉需要的 Range） ----------
+async function serveMedia(request, env, key) {
+  if (!/^projects\/[\w\-一-鿿]+\/[\w.\-一-鿿]+$/.test(key)) return json({ error: "路徑不正確" }, 400);
+  const range = request.headers.get("range");
+  let opts = {};
+  if (range) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (m) {
+      const start = m[1] ? Number(m[1]) : undefined;
+      const end = m[2] ? Number(m[2]) : undefined;
+      if (start !== undefined) opts.range = end !== undefined ? { offset: start, length: end - start + 1 } : { offset: start };
+      else if (end !== undefined) opts.range = { suffix: end };
+    }
+  }
+  const obj = await env.MEDIA.get(key, opts);
+  if (!obj) return json({ error: "找不到檔案" }, 404);
+  const h = new Headers();
+  obj.writeHttpMetadata(h);
+  h.set("accept-ranges", "bytes");
+  h.set("cache-control", "private, max-age=3600");
+  h.set("etag", obj.httpEtag);
+  if (opts.range && obj.range) {
+    const off = obj.range.offset ?? obj.size - obj.range.length;
+    const len = obj.range.length ?? obj.size - off;
+    h.set("content-range", `bytes ${off}-${off + len - 1}/${obj.size}`);
+    h.set("content-length", String(len));
+    return new Response(obj.body, { status: 206, headers: h });
+  }
+  h.set("content-length", String(obj.size));
+  return new Response(obj.body, { headers: h });
+}
+
+// ---------- 主程式 ----------
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/manifest.webmanifest") {
+      return new Response(
+        JSON.stringify({ name: "AI 影片工作室", short_name: "工作室", start_url: "/", display: "standalone", background_color: "#15191b", theme_color: "#15191b", lang: "zh-Hant" }),
+        { headers: { "content-type": "application/manifest+json" } }
+      );
+    }
+    const auth = await verifyAccess(request, env);
+    if (!auth.ok) {
+      if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/media/")) return json({ error: auth.reason }, 401);
+      return new Response(PAGE.replace("__MSG__", auth.reason).replace("__EMAIL__", ""), {
+        status: 401,
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+    const p = url.pathname;
+    try {
+      if ((p === "/" || p === "/index.html") && request.method === "GET") {
+        return new Response(PAGE.replace("__MSG__", "").replace("__EMAIL__", auth.email), {
+          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+      if (p.startsWith("/media/") && request.method === "GET") return serveMedia(request, env, decodeURIComponent(p.slice(7)));
+
+      if (p === "/api/overview" && request.method === "GET") {
+        const projects = (await env.DB.prepare("SELECT id,series,title,stage,status,credits,updated_at FROM projects ORDER BY updated_at DESC LIMIT 100").all()).results;
+        const pending = (
+          await env.DB.prepare(
+            "SELECT e.id,e.project_id,e.kind,e.message,e.at,p.title FROM events e JOIN projects p ON p.id=e.project_id WHERE e.needs_decision=1 AND e.decision IS NULL ORDER BY e.id"
+          ).all()
+        ).results;
+        return json({ email: auth.email, stages: STAGES, projects, pending });
+      }
+      const mProj = /^\/api\/projects\/([\w\-]+)$/.exec(p);
+      if (mProj && request.method === "GET") {
+        const project = await env.DB.prepare("SELECT * FROM projects WHERE id=?").bind(mProj[1]).first();
+        if (!project) return json({ error: "找不到專案" }, 404);
+        const events = (await env.DB.prepare("SELECT * FROM events WHERE project_id=? ORDER BY id DESC LIMIT 200").bind(mProj[1]).all()).results;
+        return json({ project, events, stages: STAGES });
+      }
+      if (p === "/api/requests" && request.method === "POST") {
+        if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "格式錯誤" }, 415);
+        let r;
+        try {
+          r = buildRequest(await request.json(), auth.email);
+        } catch (e) {
+          return json({ error: e.message }, 400);
+        }
+        const t = nowIso();
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO projects (id,series,title,stage,status,request_json,created_by,created_at,updated_at) VALUES (?,?,?,0,'待接單',?,?,?,?)").bind(
+            r.id, r.req.series, r.req.title, JSON.stringify(r.req), auth.email, t, t
+          ),
+          env.DB.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message) VALUES (?,?,?,0,'需求',?)").bind(r.id, t, "老闆", `交付新工作：${r.req.title}`),
+        ]);
+        return json({ ok: true, id: r.id });
+      }
+      const mDec = /^\/api\/events\/(\d+)\/decision$/.exec(p);
+      if (mDec && request.method === "POST") {
+        if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "格式錯誤" }, 415);
+        const ev = await env.DB.prepare("SELECT * FROM events WHERE id=?").bind(Number(mDec[1])).first();
+        if (!ev || !ev.needs_decision) return json({ error: "這一項不需要決定" }, 404);
+        if (ev.decision) return json({ error: "這一項已經決定過了" }, 409);
+        let d;
+        try {
+          d = buildDecision(await request.json(), ev);
+        } catch (e) {
+          return json({ error: e.message }, 400);
+        }
+        const t = nowIso();
+        const res = await env.DB.prepare("UPDATE events SET decision=?,decision_note=?,decided_by=?,decided_at=? WHERE id=? AND decision IS NULL")
+          .bind(d.decision, d.note, auth.email, t, ev.id)
+          .run();
+        if (!res.meta.changes) return json({ error: "這一項已經決定過了" }, 409);
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message) VALUES (?,?,?,?,'決定',?)").bind(
+            ev.project_id, t, "老闆", ev.stage, `${ev.kind}：${d.decision}${d.note ? "（" + d.note + "）" : ""}`
+          ),
+          env.DB.prepare("UPDATE projects SET status='進行中',updated_at=? WHERE id=?").bind(t, ev.project_id),
+        ]);
+        return json({ ok: true });
+      }
+      return json({ error: "找不到" }, 404);
+    } catch (e) {
+      return json({ error: "伺服器錯誤：" + (e.message || "未知") }, 500);
+    }
+  },
+};
