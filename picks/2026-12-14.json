@@ -1,6 +1,6 @@
 {
  "date": "2026-12-14",
- "generatedAt": "2026-12-14T05:41:50.126Z",
+ "generatedAt": "2026-12-14T05:44:04.094Z",
  "shortBan": true,
  "us": {
   "available": false
@@ -18,13 +18,13 @@
     "side": "short",
     "when": "反彈到 58.30（壓力位）過不去、出現黑 K 時先賣",
     "entry": 58.3,
-    "stop": 59.1,
-    "t1": 57.2,
+    "stop": 59,
+    "t1": 57.1,
     "t2": 55.9,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.37
+    "rr": 1.71
    },
    "estOpen": null,
    "reasons": [
@@ -33,34 +33,6 @@
     "20 日均成交 42.7 億"
    ],
    "atr": 2.44
-  },
-  {
-   "code": "2887",
-   "name": "台新新光金",
-   "market": "上市",
-   "kind": "daytrade",
-   "cheap": false,
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 30.65（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 30.65,
-    "stop": 31.05,
-    "t1": 30,
-    "t2": 29.3,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.62
-   },
-   "estOpen": null,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 4.5%",
-    "20 日均成交 26.7 億"
-   ],
-   "atr": 1.36
   },
   {
    "code": "2886",
@@ -72,11 +44,11 @@
     "id": "dt4",
     "label": "做空・反彈遇壓",
     "side": "short",
-    "when": "反彈到 47.95（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 47.95,
-    "stop": 48.6,
-    "t1": 46.95,
-    "t2": 45.95,
+    "when": "反彈到 47.80（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 47.8,
+    "stop": 48.45,
+    "t1": 46.8,
+    "t2": 45.75,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
@@ -89,6 +61,34 @@
     "20 日均成交 26.3 億"
    ],
    "atr": 2.05
+  },
+  {
+   "code": "2887",
+   "name": "台新新光金",
+   "market": "上市",
+   "kind": "daytrade",
+   "cheap": false,
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 30.55（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 30.55,
+    "stop": 31,
+    "t1": 29.9,
+    "t2": 29.25,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.44
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 4.5%",
+    "20 日均成交 26.7 億"
+   ],
+   "atr": 1.36
   },
   {
    "code": "2890",
@@ -158,19 +158,19 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "拉回到 10 日線附近 38.45 不破時分批買進",
-    "entry": 38.45,
-    "stop": 35.35,
-    "t1": 44.6,
-    "t2": 47.65,
+    "when": "拉回到 10 日線附近 38.50 不破時分批買進",
+    "entry": 38.5,
+    "stop": 35.4,
+    "t1": 44.65,
+    "t2": 47.75,
     "valid": true,
     "rr": 1.98
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 +0.3 個 ATR",
-    "RSI 65"
+    "距 10 日線 +0.4 個 ATR",
+    "RSI 66"
    ],
    "atr": 4.32
   },
@@ -218,7 +218,7 @@
     "entry": 386,
     "stop": 359,
     "t1": 440,
-    "t2": 467,
+    "t2": 467.5,
     "valid": true,
     "rr": 2
    },
@@ -259,8 +259,8 @@
    "atr": 10.64
   },
   {
-   "code": "1216",
-   "name": "統一",
+   "code": "3661",
+   "name": "世芯-KY",
    "market": "上市",
    "kind": "swing",
    "cheap": false,
@@ -270,18 +270,46 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "拉回到 10 日線附近 77.30 不破時分批買進",
-    "entry": 77.3,
-    "stop": 75.1,
-    "t1": 81.7,
-    "t2": 84,
+    "when": "目前在 10 日線（4,081.50）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "entry": 4025,
+    "stop": 3700,
+    "t1": 4665,
+    "t2": 4990,
     "valid": true,
-    "rr": 2
+    "rr": 1.97
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 +0.7 個 ATR",
+    "距 10 日線 -0.2 個 ATR",
+    "RSI 52"
+   ],
+   "atr": 347.86
+  },
+  {
+   "code": "1216",
+   "name": "統一",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 77.30 不破時分批買進",
+    "entry": 77.3,
+    "stop": 75.1,
+    "t1": 81.8,
+    "t2": 84,
+    "valid": true,
+    "rr": 2.05
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.8 個 ATR",
     "RSI 57"
    ],
    "atr": 2.03

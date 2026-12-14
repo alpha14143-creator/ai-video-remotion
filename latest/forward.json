@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T05:43:15.884Z",
+ "generatedAt": "2026-12-14T05:45:36.650Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -16,9 +16,9 @@
   "riskAmt": 1500
  },
  "money": {
-  "realized": -2241,
-  "unrealized": -310,
-  "equity": 97449,
+  "realized": -2397,
+  "unrealized": -274,
+  "equity": 97329,
   "skipped": 6,
   "holding": 4,
   "cashUsed": 75248
@@ -32,11 +32,11 @@
    "n": 3,
    "fillRate": 33,
    "winRate": 33.3,
-   "avgWinR": 1.24,
-   "avgLossR": -0.82,
-   "expR": -0.133,
-   "expRet": -0.55,
-   "pf": 0.76
+   "avgWinR": 1.17,
+   "avgLossR": -0.68,
+   "expR": -0.063,
+   "expRet": -0.433,
+   "pf": 0.86
   },
   "swing": {
    "signals": 1,
@@ -44,21 +44,21 @@
    "fillRate": 100,
    "winRate": 0,
    "avgWinR": null,
-   "avgLossR": -1.18,
-   "expR": -1.18,
-   "expRet": -9.53,
+   "avgLossR": -1.2,
+   "expR": -1.2,
+   "expRet": -9.69,
    "pf": 0,
    "hold": 1
   },
   "swingOpen": {
    "n": 9,
-   "R": 2.71
+   "R": 2.76
   },
-  "totalR": -1.58
+  "totalR": -1.39
  },
  "backtest": {
-  "daytradeExpR": -0.059,
-  "daytradeWin": 47.2,
+  "daytradeExpR": -0.061,
+  "daytradeWin": 46.6,
   "swingExpR": 0.137,
   "swingWin": 47
  },
@@ -80,8 +80,8 @@
      "t1": 78.9,
      "t2": 80,
      "status": "filled",
-     "R": 1.24,
-     "ret": 1.12,
+     "R": 1.17,
+     "ret": 1.05,
      "reason": "t1",
      "hold": null,
      "fill": 77.9,
@@ -91,7 +91,7 @@
        "w": 0.5
       },
       {
-       "px": 79,
+       "px": 78.9,
        "w": 0.5
       }
      ],
@@ -134,14 +134,14 @@
      "t1": 46.2,
      "t2": 45,
      "status": "filled",
-     "R": -0.51,
-     "ret": -0.76,
+     "R": -0.23,
+     "ret": -0.34,
      "reason": "close",
      "hold": null,
      "fill": 47.35,
      "exits": [
       {
-       "px": 47.6,
+       "px": 47.4,
        "w": 1
       }
      ],
@@ -155,17 +155,17 @@
       "stop": 46.79999923706055,
       "exits": [
        {
-        "px": 47.6,
+        "px": 47.4,
         "w": 1
        }
       ],
-      "R": -0.01,
+      "R": -0.3,
       "reason": "close",
       "H": 47.5,
       "L": 46.8,
       "entryIdx": 8,
       "qty": 1000,
-      "pnl": -7,
+      "pnl": -207,
       "skip": null
      },
      "qty": null,
@@ -249,17 +249,17 @@
         "w": 0.5
        },
        {
-        "px": 36.9,
+        "px": 37.05,
         "w": 0.5
        }
       ],
-      "R": 0.73,
+      "R": 0.88,
       "reason": "t1",
       "H": 36.5,
       "L": 36,
       "entryIdx": 8,
       "qty": 1000,
-      "pnl": 367,
+      "pnl": 442,
       "skip": null
      },
      "qty": null,
@@ -304,13 +304,13 @@
      "t1": 43.65,
      "t2": 46.65,
      "status": "open",
-     "R": 0.75,
-     "ret": 6.11,
+     "R": 0.84,
+     "ret": 6.77,
      "reason": "open",
      "hold": 0,
      "fill": 37.65,
      "exits": [],
-     "lastClose": 40.1,
+     "lastClose": 40.35,
      "fillDate": "2026-12-14",
      "exitDate": null,
      "orb": null,
@@ -408,13 +408,13 @@
      "t1": 180,
      "t2": 192.5,
      "status": "open",
-     "R": -0.57,
-     "ret": -4.55,
+     "R": -0.61,
+     "ret": -4.87,
      "reason": "open",
      "hold": 0,
      "fill": 155.5,
      "exits": [],
-     "lastClose": 149,
+     "lastClose": 148.5,
      "fillDate": "2026-12-14",
      "exitDate": null,
      "orb": null,
@@ -434,13 +434,13 @@
      "t1": 82,
      "t2": 87.6,
      "status": "open",
-     "R": 0.25,
-     "ret": 2.02,
+     "R": 0.22,
+     "ret": 1.73,
      "reason": "open",
      "hold": 0,
      "fill": 70.7,
      "exits": [],
-     "lastClose": 72.4,
+     "lastClose": 72.2,
      "fillDate": "2026-12-14",
      "exitDate": null,
      "orb": null,
@@ -786,14 +786,14 @@
      "t1": 72.5,
      "t2": 77.5,
      "status": "filled",
-     "R": -1.18,
-     "ret": -9.53,
+     "R": -1.2,
+     "ret": -9.69,
      "reason": "stop",
      "hold": 1,
      "fill": 62.1,
      "exits": [
       {
-       "px": 56.4,
+       "px": 56.3,
        "w": 1
       }
      ],
@@ -802,7 +802,7 @@
      "exitDate": "2026-12-14",
      "orb": null,
      "qty": 310,
-     "pnl": -1832,
+     "pnl": -1863,
      "skip": null
     },
     {
@@ -817,18 +817,18 @@
      "t1": 81.6,
      "t2": 87.3,
      "status": "open",
-     "R": 0.3,
-     "ret": 2.45,
+     "R": 0.27,
+     "ret": 2.17,
      "reason": "open",
      "hold": 1,
      "fill": 70.4,
      "exits": [],
-     "lastClose": 72.4,
+     "lastClose": 72.2,
      "fillDate": "2026-12-11",
      "exitDate": null,
      "orb": null,
      "qty": 251,
-     "pnl": 434,
+     "pnl": 384,
      "skip": null
     },
     {
@@ -895,18 +895,18 @@
      "t1": 36.05,
      "t2": 38.55,
      "status": "open",
-     "R": 0.01,
-     "ret": 0.1,
+     "R": 0.07,
+     "ret": 0.58,
      "reason": "open",
      "hold": 1,
      "fill": 31.1,
      "exits": [],
-     "lastClose": 31.25,
+     "lastClose": 31.4,
      "fillDate": "2026-12-11",
      "exitDate": null,
      "orb": null,
      "qty": 572,
-     "pnl": 19,
+     "pnl": 105,
      "skip": null
     },
     {
@@ -941,7 +941,7 @@
  "pending": [
   {
    "dataDate": "2026-12-14",
-   "n": 10
+   "n": 11
   }
  ]
 }
