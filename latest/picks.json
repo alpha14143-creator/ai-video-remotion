@@ -1,6 +1,6 @@
 {
  "date": "2026-12-14",
- "generatedAt": "2026-12-14T11:00:42.102Z",
+ "generatedAt": "2026-12-14T14:12:17.110Z",
  "market": {
   "close": 37028.17,
   "chg": 0.58,
@@ -49,7 +49,7 @@
     "chg": 2.07
    }
   ],
-  "fx": 33.07,
+  "fx": 33.03,
   "twDate": "2026-12-14",
   "window": 60,
   "models": [
@@ -92,7 +92,7 @@
   ],
   "available": false,
   "reason": "美股 2026-12-14 的交易還沒收盤，早上 7:40 更新後才有預測",
-  "adrPremium": 6.8
+  "adrPremium": 6.7
  },
  "shortBan": true,
  "candidates": {
