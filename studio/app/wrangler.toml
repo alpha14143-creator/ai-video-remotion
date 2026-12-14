@@ -15,7 +15,7 @@ binding = "MEDIA"
 bucket_name = "xmoto-studio-media"
 
 [vars]
-# 沿用 xmoto-admin 的 Cloudflare Access（Email 驗證碼登入）
+# Cloudflare Access 應用程式「studio」（Email 驗證碼登入，原則：工作室成員）
 TEAM_DOMAIN = "still-boat-3706.cloudflareaccess.com"
-POLICY_AUD = "9496f0391f02844330c5e58c4e8a06dadb5a4a7e3422480e702ca0f7467f2b48"
+POLICY_AUD = "2cac7d7422bcce3acbf02019b85fd5bdeb033ac611310a6593efdc8869089238"
 # ALLOWED_EMAILS（可登入的 Email，逗號分隔）設為 Worker 機密：wrangler secret put ALLOWED_EMAILS
