@@ -1,6 +1,6 @@
 {
  "date": "2026-12-15",
- "generatedAt": "2026-12-15T05:58:28.773Z",
+ "generatedAt": "2026-12-15T06:03:54.885Z",
  "shortBan": true,
  "us": {
   "available": false
@@ -102,13 +102,13 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "收盤站上 20 日高點 67.40 時買進",
-    "entry": 67.5,
+    "when": "收盤站上 20 日高點 67.50 時買進",
+    "entry": 67.6,
     "stop": 62.1,
-    "t1": 78.3,
-    "t2": 83.7,
+    "t1": 78.4,
+    "t2": 83.8,
     "valid": true,
-    "rr": 2
+    "rr": 1.96
    },
    "estOpen": null,
    "reasons": [
