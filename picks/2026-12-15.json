@@ -1,6 +1,6 @@
 {
  "date": "2026-12-15",
- "generatedAt": "2026-12-15T05:37:47.332Z",
+ "generatedAt": "2026-12-15T05:41:20.173Z",
  "shortBan": true,
  "us": {
   "available": false
@@ -16,11 +16,11 @@
     "id": "dt4",
     "label": "做空・反彈遇壓",
     "side": "short",
-    "when": "反彈到 47.95（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 47.95,
-    "stop": 48.5,
-    "t1": 47.1,
-    "t2": 46.2,
+    "when": "反彈到 47.85（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 47.85,
+    "stop": 48.4,
+    "t1": 47,
+    "t2": 46.15,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
@@ -44,11 +44,11 @@
     "id": "dt4",
     "label": "做空・反彈遇壓",
     "side": "short",
-    "when": "反彈到 94.50（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 94.5,
-    "stop": 95.3,
-    "t1": 93.4,
-    "t2": 92.2,
+    "when": "反彈到 94.30（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 94.3,
+    "stop": 95.1,
+    "t1": 93.2,
+    "t2": 92,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
@@ -72,15 +72,15 @@
     "id": "dt4",
     "label": "做空・反彈遇壓",
     "side": "short",
-    "when": "反彈到 56.60（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 56.6,
+    "when": "反彈到 56.70（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 56.7,
     "stop": 57.2,
-    "t1": 55.9,
-    "t2": 55.1,
+    "t1": 56,
+    "t2": 55.2,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.17
+    "rr": 1.4
    },
    "estOpen": null,
    "reasons": [
@@ -113,7 +113,7 @@
    "estOpen": null,
    "reasons": [
     "帶量突破 20 日高點",
-    "成交量為均量 5.1 倍",
+    "成交量為均量 5.2 倍",
     "RSI 71"
    ],
    "atr": 11.29
@@ -130,13 +130,13 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "收盤站上 20 日高點 67.50 時買進",
-    "entry": 67.6,
+    "when": "收盤站上 20 日高點 67.40 時買進",
+    "entry": 67.5,
     "stop": 62.1,
-    "t1": 78.4,
-    "t2": 83.8,
+    "t1": 78.3,
+    "t2": 83.7,
     "valid": true,
-    "rr": 1.96
+    "rr": 2
    },
    "estOpen": null,
    "reasons": [
@@ -145,34 +145,6 @@
     "RSI 70"
    ],
    "atr": 5.4
-  },
-  {
-   "code": "7765",
-   "name": "中華資安",
-   "market": "上市",
-   "kind": "swing",
-   "cheap": false,
-   "plan": {
-    "id": "sw2",
-    "label": "做多・突破買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "收盤站上 20 日高點 495.50 時買進",
-    "entry": 496,
-    "stop": 456,
-    "t1": 575,
-    "t2": 615,
-    "valid": true,
-    "rr": 1.98
-   },
-   "estOpen": null,
-   "reasons": [
-    "帶量突破 20 日高點",
-    "成交量為均量 2.6 倍",
-    "RSI 75"
-   ],
-   "atr": 40.68
   },
   {
    "code": "7767",
@@ -242,19 +214,19 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "目前在 10 日線（83.31）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 82.2,
-    "stop": 75.6,
-    "t1": 95.3,
-    "t2": 101.5,
+    "when": "目前在 10 日線（83.23）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "entry": 81.4,
+    "stop": 74.8,
+    "t1": 94.4,
+    "t2": 100.5,
     "valid": true,
-    "rr": 1.98
+    "rr": 1.97
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.2 個 ATR",
-    "RSI 66"
+    "RSI 65"
    ],
    "atr": 7.39
   },
@@ -274,7 +246,7 @@
     "entry": 63.3,
     "stop": 58.4,
     "t1": 73,
-    "t2": 77.9,
+    "t2": 77.8,
     "valid": true,
     "rr": 1.98
    },
@@ -291,7 +263,7 @@
    "name": "統一",
    "market": "上市",
    "kind": "swing",
-   "cheap": true,
+   "cheap": false,
    "plan": {
     "id": "sw1",
     "label": "做多・拉回買",
