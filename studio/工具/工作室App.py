@@ -185,6 +185,8 @@ def cmd_report(b, a) -> dict:
     opts = a.選項 or []
     need = 1 if opts else 0
     status = a.狀態 or ("等你決定" if need else ("完成" if stage == 8 else "進行中"))
+    if p.get("status") == "完成" and not need and status in ("等待中", "進行中"):
+        status, stage = "完成", 8  # 老闆已驗收通過，結案後的回報不要把狀態改回等待中
     if status not in STATUSES:
         raise SystemExit(f"狀態要是：{'、'.join(STATUSES)}")
     t = now_iso()

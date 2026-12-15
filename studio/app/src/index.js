@@ -194,6 +194,11 @@ export async function wakeDirector(env, now = new Date(), opts = {}) {
   return { fired: result === "ok", reason: result, keys };
 }
 
+// 老闆在「驗收」選了通過（驗收通過、通過交件…）＝整個專案完成
+export function isFinalPass(kind, decision) {
+  return kind === "驗收" && /通過/.test(decision || "") && !/不通過|未通過/.test(decision || "");
+}
+
 export async function notifyPending(env) {
   if (!env.EMAIL) return { sent: 0, reason: "沒有寄信設定" };
   const rows = (await env.DB.prepare(
@@ -336,7 +341,9 @@ export default {
           env.DB.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message) VALUES (?,?,?,?,'決定',?)").bind(
             ev.project_id, t, "老闆", ev.stage, `${ev.kind}：${d.decision}${d.note ? "（" + d.note + "）" : ""}`
           ),
-          env.DB.prepare("UPDATE projects SET status='等總監處理',updated_at=? WHERE id=?").bind(t, ev.project_id),
+          isFinalPass(ev.kind, d.decision)
+            ? env.DB.prepare("UPDATE projects SET status='完成',stage=8,updated_at=? WHERE id=?").bind(t, ev.project_id)
+            : env.DB.prepare("UPDATE projects SET status='等總監處理',updated_at=? WHERE id=?").bind(t, ev.project_id),
         ]);
         return json({ ok: true });
       }

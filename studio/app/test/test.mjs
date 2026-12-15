@@ -123,6 +123,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assert.equal(pd.data.project.status, "等總監處理"); assert.equal(pd.data.events[0].kind, "決定"); ok("專案狀態變成「等總監處理」（還沒有人在做），紀錄多一筆「決定」");
   assert.equal((await call(env, `/api/events/1/decision`, { method: "POST", body: { decision: "好" } })).status, 404); ok("不需要決定的項目 → 拒絕");
 
+  // 驗收通過 → 專案「完成」
+  for (const [opt, want] of [["驗收通過", "完成"], ["要修改", "等總監處理"]]) {
+    db.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,options_json,needs_decision) VALUES (?,?,?,?,?,?,?,1)")
+      .run(pid, new Date().toISOString(), "總監", 6, "驗收", "請驗收", JSON.stringify(["驗收通過", "要修改"]));
+    const vid = db.prepare("SELECT max(id) m FROM events").get().m;
+    assert.equal((await call(env, `/api/events/${vid}/decision`, { method: "POST", body: { decision: opt } })).status, 200);
+    const pr = db.prepare("SELECT status,stage FROM projects WHERE id=?").get(pid);
+    assert.equal(pr.status, want); if (want === "完成") assert.equal(pr.stage, 8);
+    ok(`驗收選「${opt}」→ 專案狀態「${want}」`);
+  }
+  db.prepare("UPDATE projects SET stage=3,status='等總監處理' WHERE id=?").run(pid);
+
   // 影片／圖片
   await env.MEDIA.put(`projects/${pid}/成品.mp4`, Buffer.from("0123456789"), { httpMetadata: { contentType: "video/mp4" } });
   const full = await call(env, `/media/projects/${pid}/${encodeURIComponent("成品.mp4")}`);
