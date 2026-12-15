@@ -1,9 +1,10 @@
 {
  "date": "2026-12-14",
- "generatedAt": "2026-12-14T14:12:17.110Z",
+ "generatedAt": "2026-12-15T01:01:32.708Z",
  "shortBan": true,
  "us": {
-  "available": false
+  "available": true,
+  "predGap": -0.62
  },
  "picks": [
   {
@@ -26,7 +27,7 @@
     "valid": true,
     "rr": 1.5
    },
-   "estOpen": null,
+   "estOpen": 57,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.3%",
@@ -54,7 +55,7 @@
     "valid": true,
     "rr": 1.62
    },
-   "estOpen": null,
+   "estOpen": 30,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.5%",
@@ -82,7 +83,7 @@
     "valid": true,
     "rr": 1.54
    },
-   "estOpen": null,
+   "estOpen": 36.65,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 5.5%",
@@ -110,7 +111,7 @@
     "valid": true,
     "rr": 1.5
    },
-   "estOpen": null,
+   "estOpen": 41.65,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 5.3%",
@@ -138,7 +139,7 @@
     "valid": true,
     "rr": 1.43
    },
-   "estOpen": null,
+   "estOpen": 78.4,
    "reasons": [
     "多頭趨勢，月線向上",
     "每日波動 2.6%",
@@ -166,7 +167,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": null,
+   "estOpen": 39.65,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
@@ -194,7 +195,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": null,
+   "estOpen": 494,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.4 個 ATR",
@@ -222,7 +223,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": null,
+   "estOpen": 393,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.5 個 ATR",
@@ -250,7 +251,7 @@
     "valid": true,
     "rr": 1.86
    },
-   "estOpen": null,
+   "estOpen": 132,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.8 個 ATR",
@@ -278,13 +279,41 @@
     "valid": true,
     "rr": 1.88
    },
-   "estOpen": null,
+   "estOpen": 168.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +1.0 個 ATR",
     "RSI 59"
    ],
    "atr": 4.21
+  },
+  {
+   "code": "2453",
+   "name": "凌群",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 63.40 不破時分批買進",
+    "entry": 63.4,
+    "stop": 58.4,
+    "t1": 73.3,
+    "t2": 78.2,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": 63.3,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.1 個 ATR",
+    "RSI 59"
+   ],
+   "atr": 4.48
   }
  ]
 }
