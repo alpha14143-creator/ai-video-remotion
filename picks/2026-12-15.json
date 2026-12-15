@@ -1,6 +1,6 @@
 {
  "date": "2026-12-15",
- "generatedAt": "2026-12-15T05:47:59.256Z",
+ "generatedAt": "2026-12-15T05:52:11.660Z",
  "shortBan": true,
  "us": {
   "available": false
@@ -30,37 +30,9 @@
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 2.5%",
-    "20 日均成交 23.7 億"
+    "20 日均成交 23.9 億"
    ],
    "atr": 2.35
-  },
-  {
-   "code": "2027",
-   "name": "大成鋼",
-   "market": "上市",
-   "kind": "daytrade",
-   "cheap": false,
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 44.65（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 44.65,
-    "stop": 45.05,
-    "t1": 44,
-    "t2": 43.3,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.63
-   },
-   "estOpen": null,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 3.0%",
-    "20 日均成交 7.5 億"
-   ],
-   "atr": 1.34
   },
   {
    "code": "2609",
@@ -72,15 +44,15 @@
     "id": "dt4",
     "label": "做空・反彈遇壓",
     "side": "short",
-    "when": "反彈到 56.70（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 56.7,
-    "stop": 57.2,
-    "t1": 56,
-    "t2": 55.2,
+    "when": "反彈到 56.80（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 56.8,
+    "stop": 57.4,
+    "t1": 56.1,
+    "t2": 55.3,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.4
+    "rr": 1.17
    },
    "estOpen": null,
    "reasons": [
@@ -130,13 +102,13 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "收盤站上 20 日高點 67.40 時買進",
-    "entry": 67.5,
+    "when": "收盤站上 20 日高點 67.50 時買進",
+    "entry": 67.6,
     "stop": 62.1,
-    "t1": 78.3,
-    "t2": 83.7,
+    "t1": 78.4,
+    "t2": 83.8,
     "valid": true,
-    "rr": 2
+    "rr": 1.96
    },
    "estOpen": null,
    "reasons": [
@@ -145,6 +117,34 @@
     "RSI 70"
    ],
    "atr": 5.4
+  },
+  {
+   "code": "7765",
+   "name": "中華資安",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 495.50 時買進",
+    "entry": 496,
+    "stop": 456,
+    "t1": 575,
+    "t2": 615,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 2.7 倍",
+    "RSI 75"
+   ],
+   "atr": 40.68
   },
   {
    "code": "7767",
@@ -186,18 +186,18 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "目前在 10 日線（38.86）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "when": "拉回到 10 日線附近 38.85 不破時分批買進",
     "entry": 38.85,
-    "stop": 35.7,
+    "stop": 35.75,
     "t1": 45.05,
     "t2": 48.15,
     "valid": true,
-    "rr": 1.97
+    "rr": 2
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 -0.0 個 ATR",
+    "距 10 日線 +0.0 個 ATR",
     "RSI 60"
    ],
    "atr": 4.2
@@ -214,10 +214,10 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "目前在 10 日線（83.29）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 82,
-    "stop": 75.4,
-    "t1": 95.1,
+    "when": "目前在 10 日線（83.28）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "entry": 81.9,
+    "stop": 75.3,
+    "t1": 95,
     "t2": 101.5,
     "valid": true,
     "rr": 1.98
@@ -229,34 +229,6 @@
     "RSI 66"
    ],
    "atr": 7.39
-  },
-  {
-   "code": "2453",
-   "name": "凌群",
-   "market": "上市",
-   "kind": "swing",
-   "cheap": false,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "拉回到 10 日線附近 63.30 不破時分批買進",
-    "entry": 63.3,
-    "stop": 58.4,
-    "t1": 72.9,
-    "t2": 77.8,
-    "valid": true,
-    "rr": 1.96
-   },
-   "estOpen": null,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 +0.1 個 ATR",
-    "RSI 62"
-   ],
-   "atr": 4.37
   },
   {
    "code": "3661",
@@ -272,19 +244,47 @@
     "rec": "good",
     "when": "拉回到 10 日線附近 4,070.00 不破時分批買進",
     "entry": 4070,
-    "stop": 3745,
+    "stop": 3740,
     "t1": 4720,
     "t2": 5045,
+    "valid": true,
+    "rr": 1.97
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.1 個 ATR",
+    "RSI 59"
+   ],
+   "atr": 334.64
+  },
+  {
+   "code": "2453",
+   "name": "凌群",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 63.20 不破時分批買進",
+    "entry": 63.2,
+    "stop": 58.4,
+    "t1": 72.8,
+    "t2": 77.6,
     "valid": true,
     "rr": 2
    },
    "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 +0.1 個 ATR",
-    "RSI 60"
+    "距 10 日線 +0.0 個 ATR",
+    "RSI 61"
    ],
-   "atr": 334.64
+   "atr": 4.37
   },
   {
    "code": "1216",
@@ -302,7 +302,7 @@
     "entry": 77.4,
     "stop": 75.1,
     "t1": 81.9,
-    "t2": 84.2,
+    "t2": 84.1,
     "valid": true,
     "rr": 1.96
    },
@@ -310,7 +310,7 @@
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.6 個 ATR",
-    "RSI 49"
+    "RSI 48"
    ],
    "atr": 1.81
   }
