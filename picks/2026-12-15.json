@@ -1,10 +1,9 @@
 {
  "date": "2026-12-15",
- "generatedAt": "2026-12-15T05:35:26.104Z",
+ "generatedAt": "2026-12-15T05:37:47.332Z",
  "shortBan": true,
  "us": {
-  "available": true,
-  "predGap": -0.62
+  "available": false
  },
  "picks": [
   {
@@ -21,13 +20,13 @@
     "entry": 47.95,
     "stop": 48.5,
     "t1": 47.1,
-    "t2": 46.25,
+    "t2": 46.2,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
     "rr": 1.55
    },
-   "estOpen": 47.2,
+   "estOpen": null,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 3.7%",
@@ -47,15 +46,15 @@
     "side": "short",
     "when": "反彈到 94.50（壓力位）過不去、出現黑 K 時先賣",
     "entry": 94.5,
-    "stop": 95.2,
-    "t1": 93.3,
+    "stop": 95.3,
+    "t1": 93.4,
     "t2": 92.2,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.71
+    "rr": 1.37
    },
-   "estOpen": 93.6,
+   "estOpen": null,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 2.5%",
@@ -83,11 +82,11 @@
     "valid": true,
     "rr": 1.17
    },
-   "estOpen": 56,
+   "estOpen": null,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 2.8%",
-    "20 日均成交 7.4 億"
+    "20 日均成交 7.5 億"
    ],
    "atr": 1.57
   },
@@ -111,7 +110,7 @@
     "valid": true,
     "rr": 1.92
    },
-   "estOpen": 143.5,
+   "estOpen": null,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 5.1 倍",
@@ -131,15 +130,15 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "收盤站上 20 日高點 67.40 時買進",
-    "entry": 67.5,
+    "when": "收盤站上 20 日高點 67.50 時買進",
+    "entry": 67.6,
     "stop": 62.1,
-    "t1": 78.3,
-    "t2": 83.7,
+    "t1": 78.4,
+    "t2": 83.8,
     "valid": true,
-    "rr": 2
+    "rr": 1.96
    },
-   "estOpen": 67.4,
+   "estOpen": null,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 2.8 倍",
@@ -167,11 +166,11 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 471.5,
+   "estOpen": null,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 2.6 倍",
-    "RSI 76"
+    "RSI 75"
    ],
    "atr": 40.68
   },
@@ -195,7 +194,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": 82.7,
+   "estOpen": null,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 2.0 倍",
@@ -215,15 +214,15 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "目前在 10 日線（38.85）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 38.8,
+    "when": "目前在 10 日線（38.84）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "entry": 38.75,
     "stop": 35.65,
-    "t1": 45,
-    "t2": 48.1,
+    "t1": 44.95,
+    "t2": 48.05,
     "valid": true,
-    "rr": 1.97
+    "rr": 2
    },
-   "estOpen": 38.75,
+   "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.0 個 ATR",
@@ -243,15 +242,15 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "目前在 10 日線（83.26）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 81.7,
-    "stop": 75.1,
-    "t1": 94.7,
-    "t2": 101,
+    "when": "目前在 10 日線（83.31）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "entry": 82.2,
+    "stop": 75.6,
+    "t1": 95.3,
+    "t2": 101.5,
     "valid": true,
-    "rr": 1.97
+    "rr": 1.98
    },
-   "estOpen": 81.1,
+   "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.2 個 ATR",
@@ -274,12 +273,12 @@
     "when": "拉回到 10 日線附近 63.30 不破時分批買進",
     "entry": 63.3,
     "stop": 58.4,
-    "t1": 73.1,
-    "t2": 78,
+    "t1": 73,
+    "t2": 77.9,
     "valid": true,
-    "rr": 2
+    "rr": 1.98
    },
-   "estOpen": 64.1,
+   "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
@@ -307,7 +306,7 @@
     "valid": true,
     "rr": 1.91
    },
-   "estOpen": 78.2,
+   "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.5 個 ATR",
