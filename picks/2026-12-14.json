@@ -1,10 +1,10 @@
 {
  "date": "2026-12-14",
- "generatedAt": "2026-12-15T05:28:32.754Z",
+ "generatedAt": "2026-12-15T16:49:38.361Z",
  "shortBan": true,
  "us": {
   "available": true,
-  "predGap": -0.62
+  "predGap": -0.67
  },
  "picks": [
   {
@@ -139,7 +139,7 @@
     "valid": true,
     "rr": 1.43
    },
-   "estOpen": 78.4,
+   "estOpen": 78.3,
    "reasons": [
     "多頭趨勢，月線向上",
     "每日波動 2.6%",
@@ -167,7 +167,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 39.65,
+   "estOpen": 39.6,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
@@ -195,7 +195,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 494,
+   "estOpen": 493.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.4 個 ATR",
@@ -223,7 +223,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": 393,
+   "estOpen": 392.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.5 個 ATR",
