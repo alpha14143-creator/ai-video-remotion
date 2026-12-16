@@ -1,14 +1,14 @@
 {
  "date": "2026-12-16",
- "generatedAt": "2026-12-16T05:59:56.862Z",
+ "generatedAt": "2026-12-16T10:14:39.834Z",
  "market": {
   "close": 36866.52,
-  "chg": 2.12,
+  "chg": -0.44,
   "trend": "空頭（收盤 < 月線 < 季線，月線向下）",
   "date": "2026-12-16",
-  "up": 213,
-  "down": 79,
-  "upTrendPct": 12,
+  "up": 226,
+  "down": 66,
+  "upTrendPct": 11,
   "universe": 299
  },
  "us": {
@@ -49,14 +49,14 @@
     "chg": -1.79
    }
   ],
-  "fx": 33.1,
+  "fx": 33.08,
   "twDate": "2026-12-16",
   "window": 60,
   "models": [
    {
     "sym": "^SOX",
     "name": "費城半導體",
-    "beta": 0.257,
+    "beta": 0.262,
     "r": 0.76,
     "n": 60,
     "move": null,
@@ -65,7 +65,7 @@
    {
     "sym": "^IXIC",
     "name": "那斯達克",
-    "beta": 0.589,
+    "beta": 0.603,
     "r": 0.75,
     "n": 60,
     "move": null,
@@ -74,8 +74,8 @@
    {
     "sym": "^GSPC",
     "name": "標普 500",
-    "beta": 0.818,
-    "r": 0.76,
+    "beta": 0.843,
+    "r": 0.77,
     "n": 60,
     "move": null,
     "pred": null
@@ -83,7 +83,7 @@
    {
     "sym": "TSM",
     "name": "台積電 ADR",
-    "beta": 0.29,
+    "beta": 0.297,
     "r": 0.76,
     "n": 60,
     "move": null,
@@ -97,7 +97,7 @@
  "shortBan": true,
  "candidates": {
   "daytrade": 51,
-  "swing": 83
+  "swing": 85
  },
  "picks": [
   {
@@ -192,7 +192,7 @@
     "valid": true,
     "rr": 1.38
    },
-   "beta": 0.73,
+   "beta": 0.72,
    "estOpen": null,
    "usNotes": [],
    "x": {
@@ -257,7 +257,7 @@
     "valid": true,
     "rr": 1.5
    },
-   "beta": 0.6,
+   "beta": 0.61,
    "estOpen": null,
    "usNotes": [],
    "x": {
@@ -322,7 +322,7 @@
     "valid": true,
     "rr": 1.55
    },
-   "beta": 0.44,
+   "beta": 0.43,
    "estOpen": null,
    "usNotes": [],
    "x": {
@@ -452,7 +452,7 @@
     "valid": true,
     "rr": 1.92
    },
-   "beta": 0.9,
+   "beta": 0.96,
    "estOpen": null,
    "usNotes": [],
    "x": {
@@ -687,76 +687,11 @@
    }
   },
   {
-   "code": "6782",
-   "name": "視陽",
-   "market": "上市",
-   "kind": "swing",
-   "cheap": false,
-   "score": 3.45,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 +0.4 個 ATR",
-    "RSI 62"
-   ],
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "拉回到 10 日線附近 330.00 不破時分批買進",
-    "entry": 330,
-    "stop": 304.5,
-    "t1": 380.5,
-    "t2": 405.5,
-    "valid": true,
-    "rr": 1.98
-   },
-   "beta": 0.3,
-   "estOpen": null,
-   "usNotes": [],
-   "x": {
-    "n": 126,
-    "last": {
-     "date": "2026-12-16",
-     "open": 333.5,
-     "high": 335.5,
-     "low": 319,
-     "close": 335.5,
-     "vol": 436
-    },
-    "prev": {
-     "date": "2026-12-15",
-     "open": 340.5,
-     "high": 342.5,
-     "low": 326,
-     "close": 326.5,
-     "vol": 701
-    },
-    "ma5": 336.6,
-    "ma10": 329.85,
-    "ma20": 315.5,
-    "ma60": 275.73,
-    "ma20Prev": 299.9,
-    "atr": 16.11,
-    "rsi": 61.6,
-    "hh20": 351.5,
-    "ll20": 269,
-    "hh10": 351.5,
-    "ll10": 305,
-    "hh20Prev": 351.5,
-    "ll20Prev": 255,
-    "vol5": 658,
-    "vol20": 908,
-    "value20": 280695075
-   }
-  },
-  {
    "code": "6150",
    "name": "撼訊",
    "market": "上櫃",
    "kind": "swing",
-   "cheap": true,
+   "cheap": false,
    "score": 3.35,
    "reasons": [
     "多頭趨勢中拉回",
@@ -777,7 +712,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "beta": 1.18,
+   "beta": 1.16,
    "estOpen": null,
    "usNotes": [],
    "x": {
@@ -842,7 +777,7 @@
     "valid": true,
     "rr": 2
    },
-   "beta": 0.75,
+   "beta": 0.77,
    "estOpen": null,
    "usNotes": [],
    "x": {

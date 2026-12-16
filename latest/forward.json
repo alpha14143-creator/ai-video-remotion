@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T06:50:44.148Z",
+ "generatedAt": "2026-12-16T10:19:30.192Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -16,10 +16,10 @@
   "riskAmt": 1500
  },
  "money": {
-  "realized": -2507,
+  "realized": -2094,
   "unrealized": 1681,
-  "equity": 99174,
-  "skipped": 26,
+  "equity": 99587,
+  "skipped": 24,
   "holding": 5,
   "cashUsed": 95112
  },
@@ -29,14 +29,14 @@
  "summary": {
   "daytrade": {
    "signals": 16,
-   "n": 4,
-   "fillRate": 25,
-   "winRate": 50,
-   "avgWinR": 1.06,
+   "n": 3,
+   "fillRate": 19,
+   "winRate": 33.3,
+   "avgWinR": 1.03,
    "avgLossR": -0.68,
-   "expR": 0.193,
-   "expRet": -0.11,
-   "pf": 1.57
+   "expR": -0.11,
+   "expRet": -0.477,
+   "pf": 0.76
   },
   "swing": {
    "signals": 7,
@@ -52,15 +52,15 @@
   },
   "swingOpen": {
    "n": 23,
-   "R": 3.01
+   "R": 3.7
   },
-  "totalR": 5.54
+  "totalR": 4.44
  },
  "backtest": {
-  "daytradeExpR": -0.034,
-  "daytradeWin": 48.1,
-  "swingExpR": 0.131,
-  "swingWin": 46.8
+  "daytradeExpR": -0.057,
+  "daytradeWin": 46.5,
+  "swingExpR": 0.118,
+  "swingWin": 46.1
  },
  "days": [
   {
@@ -422,7 +422,7 @@
   },
   {
    "dataDate": "2026-12-14",
-   "tradeDate": "2026-12-15",
+   "tradeDate": "2026-12-16",
    "usPredGap": -0.74,
    "rows": [
     {
@@ -447,24 +447,19 @@
      "fillDate": null,
      "exitDate": null,
      "orb": {
-      "status": "filled",
-      "side": "long",
-      "fill": 56.70000076293945,
-      "stop": 56,
-      "exits": [
-       {
-        "px": 56,
-        "w": 1
-       }
-      ],
-      "R": -1.18,
-      "reason": "stop",
-      "H": 56.7,
-      "L": 56,
-      "entryIdx": 8,
+      "status": "skip",
+      "side": null,
+      "fill": null,
+      "stop": null,
+      "exits": null,
+      "R": null,
+      "reason": null,
+      "H": 53.9,
+      "L": 50.9,
+      "entryIdx": null,
       "qty": null,
       "pnl": null,
-      "skip": "現金不夠買 1 張"
+      "skip": null
      },
      "qty": null,
      "pnl": null,
@@ -494,22 +489,22 @@
      "orb": {
       "status": "filled",
       "side": "long",
-      "fill": 30.149999618530273,
-      "stop": 29.549999237060547,
+      "fill": 28.950000762939453,
+      "stop": 27.600000381469727,
       "exits": [
        {
-        "px": 29.55,
+        "px": 29.35,
         "w": 1
        }
       ],
-      "R": -1.11,
-      "reason": "stop",
-      "H": 30.15,
-      "L": 29.55,
-      "entryIdx": 12,
-      "qty": null,
-      "pnl": null,
-      "skip": "現金不夠買 1 張"
+      "R": 0.25,
+      "reason": "close",
+      "H": 28.95,
+      "L": 27.6,
+      "entryIdx": 26,
+      "qty": 1000,
+      "pnl": 334,
+      "skip": null
      },
      "qty": null,
      "pnl": null,
@@ -544,8 +539,8 @@
       "exits": null,
       "R": null,
       "reason": null,
-      "H": 36.75,
-      "L": 36.3,
+      "H": 35.15,
+      "L": 33.45,
       "entryIdx": null,
       "qty": null,
       "pnl": null,
@@ -577,28 +572,19 @@
      "fillDate": null,
      "exitDate": null,
      "orb": {
-      "status": "filled",
-      "side": "long",
-      "fill": 41.29999923706055,
-      "stop": 40.79999923706055,
-      "exits": [
-       {
-        "px": 41.8,
-        "w": 0.5
-       },
-       {
-        "px": 41.3,
-        "w": 0.5
-       }
-      ],
-      "R": 0.31,
-      "reason": "breakeven",
-      "H": 41.3,
-      "L": 40.8,
-      "entryIdx": 8,
+      "status": "nofill",
+      "side": null,
+      "fill": null,
+      "stop": null,
+      "exits": null,
+      "R": null,
+      "reason": null,
+      "H": 40.15,
+      "L": 38.7,
+      "entryIdx": null,
       "qty": null,
       "pnl": null,
-      "skip": "現金不夠買 1 張"
+      "skip": null
      },
      "qty": null,
      "pnl": null,
@@ -615,44 +601,35 @@
      "stop": 76.9,
      "t1": 78.6,
      "t2": 79.6,
-     "status": "filled",
-     "R": 1.1,
-     "ret": 0.99,
-     "reason": "t1",
+     "status": "gap",
+     "R": null,
+     "ret": null,
+     "reason": null,
      "hold": null,
-     "fill": 77.6,
-     "exits": [
-      {
-       "px": 78.6,
-       "w": 0.5
-      },
-      {
-       "px": 78.5,
-       "w": 0.5
-      }
-     ],
+     "fill": null,
+     "exits": null,
      "lastClose": null,
      "fillDate": null,
      "exitDate": null,
      "orb": {
       "status": "filled",
       "side": "long",
-      "fill": 78.4000015258789,
+      "fill": 79.4000015258789,
       "stop": 77.5999984741211,
       "exits": [
        {
-        "px": 78.5,
+        "px": 77.6,
         "w": 1
        }
       ],
-      "R": -0.1,
-      "reason": "close",
-      "H": 78.4,
+      "R": -1.1,
+      "reason": "stop",
+      "H": 79.4,
       "L": 77.6,
-      "entryIdx": 7,
-      "qty": 1000,
-      "pnl": -79,
-      "skip": null
+      "entryIdx": 6,
+      "qty": null,
+      "pnl": null,
+      "skip": "1 張的風險超過 1,500 元"
      },
      "qty": null,
      "pnl": null,
@@ -673,11 +650,11 @@
      "R": -0.75,
      "ret": -6.08,
      "reason": "open",
-     "hold": 1,
+     "hold": 0,
      "fill": 38.45,
      "exits": [],
      "lastClose": 36.25,
-     "fillDate": "2026-12-15",
+     "fillDate": "2026-12-16",
      "exitDate": null,
      "orb": null,
      "qty": null,
@@ -722,14 +699,14 @@
      "t1": 440,
      "t2": 467,
      "status": "open",
-     "R": -0.04,
-     "ret": -0.25,
+     "R": 0.37,
+     "ret": 2.68,
      "reason": "open",
-     "hold": 1,
-     "fill": 386,
+     "hold": 0,
+     "fill": 375,
      "exits": [],
      "lastClose": 386.5,
-     "fillDate": "2026-12-15",
+     "fillDate": "2026-12-16",
      "exitDate": null,
      "orb": null,
      "qty": null,
@@ -800,14 +777,14 @@
      "t1": 73.3,
      "t2": 78.2,
      "status": "open",
-     "R": -0.11,
-     "ret": -0.85,
+     "R": 0.17,
+     "ret": 1.39,
      "reason": "open",
-     "hold": 1,
-     "fill": 63.4,
+     "hold": 0,
+     "fill": 62,
      "exits": [],
      "lastClose": 63.1,
-     "fillDate": "2026-12-15",
+     "fillDate": "2026-12-16",
      "exitDate": null,
      "orb": null,
      "qty": null,
@@ -1712,7 +1689,7 @@
  "pending": [
   {
    "dataDate": "2026-12-16",
-   "n": 12
+   "n": 11
   }
  ]
 }
