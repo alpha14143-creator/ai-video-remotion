@@ -294,7 +294,7 @@ def cmd_show(b, a) -> dict:
 
 
 def cmd_fetch_assets(b, a) -> dict:
-    """平面圖變實景：把老闆上傳的圖下載到專案資料夾，檔名用「序號_用途_註明」方便各部門辨認。"""
+    """平面圖變實景、格局對比：把老闆上傳的圖下載到專案資料夾，檔名用「序號_用途_註明」方便各部門辨認。"""
     p = get_project(b, a.專案ID)
     try:
         req = json.loads(p.get("request_json") or "{}")
@@ -323,10 +323,17 @@ def cmd_fetch_assets(b, a) -> dict:
         f"專案：{p['id']}　系列：{p['series']}　類型：{req.get('type', '')}", "",
         "| # | 用途 | 註明 | 檔名 |", "|---|---|---|---|", *rows, "",
         "## 老闆選的設定", "",
-        f"- 要拍的空間（依序）：{'、'.join(req.get('spaces') or [])}",
-        f"- 風格：{req.get('style', '')}　色調：{req.get('tone', '')}　光線：{req.get('light', '')}",
-        f"- 運鏡：{req.get('camera', '')}　開場：{req.get('opening', '')}　比例：{req.get('ratio', '')}",
-        "- 細節調整（-5～+5，0 是不調）：" + "、".join(f"{gname[k]} {grade.get(k, 0):+d}" for k in gname),
+        *([
+            f"- 空間：{req.get('space', '')}",
+            f"- 人物設定：{req.get('people', '')}",
+            *[f"- 格局 {l.get('label')}{('｜' + l['name']) if l.get('name') else ''}：人物動作：{l.get('action', '')}" for l in req["layouts"]],
+            f"- A、B 中間的轉場：{req.get('transition', '')}　片尾提問：{req.get('ending', '')}",
+        ] if req.get("layouts") else [
+            f"- 要拍的空間（依序）：{'、'.join(req.get('spaces') or [])}",
+            f"- 運鏡：{req.get('camera', '')}　開場：{req.get('opening', '')}",
+        ]),
+        f"- 風格：{req.get('style', '')}　時段：{req.get('time', '')}　室內燈光色溫：{req.get('kelvin', '')}　比例：{req.get('ratio', '')}",
+        *(["- 細節調整（-5～+5，0 是不調）：" + "、".join(f"{gname[k]} {grade.get(k, 0):+d}" for k in gname)] if grade else []),
         f"- 背景音樂：{req.get('bgm', '')}　長度：{req.get('length', '')}",
         f"- 補充說明：{req.get('topic', '')}",
         f"- 一定要有：{req.get('must', '')}　不要出現：{req.get('avoid', '')}", "",

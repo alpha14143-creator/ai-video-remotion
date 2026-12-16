@@ -4,7 +4,7 @@ import { PAGE } from "./page.js";
 
 export const STAGES = ["需求", "企劃", "分鏡", "美術", "配音", "剪輯", "品管", "驗收", "完成"];
 export const SERIES = ["小玥小則", "XMOTO", "日常所"];
-export const TYPES = ["影片", "唱跳影片", "平面圖變實景"];
+export const TYPES = ["影片", "唱跳影片", "平面圖變實景", "格局對比"];
 const SERIES_CODE = { 小玥小則: "xyxz", XMOTO: "xmoto", 日常所: "nan" };
 
 // ---------- 平面圖變實景（室內設計 CGI 影片）的選項 ----------
@@ -71,6 +71,54 @@ export function buildPlanFields(body) {
     camera: pick(body.camera, CAMERAS, "適中"),
     opening: pick(body.opening, OPENINGS, "平面圖長出牆面家具"),
     ratio: pick(body.ratio, RATIOS, "16:9 橫式"),
+  };
+}
+// ---------- 格局對比（同一個空間兩種格局，人物在裡面生活，A vs B） ----------
+export const CMP_SPACES = ["主臥套房", "客廳", "餐廚", "客餐廚", "小套房", "兒童房", "書房", "衛浴", "玄關", "全室"];
+export const CMP_REF_ROLES = ["人物參考", "風格參考", "其他"];
+export const TRANSITIONS = ["VS 碎片轉場", "左右滑動", "直接切換"];
+export function buildCompareFields(body) {
+  const seen = new Set();
+  const takeKey = (k) => {
+    const key = String(k || "");
+    if (!UPLOAD_KEY.test(key) || seen.has(key)) throw new Error("圖片資料不正確，請重新上傳");
+    seen.add(key);
+    return key;
+  };
+  const raw = Array.isArray(body?.layouts) ? body.layouts.slice(0, 3) : [];
+  if (raw.length !== 2) throw new Error("請給兩個格局（A 和 B）");
+  const layouts = raw.map((l, i) => {
+    const label = "AB"[i];
+    const imgs = Array.isArray(l?.images) ? l.images : [];
+    if (!imgs.length) throw new Error(`請上傳格局 ${label} 的平面圖`);
+    if (imgs.length > 3) throw new Error(`格局 ${label} 最多 3 張圖`);
+    const action = clean(l.action, 500);
+    if (!action) throw new Error(`請寫格局 ${label} 的人物動作`);
+    return { label, name: clean(l.name, 40), action, images: imgs.map(takeKey) };
+  });
+  const rlist = Array.isArray(body.refs) ? body.refs.slice(0, 7) : [];
+  if (rlist.length > 6) throw new Error("參考圖最多 6 張");
+  const refs = rlist.map((r) => {
+    if (!CMP_REF_ROLES.includes(r?.role)) throw new Error("請幫每張參考圖選用途");
+    return { key: takeKey(r.key), role: r.role, note: clean(r.note, 60) };
+  });
+  const people = clean(body.people, 300);
+  if (!people) throw new Error("請寫人物設定（幾個人、外型、穿著）");
+  const assets = [
+    ...layouts.flatMap((l) => l.images.map((key, j) => ({ key, role: `格局${l.label}`, note: j ? `參考${j}` : "平面圖" }))),
+    ...refs,
+  ];
+  return {
+    space: pick(body.space, CMP_SPACES, "主臥套房"),
+    people,
+    layouts,
+    assets,
+    style: pick(body.style, STYLES, "不指定"),
+    time: pick(body.time, TIMES, "清晨"),
+    kelvin: pickKelvin(body.kelvin),
+    transition: pick(body.transition, TRANSITIONS, "VS 碎片轉場"),
+    ending: clean(body.ending, 60) || "你選 A 還是 B？",
+    ratio: pick(body.ratio, RATIOS, "9:16 直式"),
   };
 }
 export const BGM = ["要製作新的", "用資產庫現有的", "不需要"];
@@ -157,12 +205,13 @@ export function buildRequest(body, email, now = new Date()) {
     budget: clean(body.budget, 40),
     deadline: clean(body.deadline, 40),
   };
-  if (type === "影片" || type === "平面圖變實景") {
+  if (type === "影片" || type === "平面圖變實景" || type === "格局對比") {
     if (!BGM.includes(body.bgm)) throw new Error("請選擇要不要製作背景音樂");
     req.bgm = body.bgm;
   }
   if (type === "唱跳影片") req.vocal = VOCALS.includes(body.vocal) ? body.vocal : "不限";
   if (type === "平面圖變實景") Object.assign(req, buildPlanFields(body));
+  if (type === "格局對比") Object.assign(req, buildCompareFields(body));
   const d = now.toISOString().slice(0, 10).replace(/-/g, "");
   const id = `${d}-${SERIES_CODE[series]}-${crypto.randomUUID().slice(0, 6)}`;
   return { id, req, email };
@@ -400,7 +449,7 @@ export default {
         return json({ ok: true, key });
       }
       if (p === "/api/options" && request.method === "GET") {
-        return json({ roles: ASSET_ROLES, spaces: SPACES, styles: STYLES, times: TIMES, kelvins: KELVINS, cameras: CAMERAS, openings: OPENINGS, ratios: RATIOS });
+        return json({ cmpSpaces: CMP_SPACES, cmpRefRoles: CMP_REF_ROLES, transitions: TRANSITIONS, roles: ASSET_ROLES, spaces: SPACES, styles: STYLES, times: TIMES, kelvins: KELVINS, cameras: CAMERAS, openings: OPENINGS, ratios: RATIOS });
       }
       if (p === "/api/requests" && request.method === "POST") {
         if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "格式錯誤" }, 415);
@@ -418,7 +467,8 @@ export default {
             r.id, r.req.series, r.req.title, JSON.stringify(r.req), auth.email, t, t
           ),
           env.DB.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,media_json) VALUES (?,?,?,0,'需求',?,?)").bind(
-            r.id, t, "老闆", `交付新工作：${r.req.title}` + (keys.length ? `\n附上 ${keys.length} 張圖：` + r.req.assets.map((a) => a.role + (a.note ? `（${a.note}）` : "")).join("、") : ""),
+            r.id, t, "老闆", `交付新工作：${r.req.title}` + (keys.length ? `\n附上 ${keys.length} 張圖：` + r.req.assets.map((a) => a.role + (a.note ? `（${a.note}）` : "")).join("、") : "") +
+              (r.req.layouts || []).map((l) => `\n格局 ${l.label}${l.name ? "｜" + l.name : ""}：${l.action}`).join(""),
             keys.length ? JSON.stringify(keys) : null
           ),
         ]);

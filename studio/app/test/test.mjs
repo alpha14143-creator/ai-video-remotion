@@ -152,6 +152,45 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const id of [ok1.data.id, df.data.id, fr.data.id]) { db.prepare("DELETE FROM events WHERE project_id=?").run(id); db.prepare("DELETE FROM projects WHERE id=?").run(id); }
   }
 
+  // 格局對比：上傳格局 A＋人物動作、格局 B＋人物動作
+  {
+    const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+    const up = async () => (await call(env, "/api/uploads", { method: "POST", raw: jpg, headers: { "content-type": "image/jpeg" } })).data.key;
+    const [ka, ka2, kb, kr] = [await up(), await up(), await up(), await up()];
+    const opt = await call(env, "/api/options");
+    assert.ok(opt.data.cmpSpaces.includes("主臥套房") && opt.data.transitions.includes("VS 碎片轉場")); ok("格局對比的選項（空間、轉場）由後端提供");
+    const A = { name: "乾濕分離", action: "男生起床走進浴室洗臉，\n再繞回更衣間", images: [ka, ka2] };
+    const B = { name: "一條線", action: "男生穿過更衣間到浴室，回床邊依偎", images: [kb] };
+    const base = { type: "格局對比", series: "日常所", title: "主臥 A vs B", bgm: "用資產庫現有的", people: "30 歲夫妻，男炭灰衣、女酒紅睡衣", layouts: [A, B] };
+    const bad = async (body, re, name) => { const r = await call(env, "/api/requests", { method: "POST", body }); assert.equal(r.status, 400); assert.match(r.data.error, re); ok(name); };
+    await bad({ ...base, layouts: [A] }, /兩個格局/, "只給一個格局 → 拒絕");
+    await bad({ ...base, layouts: [A, { ...B, images: [] }] }, /格局 B 的平面圖/, "格局 B 沒上傳平面圖 → 拒絕");
+    await bad({ ...base, layouts: [{ ...A, action: "  " }, B] }, /格局 A 的人物動作/, "格局 A 沒寫人物動作 → 拒絕");
+    await bad({ ...base, people: "" }, /人物設定/, "沒寫人物設定 → 拒絕");
+    await bad({ ...base, layouts: [A, { ...B, images: [ka] }] }, /重新上傳/, "同一張圖用在 A 和 B → 拒絕");
+    await bad({ ...base, layouts: [A, { ...B, images: ["projects/別人/秘密.jpg"] }] }, /重新上傳/, "偷塞其他路徑 → 拒絕");
+    await bad({ ...base, refs: [{ key: kr, role: "地板" }] }, /用途/, "參考圖用途不在清單 → 拒絕");
+    await bad({ ...base, bgm: undefined }, /背景音樂/, "沒選背景音樂 → 拒絕");
+    const r1 = await call(env, "/api/requests", { method: "POST", body: { ...base, space: "主臥套房", time: "清晨", kelvin: "3200", transition: "左右滑動", ending: "你住哪一間？", refs: [{ key: kr, role: "人物參考", note: "男主穿著" }] } });
+    assert.equal(r1.status, 200); assert.match(r1.data.id, /-nan-/); ok("日常所格局對比 → 建立專案 " + r1.data.id);
+    const rq = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(r1.data.id).request_json);
+    assert.equal(rq.layouts.length, 2); assert.equal(rq.layouts[0].label, "A"); assert.equal(rq.layouts[1].label, "B");
+    assert.equal(rq.layouts[0].action, "男生起床走進浴室洗臉，\n再繞回更衣間"); assert.deepEqual(rq.layouts[0].images, [ka, ka2]); assert.equal(rq.layouts[1].name, "一條線");
+    ok("存下格局 A、B 各自的平面圖與人物動作提示詞（保留換行）");
+    assert.deepEqual(rq.assets.map((a) => a.role + "/" + a.note), ["格局A/平面圖", "格局A/參考1", "格局B/平面圖", "人物參考/男主穿著"]);
+    ok("圖片也整理進素材清單（下載素材時檔名標格局A、格局B）");
+    assert.equal(rq.space, "主臥套房"); assert.equal(rq.kelvin, "3200K（自訂）"); assert.equal(rq.transition, "左右滑動"); assert.equal(rq.ending, "你住哪一間？"); assert.equal(rq.ratio, "9:16 直式");
+    ok("存下空間、色溫、轉場、片尾提問，比例預設 9:16 直式");
+    const ev = db.prepare("SELECT media_json FROM events WHERE project_id=?").get(r1.data.id);
+    assert.equal(JSON.parse(ev.media_json).length, 4); ok("交付紀錄附上 4 張圖，總監看得到");
+    const msg = db.prepare("SELECT message FROM events WHERE project_id=?").get(r1.data.id).message;
+    assert.match(msg, /格局 A｜乾濕分離：男生起床/); assert.match(msg, /格局 B｜一條線：男生穿過更衣間/); ok("交付紀錄寫出 A、B 的人物動作");
+    const r2 = await call(env, "/api/requests", { method: "POST", body: { ...base, layouts: [{ ...A, images: [ka] }, { ...B, images: [kb] }], transition: "爆炸", space: "外星" } });
+    const rq2 = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(r2.data.id).request_json);
+    assert.equal(rq2.transition, "VS 碎片轉場"); assert.equal(rq2.space, "主臥套房"); assert.equal(rq2.ending, "你選 A 還是 B？"); ok("亂填的項目用預設值（VS 碎片轉場、主臥套房、「你選 A 還是 B？」）");
+    for (const id of [r1.data.id, r2.data.id]) { db.prepare("DELETE FROM events WHERE project_id=?").run(id); db.prepare("DELETE FROM projects WHERE id=?").run(id); }
+  }
+
   // 總監回報估價（模擬總監寫入資料庫）
   db.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,options_json,needs_decision,media_json) VALUES (?,?,?,?,?,?,?,1,?)")
     .run(pid, new Date().toISOString(), "美術部", 3, "估價", "4 鏡 FUN，約 120 點", JSON.stringify(["同意", "不同意"]), JSON.stringify([`projects/${pid}/鏡01.jpg`]));
