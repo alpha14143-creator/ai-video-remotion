@@ -1,10 +1,10 @@
 {
  "date": "2026-12-15",
- "generatedAt": "2026-12-16T01:04:21.985Z",
+ "generatedAt": "2026-12-16T01:07:04.986Z",
  "shortBan": true,
  "us": {
   "available": true,
-  "predGap": -1.16
+  "predGap": -0.43
  },
  "picks": [
   {
@@ -27,7 +27,7 @@
     "valid": true,
     "rr": 1.71
    },
-   "estOpen": 93.4,
+   "estOpen": 93.7,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 2.5%",
@@ -55,7 +55,7 @@
     "valid": true,
     "rr": 1.17
    },
-   "estOpen": 56.2,
+   "estOpen": 56.4,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 2.8%",
@@ -83,7 +83,7 @@
     "valid": true,
     "rr": 1.92
    },
-   "estOpen": 144.5,
+   "estOpen": 145.5,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 5.2 倍",
@@ -111,7 +111,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 67.3,
+   "estOpen": 67.4,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 2.8 倍",
@@ -139,7 +139,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 462.5,
+   "estOpen": 463.5,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 2.7 倍",
@@ -167,7 +167,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": 82.6,
+   "estOpen": 82.8,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 2.0 倍",
@@ -195,7 +195,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": 38.85,
+   "estOpen": 38.95,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.0 個 ATR",
@@ -251,7 +251,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": 325.5,
+   "estOpen": 326,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.1 個 ATR",
@@ -279,7 +279,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 80.8,
+   "estOpen": 81.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.2 個 ATR",
@@ -307,7 +307,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": 62.8,
+   "estOpen": 63.2,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.0 個 ATR",
@@ -335,7 +335,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 78.1,
+   "estOpen": 78.3,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.6 個 ATR",
