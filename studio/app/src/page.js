@@ -28,6 +28,14 @@ textarea{min-height:76px;resize:vertical}.go{width:100%;min-height:52px;margin-t
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101416;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav a{flex:1;text-align:center;padding:12px 0;color:var(--mute);text-decoration:none;font-weight:700}nav a.on{color:var(--amber)}
 a{color:var(--amber)}.back{display:inline-block;margin-bottom:8px}[hidden]{display:none!important}.err-box{border-color:#6b2a26;background:#2d1816;color:#ffb3ad}
+.ups{display:flex;flex-direction:column;gap:8px}.up{display:flex;gap:10px;align-items:flex-start;background:#111517;border:1px solid var(--line);border-radius:12px;padding:8px}
+.up img{width:76px;height:76px;object-fit:cover;border-radius:8px;flex:none;background:#fff}.upf{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.upf select,.upf input{padding:8px 10px;font-size:15px}
+.ups-st{font-size:12px;color:var(--mute)}.ups-st.ok{color:#5fd99c}.ups-st.err{color:#ff8a82}.del{flex:none;width:36px;height:36px;border-radius:99px;border:0;background:#2a3135;color:var(--ink);font-size:16px}
+.upbtn{display:block;text-align:center;margin:8px 0 0;padding:12px;border:2px dashed #3a4448;border-radius:12px;color:var(--amber);font-weight:700;font-size:16px;cursor:pointer}
+.opts.three button{flex:1 1 28%;min-height:48px;padding:4px 6px;font-size:14px;line-height:1.3}.opts.chips button{flex:0 1 auto;min-height:42px;padding:0 14px;font-size:15px}
+.grades{background:#111517;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gr+.gr{margin-top:8px}.grh{display:flex;justify-content:space-between;font-size:14px}.grh b{color:var(--amber)}
+.grr{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.grr input{flex:1;padding:0;border:0;background:none;accent-color:var(--amber);height:32px}
+.link{background:none;border:0;color:var(--amber);font:600 14px inherit;padding:6px 0;margin-top:4px}.tag.nan{background:#2b2418;color:#e6c08a}
 .badge{background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;margin-left:4px}
 </style></head><body><main>
 <header><h1>AI 影片工作室</h1><span class="who">__EMAIL__</span></header>
@@ -45,8 +53,8 @@ if($('err').textContent.trim()){$('err').hidden=false;$('nav').hidden=true;}
 async function api(path,opt){const r=await fetch(path,Object.assign({cache:'no-store'},opt));const d=await r.json().catch(()=>({error:'讀取失敗'}));if(!r.ok)throw new Error(d.error||'讀取失敗');return d;}
 const post=(path,body)=>api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
 function steps(stage){return '<div class="steps">'+STAGES.map((s,i)=>'<i class="'+(i<stage?'done':i===stage?'cur':'')+'"></i>').join('')+'</div><div class="stepname">目前：'+esc(STAGES[stage]||'')+'</div>';}
-function typeTag(t){return t&&t!=='影片'?'<span class="tag mu">🎤 '+esc(t)+'</span>':'';}
-function seriesTag(s){return '<span class="tag '+(s==='XMOTO'?'xm':'')+'">'+esc(s)+'</span>';}
+function typeTag(t){return t&&t!=='影片'?'<span class="tag mu">'+(t==='平面圖變實景'?'🏠 ':'🎤 ')+esc(t)+'</span>':'';}
+function seriesTag(s){return '<span class="tag '+(s==='XMOTO'?'xm':s==='日常所'?'nan':'')+'">'+esc(s)+'</span>';}
 function statusTag(s){return '<span class="tag '+(s==='等你決定'?'wait':s==='完成'?'ok':s==='進行中'?'run':'')+'">'+(s==='進行中'?'⚙️ ':s==='等總監處理'||s==='等待中'?'⏸ ':'')+esc(s)+'</span>';}
 function media(list){if(!list||!list.length)return'';return '<div class="media">'+list.map(k=>{const u='/media/'+encodeURIComponent(k).replace(/%2F/g,'/');
 if(/\\.(mp4|mov|webm)$/i.test(k))return '<video src="'+u+'" controls playsinline preload="metadata"></video>';if(/\\.(mp3|wav|m4a)$/i.test(k))return '<audio src="'+u+'" controls preload="none"></audio>';return '<img src="'+u+'" loading="lazy" alt="" data-big="'+u+'">';}).join('')+'</div>';}
@@ -69,7 +77,8 @@ catch(e){view.innerHTML='<div class="card err-box">讀取失敗：'+esc(e.messag
 
 async function project(id){setNav('');view.innerHTML='<div class="card mute">讀取中…</div>';
 try{const d=await api('/api/projects/'+encodeURIComponent(id));STAGES=d.stages;const p=d.project;let req={};try{req=JSON.parse(p.request_json||'{}');}catch{}
-const reqHtml=['type:類型','bgm:背景音樂','vocal:誰來唱','topic:主題／方向','length:長度','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');return req[k]?'<div style="white-space:pre-line"><span class="mute">'+l+'：</span>'+esc(req[k])+'</div>':'';}).join('');
+const gName={warmth:'色溫',brightness:'亮度',saturation:'飽和度',contrast:'對比'};if(req.grade)req.gradeText=Object.keys(gName).map(k=>gName[k]+' '+(req.grade[k]>0?'+':'')+(req.grade[k]||0)).join('、');
+const reqHtml=['type:類型','bgm:背景音樂','vocal:誰來唱','spaces:要拍的空間','style:風格','tone:色調','light:光線','camera:運鏡','opening:開場','ratio:比例','gradeText:細節調整','topic:主題／方向','length:長度','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');const v=Array.isArray(req[k])?req[k].join('、'):req[k];return v?'<div style="white-space:pre-line"><span class="mute">'+l+'：</span>'+esc(v)+'</div>':'';}).join('')+(req.assets&&req.assets.length?'<div><span class="mute">附圖：</span>'+esc(req.assets.map(a=>a.role+(a.note?'（'+a.note+'）':'')).join('、'))+'</div>'+media(req.assets.map(a=>a.key)):'');
 const evs=d.events.map(e=>{const need=e.needs_decision&&!e.decision;const opts=parse(e.options_json);
 let dec='';if(need){dec='<div class="opts" data-ev="'+e.id+'">'+(opts.length?opts:['好','不好']).map(o=>'<button type="button" data-opt="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><label>補充說明（例：退回第 3 鏡太暗）</label><textarea data-note="'+e.id+'" maxlength="500"></textarea><button class="go" data-send="'+e.id+'">送出決定</button><p class="out" data-out="'+e.id+'"></p>';}
 else if(e.needs_decision){dec='<div class="mute">✅ 已決定：'+esc(e.decision)+(e.decision_note?'（'+esc(e.decision_note)+'）':'')+'　'+fmt(e.decided_at)+'</div>';}
@@ -83,28 +92,59 @@ catch(e){out.className='out err';out.textContent='❌ '+e.message;btn.disabled=f
 catch(e){view.innerHTML='<a class="back" href="#/">← 回首頁</a><div class="card err-box">讀取失敗：'+esc(e.message)+'</div>';}}
 
 function newJob(){setNav('new');
-view.innerHTML='<div class="card"><h2>交付新工作</h2><label>工作類型</label><div class="opts" id="types"><button type="button" data-t="影片">🎬 影片</button><button type="button" data-t="唱跳影片">🎤 唱跳影片</button></div>'+
-'<label>系列</label><select id="series"><option value="">請選擇</option><option>小玥小則</option><option>XMOTO</option></select>'+
+view.innerHTML='<div class="card"><h2>交付新工作</h2><label>工作類型</label><div class="opts" id="types"><button type="button" data-t="影片">🎬 影片</button><button type="button" data-t="唱跳影片">🎤 唱跳影片</button><button type="button" data-t="平面圖變實景">🏠 平面圖變實景</button></div>'+
+'<label>系列</label><select id="series"><option value="">請選擇</option><option>小玥小則</option><option>XMOTO</option><option>日常所</option></select>'+
 '<label>標題</label><input id="title" maxlength="40" placeholder="例：天冷也要洗車">'+
-'<div data-for="影片"><label>背景音樂</label><div class="opts" id="bgms"><button type="button" data-b="要製作新的">🎵 要製作新的</button><button type="button" data-b="用資產庫現有的">📁 用資產庫現有的</button><button type="button" data-b="不需要">🚫 不需要</button></div><p class="mute" id="bgmHint"></p></div>'+
+'<div data-for="平面圖變實景"><label>平面圖（必填，1～3 張）</label><div class="ups" id="planList"></div><label class="upbtn">📐 上傳平面圖<input type="file" accept="image/*" multiple id="planFile" hidden></label>'+
+'<label>材質與參考圖</label><p class="mute" style="margin:0 0 6px">牆面、地板、天花板、櫃體、家具…每張選用途，可註明用在哪裡（例：客廳主牆）</p><div class="ups" id="matList"></div><label class="upbtn">🧱 上傳材質圖<input type="file" accept="image/*" multiple id="matFile" hidden></label>'+
+'<label>要拍的空間（可多選，依序出場）</label><div class="opts chips" id="spaces"></div>'+
+'<label>風格</label><select id="style"></select>'+
+'<label>色調</label><div class="opts three" id="tone"></div><label>光線</label><div class="opts three" id="light"></div>'+
+'<label>運鏡</label><div class="opts three" id="camera"></div><label>開場方式</label><div class="opts three" id="opening"></div><label>畫面比例</label><div class="opts" id="ratio"></div>'+
+'<label>細節調整</label><div class="grades" id="grades"></div></div>'+
+'<div data-for="影片 平面圖變實景"><label>背景音樂</label><div class="opts" id="bgms"><button type="button" data-b="要製作新的">🎵 要製作新的</button><button type="button" data-b="用資產庫現有的">📁 用資產庫現有的</button><button type="button" data-b="不需要">🚫 不需要</button></div><p class="mute" id="bgmHint"></p></div>'+
 '<div data-for="唱跳影片"><label>誰來唱</label><select id="vocal"><option>女聲（小玥）</option><option>男聲（小則）</option><option>小玥小則對唱</option><option>不限</option></select></div>'+
 '<label id="topicL">主題／想講什麼</label><textarea id="topic" maxlength="500"></textarea>'+
 '<label>長度</label><input id="length" maxlength="20" placeholder="例：15 秒"><label>一定要有</label><textarea id="must" maxlength="300" placeholder="例：男店長、女店長都要出現"></textarea>'+
 '<label>不要出現</label><textarea id="avoid" maxlength="300"></textarea><label>預算上限（可不填）</label><input id="budget" maxlength="40"><label>截止日（可不填）</label><input id="deadline" maxlength="40">'+
 '<button class="go" id="send">送出給總監</button><p class="out" id="out"></p><p class="mute" id="hint" style="white-space:pre-line"></p></div>';
 let type='影片';
-const hints={'影片':'送出後，總監下次檢查（每小時一次）會接單。\\n企劃書和分鏡會先給你看，這兩步不花錢。','唱跳影片':'給大概方向就好。送出後，編劇部會寫好歌詞、曲風提示詞給你確認（不花錢）。\\n你按同意才製作音樂（每次約 0.05 美元、2 首候選），選好歌、量好歌曲長度，再依歌曲做唱跳影片。'};
+const hints={'影片':'送出後，總監下次檢查（每小時一次）會接單。\\n企劃書和分鏡會先給你看，這兩步不花錢。','唱跳影片':'給大概方向就好。送出後，編劇部會寫好歌詞、曲風提示詞給你確認（不花錢）。\\n你按同意才製作音樂（每次約 0.05 美元、2 首候選），選好歌、量好歌曲長度，再依歌曲做唱跳影片。','平面圖變實景':'送出後，美術部先用你的平面圖和材質圖做「俯視完工圖」和各空間的關鍵畫面給你看（ChatGPT 訂閱產圖，不另外收費）。\\n你確認材質、色調對了，才估價送 FUN 做成影片（每段最長 15 秒）。'};
+const ph={'影片':['例：天冷也要洗車','主題／想講什麼','','例：15 秒'],'唱跳影片':['例：小玥小則刷牙歌','大概方向（歌在講什麼、想要的感覺）','例：教小朋友刷牙，輕快可愛、適合跟著跳','例：60 秒左右（以做出來的歌為準）'],'平面圖變實景':['例：豐原林宅 3 房 2 廳','補充說明（案名、坪數、想強調的地方）','例：30 坪新成屋，重點是客廳的木紋主牆和開放式廚房','例：10 秒（一段最長 15 秒）']};
 function setType(t){type=t;document.querySelectorAll('#types button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
 document.querySelectorAll('[data-for]').forEach(d=>d.hidden=!d.dataset.for.split(' ').includes(t));
-$('title').placeholder=t==='影片'?'例：天冷也要洗車':'例：小玥小則刷牙歌';
-$('topicL').textContent=t==='影片'?'主題／想講什麼':'大概方向（歌在講什麼、想要的感覺）';
-$('topic').placeholder=t==='影片'?'':'例：教小朋友刷牙，輕快可愛、適合跟著跳';
-$('length').placeholder=t==='影片'?'例：15 秒':'例：60 秒左右（以做出來的歌為準）';$('hint').textContent=hints[t];
-if(t==='唱跳影片'&&!$('series').value)$('series').value='小玥小則';}
-document.querySelectorAll('#types button').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));setType('影片');
+$('title').placeholder=ph[t][0];$('topicL').textContent=ph[t][1];$('topic').placeholder=ph[t][2];$('length').placeholder=ph[t][3];$('hint').textContent=hints[t];
+if(t==='唱跳影片'&&!$('series').value)$('series').value='小玥小則';if(t==='平面圖變實景'&&!$('series').value)$('series').value='日常所';if(t==='平面圖變實景')loadOpts();}
+document.querySelectorAll('#types button').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));
 let bgm='';const bgmHints={'要製作新的':'工作室會寫好音樂提示詞＋估價送到 App 給你確認，同意才製作；音樂先做好，影片再依音樂長度剪。','用資產庫現有的':'工作室從資產庫挑 2～3 首給你選，不花錢。','不需要':'這支影片不放背景音樂。'};
 document.querySelectorAll('#bgms button').forEach(b=>b.addEventListener('click',()=>{bgm=b.dataset.b;document.querySelectorAll('#bgms button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('bgmHint').textContent=bgmHints[bgm];$('out').textContent='';}));
-$('send').addEventListener('click',async()=>{const out=$('out');const b={type,bgm:type==='影片'?bgm:undefined};['series','title','topic','length','must','avoid','budget','deadline','vocal'].forEach(k=>{const el=$(k);if(!el.closest('[hidden]'))b[k]=el.value;});
+// ---- 平面圖變實景：選項、上傳、細節調整 ----
+let O=null;const sel={tone:'中性自然',light:'白天自然光',camera:'適中',opening:'平面圖長出牆面家具',ratio:'16:9 橫式'};const spaces=new Set();const grade={warmth:0,brightness:0,saturation:0,contrast:0};
+const gradeEnds={warmth:['冷','暖'],brightness:['暗','亮'],saturation:['淡','濃'],contrast:['柔','強']};
+async function loadOpts(){if(O)return;try{O=await api('/api/options');}catch(e){$('out').className='out err';$('out').textContent='❌ 選項讀取失敗：'+e.message;return;}
+$('style').innerHTML=O.styles.map(s=>'<option>'+esc(s)+'</option>').join('');
+['tone','light','camera','opening','ratio'].forEach(k=>{const g=$(k);g.innerHTML=O[k+'s'].map(v=>'<button type="button" data-v="'+esc(v)+'" aria-pressed="'+(v===sel[k])+'">'+esc(v)+'</button>').join('');
+g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sel[k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));}));});
+const sp=$('spaces');sp.innerHTML=O.spaces.map(v=>'<button type="button" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('');
+sp.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;if(spaces.has(v))spaces.delete(v);else spaces.add(v);b.setAttribute('aria-pressed',spaces.has(v));}));
+$('grades').innerHTML=Object.keys(O.grades).map(k=>'<div class="gr"><div class="grh"><span>'+esc(O.grades[k])+'</span><b id="gv_'+k+'">0</b></div><div class="grr"><span>'+gradeEnds[k][0]+'</span><input type="range" min="-5" max="5" step="1" value="0" data-g="'+k+'"><span>'+gradeEnds[k][1]+'</span></div></div>').join('')+'<button type="button" class="link" id="greset">全部歸零</button>';
+$('grades').querySelectorAll('input').forEach(r=>r.addEventListener('input',()=>{grade[r.dataset.g]=Number(r.value);$('gv_'+r.dataset.g).textContent=(r.value>0?'+':'')+r.value;}));
+$('greset').onclick=()=>$('grades').querySelectorAll('input').forEach(r=>{r.value=0;r.dispatchEvent(new Event('input'));});}
+const items=[];let seq=0;
+async function shrink(file,max){try{const bm=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));return b||file;}catch{return file;}}
+function renderUps(){for(const [box,plan] of [['planList',true],['matList',false]]){const list=items.filter(i=>(i.role==='平面圖')===plan);
+$(box).innerHTML=list.map(i=>'<div class="up" data-i="'+i.id+'"><img src="'+i.url+'" alt=""><div class="upf">'+(plan?'<div class="mute">平面圖</div>':'<select data-role>'+((O&&O.roles)||[]).filter(r=>r!=='平面圖').map(r=>'<option'+(r===i.role?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select>')+
+'<input data-note maxlength="60" placeholder="'+(plan?'註明（例：1F、2F）':'用在哪裡（例：客廳主牆）')+'" value="'+esc(i.note)+'"><span class="ups-st '+(i.state==='err'?'err':i.state==='ok'?'ok':'')+'">'+(i.state==='ok'?'✅ 已上傳':i.state==='err'?'❌ '+esc(i.err):'⏳ 上傳中…')+'</span></div><button type="button" class="del" aria-label="刪除">✕</button></div>').join('');
+$(box).querySelectorAll('.up').forEach(el=>{const it=items.find(i=>i.id==el.dataset.i);const r=el.querySelector('[data-role]');if(r)r.onchange=()=>{it.role=r.value;};el.querySelector('[data-note]').oninput=e=>{it.note=e.target.value;};el.querySelector('.del').onclick=()=>{items.splice(items.indexOf(it),1);renderUps();};});}}
+async function addFiles(files,plan){await loadOpts();for(const f of files){if(plan&&items.filter(i=>i.role==='平面圖').length>=3){$('out').className='out err';$('out').textContent='平面圖最多 3 張';break;}if(items.length>=20){$('out').className='out err';$('out').textContent='圖片最多 20 張';break;}
+const it={id:++seq,role:plan?'平面圖':'牆面',note:'',state:'up',url:URL.createObjectURL(f)};items.push(it);renderUps();
+(async()=>{try{const blob=await shrink(f,plan?3000:2048);const r=await fetch('/api/uploads',{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob});const d=await r.json().catch(()=>({error:'讀取失敗'}));if(!r.ok)throw new Error(d.error||'上傳失敗');it.key=d.key;it.state='ok';}catch(e){it.state='err';it.err=e.message;}renderUps();})();}}
+$('planFile').addEventListener('change',e=>{addFiles([...e.target.files],true);e.target.value='';});
+$('matFile').addEventListener('change',e=>{addFiles([...e.target.files],false);e.target.value='';});
+setType('影片');
+$('send').addEventListener('click',async()=>{const out=$('out');const b={type,bgm:type!=='唱跳影片'?bgm:undefined};['series','title','topic','length','must','avoid','budget','deadline','vocal'].forEach(k=>{const el=$(k);if(!el.closest('[hidden]'))b[k]=el.value;});
+if(type==='平面圖變實景'){if(items.some(i=>i.state==='up')){out.className='out err';out.textContent='⏳ 圖片還在上傳，請稍等';return;}if(items.some(i=>i.state==='err')){out.className='out err';out.textContent='有圖片上傳失敗，請按 ✕ 刪掉再重傳';return;}
+Object.assign(b,sel,{style:$('style').value,spaces:O?O.spaces.filter(s=>spaces.has(s)):[],grade,assets:items.map(i=>({key:i.key,role:i.role,note:i.note}))});}
 $('send').disabled=true;out.className='out';out.textContent='送出中…';try{const d=await post('/api/requests',b);out.className='out ok';out.textContent='✅ 已送出';setTimeout(()=>location.hash='#/p/'+encodeURIComponent(d.id),800);}
 catch(e){out.className='out err';out.textContent='❌ '+e.message;$('send').disabled=false;}});}
 

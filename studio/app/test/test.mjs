@@ -16,6 +16,7 @@ export function makeEnv(allowed = "boss@example.com,staff@example.com") {
   const store = new Map();
   const MEDIA = {
     put: async (k, v, o) => store.set(k, { data: Buffer.from(v), type: o?.httpMetadata?.contentType }),
+    head: async (k) => (store.has(k) ? { size: store.get(k).data.length } : null),
     get: async (k, opts = {}) => {
       const o = store.get(k);
       if (!o) return null;
@@ -57,11 +58,11 @@ export async function token(email, { aud = "aud123", exp = Date.now() / 1000 + 3
 }
 export { worker };
 
-async function call(env, path, { email = "boss@example.com", method = "GET", body, headers = {}, tok } = {}) {
+async function call(env, path, { email = "boss@example.com", method = "GET", body, raw, headers = {}, tok } = {}) {
   const h = { ...headers };
   if (email) h["Cf-Access-Jwt-Assertion"] = tok ?? (await token(email));
   if (body) h["content-type"] = "application/json";
-  const r = await worker.fetch(new Request("https://studio.test" + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }), env);
+  const r = await worker.fetch(new Request("https://studio.test" + path, { method, headers: h, body: raw ?? (body ? JSON.stringify(body) : undefined) }), env);
   const ct = r.headers.get("content-type") || "";
   return { status: r.status, headers: r.headers, data: ct.includes("json") ? await r.json() : await r.text() };
 }
@@ -103,6 +104,43 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assert.deepEqual(ov.data.projects.map((p) => p.type).sort(), ["唱跳影片", "影片", "影片"].sort()); ok("首頁清單帶出工作類型");
   db.prepare("DELETE FROM events WHERE project_id IN (?,?)").run(song.data.id, v2.data.id);
   db.prepare("DELETE FROM projects WHERE id IN (?,?)").run(song.data.id, v2.data.id);
+
+  // 平面圖變實景：上傳平面圖、材質圖，選色調等細節
+  {
+    const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+    const up = async (raw, ct = "image/jpeg", email) => call(env, "/api/uploads", { method: "POST", raw, headers: { "content-type": ct }, email });
+    assert.equal((await up(jpg, "image/jpeg", null)).status, 401); ok("沒登入不能上傳圖片");
+    assert.equal((await up(Buffer.from("<html>不是圖片</html>"), "image/jpeg")).status, 415); ok("假裝成圖片的檔案 → 拒絕");
+    assert.equal((await up(Buffer.alloc(0))).status, 400); ok("空檔案 → 拒絕");
+    assert.equal((await up(Buffer.concat([jpg, Buffer.alloc(13 * 1024 * 1024)]))).status, 413); ok("超過 12MB → 拒絕");
+    const u1 = await up(jpg), u2 = await up(png, "image/png"), u3 = await up(jpg);
+    assert.equal(u1.status, 200); assert.match(u1.data.key, /^uploads\/\d{8}\/[0-9a-f-]{36}\.jpg$/); assert.match(u2.data.key, /\.png$/); ok("上傳 JPG、PNG → 存到 R2 uploads/");
+    assert.equal((await call(env, "/media/" + u1.data.key)).status, 200); ok("上傳的圖在 App 看得到");
+    const opt = await call(env, "/api/options");
+    assert.ok(opt.data.roles.includes("牆面") && opt.data.tones.includes("暖色調")); ok("表單選項（用途、色調…）由後端提供");
+    const base = { type: "平面圖變實景", series: "日常所", title: "林宅 3 房 2 廳", bgm: "不需要", spaces: ["客廳", "主臥"] };
+    const assets = [{ key: u1.data.key, role: "平面圖", note: "1F" }, { key: u2.data.key, role: "牆面", note: "客廳主牆" }, { key: u3.data.key, role: "地板" }];
+    const bad = async (body, re, name) => { const r = await call(env, "/api/requests", { method: "POST", body }); assert.equal(r.status, 400); assert.match(r.data.error, re); ok(name); };
+    await bad({ ...base, assets: assets.slice(1) }, /平面圖/, "沒有平面圖 → 拒絕");
+    await bad({ ...base, assets, spaces: [] }, /空間/, "沒選空間 → 拒絕");
+    await bad({ ...base, assets: [...assets.slice(0, 2), { key: u3.data.key, role: "亂填" }] }, /用途/, "圖片用途不在清單 → 拒絕");
+    await bad({ ...base, assets: [...assets, { key: "projects/別人/秘密.jpg", role: "牆面" }] }, /重新上傳/, "偷塞其他路徑 → 拒絕");
+    await bad({ ...base, assets: [...assets, { key: "uploads/20261216/00000000-0000-0000-0000-000000000000.jpg", role: "牆面" }] }, /沒有上傳成功/, "沒上傳過的檔名 → 拒絕");
+    await bad({ ...base, bgm: undefined, assets }, /背景音樂/, "沒選背景音樂 → 拒絕");
+    const ok1 = await call(env, "/api/requests", { method: "POST", body: { ...base, assets, style: "北歐", tone: "暖色調", light: "黃昏暖光", camera: "極速 FPV（快慢變速）", opening: "平面圖長出牆面家具", ratio: "9:16 直式", grade: { warmth: 3, brightness: -9, saturation: "2", contrast: "亂" }, spaces: ["主臥", "客廳", "客廳", "外星"] } });
+    assert.equal(ok1.status, 200); assert.match(ok1.data.id, /^\d{8}-nan-[0-9a-f]{6}$/); ok("日常所平面圖變實景 → 建立專案 " + ok1.data.id);
+    const rq = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(ok1.data.id).request_json);
+    assert.deepEqual(rq.spaces, ["主臥", "客廳"]); assert.equal(rq.tone, "暖色調"); assert.equal(rq.ratio, "9:16 直式");
+    assert.deepEqual(rq.grade, { warmth: 3, brightness: -5, saturation: 2, contrast: 0 }); assert.equal(rq.assets.length, 3); assert.equal(rq.assets[1].note, "客廳主牆");
+    ok("存下空間、色調、比例；細節調整限制在 -5～+5，亂填變 0");
+    const ev = db.prepare("SELECT message,media_json FROM events WHERE project_id=?").get(ok1.data.id);
+    assert.equal(JSON.parse(ev.media_json).length, 3); assert.match(ev.message, /平面圖（1F）、牆面（客廳主牆）、地板/); ok("交付紀錄附上 3 張圖與用途，總監看得到");
+    const df = await call(env, "/api/requests", { method: "POST", body: { ...base, assets: [assets[0]], style: "外星風", tone: "", grade: null } });
+    const rq2 = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(df.data.id).request_json);
+    assert.equal(rq2.style, "不指定"); assert.equal(rq2.tone, "中性自然"); assert.deepEqual(rq2.grade, { warmth: 0, brightness: 0, saturation: 0, contrast: 0 }); ok("沒選的項目用預設值（不指定風格、中性色調、全部 0）");
+    for (const id of [ok1.data.id, df.data.id]) { db.prepare("DELETE FROM events WHERE project_id=?").run(id); db.prepare("DELETE FROM projects WHERE id=?").run(id); }
+  }
 
   // 總監回報估價（模擬總監寫入資料庫）
   db.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,options_json,needs_decision,media_json) VALUES (?,?,?,?,?,?,?,1,?)")

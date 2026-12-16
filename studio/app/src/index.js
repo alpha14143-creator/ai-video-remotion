@@ -3,8 +3,67 @@ import { ICON_180, ICON_512 } from "./icons.js";
 import { PAGE } from "./page.js";
 
 export const STAGES = ["需求", "企劃", "分鏡", "美術", "配音", "剪輯", "品管", "驗收", "完成"];
-export const SERIES = ["小玥小則", "XMOTO"];
-export const TYPES = ["影片", "唱跳影片"];
+export const SERIES = ["小玥小則", "XMOTO", "日常所"];
+export const TYPES = ["影片", "唱跳影片", "平面圖變實景"];
+const SERIES_CODE = { 小玥小則: "xyxz", XMOTO: "xmoto", 日常所: "nan" };
+
+// ---------- 平面圖變實景（室內設計 CGI 影片）的選項 ----------
+export const ASSET_ROLES = ["平面圖", "牆面", "地板", "天花板", "櫃體", "家具", "燈具", "磁磚", "窗簾布料", "風格參考", "其他"];
+export const SPACES = ["客廳", "餐廳", "廚房", "主臥", "次臥", "兒童房", "書房", "衛浴", "玄關", "陽台"];
+export const STYLES = ["不指定", "現代簡約", "北歐", "日式無印", "侘寂", "工業風", "輕奢", "美式"];
+export const TONES = ["暖色調", "中性自然", "冷色調"];
+export const LIGHTS = ["白天自然光", "黃昏暖光", "夜晚燈光"];
+export const CAMERAS = ["平穩慢運鏡", "適中", "極速 FPV（快慢變速）"];
+export const OPENINGS = ["平面圖長出牆面家具", "從俯視完工圖開始", "直接在室內開場"];
+export const RATIOS = ["16:9 橫式", "9:16 直式"];
+export const GRADES = { warmth: "色溫", brightness: "亮度", saturation: "飽和度", contrast: "對比" };
+const UPLOAD_KEY = /^uploads\/\d{8}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
+const MAX_UPLOAD = 12 * 1024 * 1024;
+const pick = (v, list, def) => (list.includes(v) ? v : def);
+
+// 檢查上傳的是真的圖片（看檔頭），回傳副檔名；不是就回 null
+export function imageExt(bytes) {
+  const b = bytes;
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
+  if (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "png";
+  if (b.length > 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "webp";
+  return null;
+}
+
+// 平面圖變實景的需求欄位
+export function buildPlanFields(body) {
+  const list = Array.isArray(body?.assets) ? body.assets.slice(0, 21) : [];
+  if (list.length > 20) throw new Error("圖片最多 20 張");
+  const seen = new Set();
+  const assets = list.map((a) => {
+    const key = String(a?.key || "");
+    if (!UPLOAD_KEY.test(key) || seen.has(key)) throw new Error("圖片資料不正確，請重新上傳");
+    seen.add(key);
+    if (!ASSET_ROLES.includes(a.role)) throw new Error("請幫每張圖選用途（牆面、地板…）");
+    return { key, role: a.role, note: clean(a.note, 60) };
+  });
+  const plans = assets.filter((a) => a.role === "平面圖").length;
+  if (!plans) throw new Error("請上傳平面圖");
+  if (plans > 3) throw new Error("平面圖最多 3 張");
+  const spaces = (Array.isArray(body.spaces) ? body.spaces : []).filter((s, i, arr) => SPACES.includes(s) && arr.indexOf(s) === i);
+  if (!spaces.length) throw new Error("請選至少一個要拍的空間");
+  const grade = {};
+  for (const k of Object.keys(GRADES)) {
+    const n = Math.round(Number(body.grade?.[k] ?? 0));
+    grade[k] = Number.isFinite(n) ? Math.max(-5, Math.min(5, n)) : 0;
+  }
+  return {
+    assets,
+    spaces,
+    style: pick(body.style, STYLES, "不指定"),
+    tone: pick(body.tone, TONES, "中性自然"),
+    light: pick(body.light, LIGHTS, "白天自然光"),
+    camera: pick(body.camera, CAMERAS, "適中"),
+    opening: pick(body.opening, OPENINGS, "平面圖長出牆面家具"),
+    ratio: pick(body.ratio, RATIOS, "16:9 橫式"),
+    grade,
+  };
+}
 export const BGM = ["要製作新的", "用資產庫現有的", "不需要"];
 export const VOCALS = ["女聲（小玥）", "男聲（小則）", "小玥小則對唱", "不限"];
 
@@ -89,13 +148,14 @@ export function buildRequest(body, email, now = new Date()) {
     budget: clean(body.budget, 40),
     deadline: clean(body.deadline, 40),
   };
-  if (type === "影片") {
+  if (type === "影片" || type === "平面圖變實景") {
     if (!BGM.includes(body.bgm)) throw new Error("請選擇要不要製作背景音樂");
     req.bgm = body.bgm;
   }
   if (type === "唱跳影片") req.vocal = VOCALS.includes(body.vocal) ? body.vocal : "不限";
+  if (type === "平面圖變實景") Object.assign(req, buildPlanFields(body));
   const d = now.toISOString().slice(0, 10).replace(/-/g, "");
-  const id = `${d}-${series === "XMOTO" ? "xmoto" : "xyxz"}-${crypto.randomUUID().slice(0, 6)}`;
+  const id = `${d}-${SERIES_CODE[series]}-${crypto.randomUUID().slice(0, 6)}`;
   return { id, req, email };
 }
 
@@ -109,7 +169,7 @@ export function buildDecision(body, event) {
 
 // ---------- 影片／圖片（R2，支援影片拖拉需要的 Range） ----------
 async function serveMedia(request, env, key) {
-  if (!/^projects\/[\w\-一-鿿]+\/[\w.\-一-鿿]+$/.test(key)) return json({ error: "路徑不正確" }, 400);
+  if (!/^projects\/[\w\-一-鿿]+\/[\w.\-一-鿿]+$/.test(key) && !UPLOAD_KEY.test(key)) return json({ error: "路徑不正確" }, 400);
   const range = request.headers.get("range");
   let opts = {};
   if (range) {
@@ -303,6 +363,22 @@ export default {
           return json({ ok: false, to: auth.email, error: `${e.code || ""} ${e.message}`.trim() }, 502);
         }
       }
+      if (p === "/api/uploads" && request.method === "POST") {
+        // 老闆上傳平面圖、材質圖：先存到 R2 的 uploads/，送出需求單時再帶上這些檔名
+        const len = Number(request.headers.get("content-length") || 0);
+        if (len > MAX_UPLOAD) return json({ error: "圖片太大（上限 12MB）" }, 413);
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        if (!bytes.length) return json({ error: "沒有收到圖片" }, 400);
+        if (bytes.length > MAX_UPLOAD) return json({ error: "圖片太大（上限 12MB）" }, 413);
+        const ext = imageExt(bytes);
+        if (!ext) return json({ error: "只能上傳 JPG、PNG、WebP 圖片" }, 415);
+        const key = `uploads/${nowIso().slice(0, 10).replace(/-/g, "")}/${crypto.randomUUID()}.${ext}`;
+        await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: ext === "jpg" ? "image/jpeg" : "image/" + ext }, customMetadata: { by: auth.email } });
+        return json({ ok: true, key });
+      }
+      if (p === "/api/options" && request.method === "GET") {
+        return json({ roles: ASSET_ROLES, spaces: SPACES, styles: STYLES, tones: TONES, lights: LIGHTS, cameras: CAMERAS, openings: OPENINGS, ratios: RATIOS, grades: GRADES });
+      }
       if (p === "/api/requests" && request.method === "POST") {
         if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "格式錯誤" }, 415);
         let r;
@@ -311,12 +387,17 @@ export default {
         } catch (e) {
           return json({ error: e.message }, 400);
         }
+        const keys = (r.req.assets || []).map((a) => a.key);
+        for (const k of keys) if (!(await env.MEDIA.head(k))) return json({ error: "有圖片沒有上傳成功，請刪掉重傳" }, 400);
         const t = nowIso();
         await env.DB.batch([
           env.DB.prepare("INSERT INTO projects (id,series,title,stage,status,request_json,created_by,created_at,updated_at) VALUES (?,?,?,0,'待接單',?,?,?,?)").bind(
             r.id, r.req.series, r.req.title, JSON.stringify(r.req), auth.email, t, t
           ),
-          env.DB.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message) VALUES (?,?,?,0,'需求',?)").bind(r.id, t, "老闆", `交付新工作：${r.req.title}`),
+          env.DB.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,media_json) VALUES (?,?,?,0,'需求',?,?)").bind(
+            r.id, t, "老闆", `交付新工作：${r.req.title}` + (keys.length ? `\n附上 ${keys.length} 張圖：` + r.req.assets.map((a) => a.role + (a.note ? `（${a.note}）` : "")).join("、") : ""),
+            keys.length ? JSON.stringify(keys) : null
+          ),
         ]);
         return json({ ok: true, id: r.id });
       }

@@ -16,6 +16,8 @@
       → 撤回還沒被老闆決定的「等你決定」（例如內容寫錯），App 會顯示已作廢
   python 工作室App.py 專案 <專案ID>
       → 查看專案與最近的紀錄
+  python 工作室App.py 下載素材 <專案ID> --到 <專案資料夾>\00_老闆素材
+      → 把老闆在 App 上傳的平面圖、材質圖下載到電腦，並寫一份「素材清單.md」（用途、註明）
 
 注意：訊息裡不要放金鑰、密碼。檔案會上傳到 R2，老闆在 App 裡看得到。
 測試用：設環境變數 STUDIO_APP_TEST=<資料夾>，改用本機 SQLite 與資料夾，不連 Cloudflare。
@@ -38,7 +40,7 @@ APP_DIR = r"C:\xmoto-queue\studio-repo\studio\app"  # 有 wrangler.toml 的資�
 DB_NAME = "xmoto-studio"
 BUCKET = "xmoto-studio-media"
 STAGES = ["需求", "企劃", "分鏡", "美術", "配音", "剪輯", "品管", "驗收", "完成"]
-SERIES = {"小玥小則": "xyxz", "XMOTO": "xmoto"}
+SERIES = {"小玥小則": "xyxz", "XMOTO": "xmoto", "日常所": "nan"}
 KINDS = ["進度", "估價", "問題", "驗收", "決定", "需求"]
 STATUSES = ["待接單", "進行中", "等總監處理", "等待中", "等你決定", "暫停", "完成", "取消"]
 MAX_FILE = 95 * 1024 * 1024  # wrangler r2 object put 單檔上限約 100MB
@@ -108,6 +110,14 @@ class Wrangler:
             raise SystemExit(f"上傳失敗（{os.path.basename(src)}）：\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}")
 
 
+    def get(self, key: str, dst: str) -> None:
+        tmp = os.path.join(tempfile.gettempdir(), "studio_get_" + secrets.token_hex(4) + os.path.splitext(key)[1])
+        r = self._run(["r2", "object", "get", f"{BUCKET}/{key}", "--file", tmp, "--remote"])
+        if r.returncode != 0 or not os.path.isfile(tmp):
+            raise SystemExit(f"下載失敗（{key}）：\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}")
+        shutil.move(tmp, dst)
+
+
 class Local:
     def __init__(self, folder: str):
         self.folder = folder
@@ -128,6 +138,9 @@ class Local:
     def put(self, key: str, src: str, content_type: str) -> None:
         dst = os.path.join(self.folder, "media", key.replace("/", "__"))
         shutil.copyfile(src, dst)
+
+    def get(self, key: str, dst: str) -> None:
+        shutil.copyfile(os.path.join(self.folder, "media", key.replace("/", "__")), dst)
 
 
 def backend():
@@ -280,6 +293,49 @@ def cmd_show(b, a) -> dict:
     return {"專案": p, "最近紀錄": ev}
 
 
+def cmd_fetch_assets(b, a) -> dict:
+    """平面圖變實景：把老闆上傳的圖下載到專案資料夾，檔名用「序號_用途_註明」方便各部門辨認。"""
+    p = get_project(b, a.專案ID)
+    try:
+        req = json.loads(p.get("request_json") or "{}")
+    except ValueError:
+        req = {}
+    assets = req.get("assets") or []
+    if not assets:
+        raise SystemExit("這個專案沒有老闆上傳的素材")
+    os.makedirs(a.到, exist_ok=True)
+    bad = '\\/:*?"<>|'
+    rows, files = [], []
+    for i, it in enumerate(assets, 1):
+        key = it["key"]
+        if not key.startswith("uploads/") or ".." in key:
+            raise SystemExit(f"素材路徑不正確：{key}")
+        note = "".join("_" if c in bad else c for c in (it.get("note") or ""))[:30].strip()
+        name = f"{i:02d}_{it['role']}" + (f"_{note}" if note else "") + os.path.splitext(key)[1]
+        dst = os.path.join(a.到, name)
+        b.get(key, dst)
+        files.append(dst)
+        rows.append(f"| {i:02d} | {it['role']} | {it.get('note') or ''} | {name} |")
+    grade = req.get("grade") or {}
+    gname = {"warmth": "色溫（冷−／暖＋）", "brightness": "亮度", "saturation": "飽和度", "contrast": "對比"}
+    md = "\n".join([
+        f"# 老闆素材清單：{p['title']}", "",
+        f"專案：{p['id']}　系列：{p['series']}　類型：{req.get('type', '')}", "",
+        "| # | 用途 | 註明 | 檔名 |", "|---|---|---|---|", *rows, "",
+        "## 老闆選的設定", "",
+        f"- 要拍的空間（依序）：{'、'.join(req.get('spaces') or [])}",
+        f"- 風格：{req.get('style', '')}　色調：{req.get('tone', '')}　光線：{req.get('light', '')}",
+        f"- 運鏡：{req.get('camera', '')}　開場：{req.get('opening', '')}　比例：{req.get('ratio', '')}",
+        "- 細節調整（-5～+5，0 是不調）：" + "、".join(f"{gname[k]} {grade.get(k, 0):+d}" for k in gname),
+        f"- 背景音樂：{req.get('bgm', '')}　長度：{req.get('length', '')}",
+        f"- 補充說明：{req.get('topic', '')}",
+        f"- 一定要有：{req.get('must', '')}　不要出現：{req.get('avoid', '')}", "",
+    ])
+    with open(os.path.join(a.到, "素材清單.md"), "w", encoding="utf-8") as f:
+        f.write(md)
+    return {"ok": True, "下載": len(files), "資料夾": a.到, "清單": os.path.join(a.到, "素材清單.md")}
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="總監用：寫入／讀取手機 App")
@@ -294,9 +350,10 @@ def main() -> int:
     s = sub.add_parser("已處理"); s.add_argument("事件ID", nargs="+")
     s = sub.add_parser("作廢"); s.add_argument("事件ID", nargs="+"); s.add_argument("--理由")
     s = sub.add_parser("專案"); s.add_argument("專案ID")
+    s = sub.add_parser("下載素材"); s.add_argument("專案ID"); s.add_argument("--到", required=True)
     a = ap.parse_args()
     b = backend()
-    fn = {"待辦": cmd_pending, "接單": cmd_accept, "開專案": cmd_new, "回報": cmd_report, "已處理": cmd_handled, "作廢": cmd_void, "專案": cmd_show}[a.cmd]
+    fn = {"待辦": cmd_pending, "接單": cmd_accept, "開專案": cmd_new, "回報": cmd_report, "已處理": cmd_handled, "作廢": cmd_void, "專案": cmd_show, "下載素材": cmd_fetch_assets}[a.cmd]
     print(json.dumps(fn(b, a), ensure_ascii=False, indent=1))
     return 0
 
