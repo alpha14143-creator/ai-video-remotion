@@ -261,7 +261,7 @@ def cmd_new(b, a) -> dict:
     req = {"series": a.系列, "title": title, "topic": a.需求 or ""}
     b.sql(
         "INSERT INTO projects(id,series,title,stage,status,request_json,created_by,created_at,updated_at) VALUES("
-        f"{q(pid)},{q(a.系列)},{q(title)},1,'進行中',{q(json.dumps(req, ensure_ascii=False))},'總監',{q(t)},{q(t)});\n"
+        f"{q(pid)},{q(a.系列)},{q(title)},1,'進行中',{q(json.dumps(req, ensure_ascii=False))},{q((a.送件人 or '總監').strip().lower())},{q(t)},{q(t)});\n"
         "INSERT INTO events(project_id,at,actor,stage,kind,message) VALUES("
         f"{q(pid)},{q(t)},'總監',0,'需求',{q('總監開立新專案：' + title)});\n"
     )
@@ -342,7 +342,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("待辦")
     s = sub.add_parser("接單"); s.add_argument("專案ID"); s.add_argument("--訊息", default="總監已接單，交給企劃部開始企劃")
-    s = sub.add_parser("開專案"); s.add_argument("--系列", required=True); s.add_argument("--標題", required=True); s.add_argument("--需求")
+    s = sub.add_parser("開專案"); s.add_argument("--系列", required=True); s.add_argument("--標題", required=True); s.add_argument("--需求"); s.add_argument("--送件人", help="老闆的登入 Email：通知信只寄給他")
     s = sub.add_parser("回報")
     s.add_argument("專案ID"); s.add_argument("--部門", required=True); s.add_argument("--訊息", required=True)
     s.add_argument("--類型", default="進度"); s.add_argument("--階段"); s.add_argument("--檔案", nargs="*")
