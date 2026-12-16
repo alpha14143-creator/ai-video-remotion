@@ -28,7 +28,7 @@
   - 舊的 n8n 自動化不再使用，但**影片送 FUN 仍然一律走 n8n**。
   - XMOTO 的橄欖綠 T 恤男性是**男店長**（參考圖檔名寫「男顧客」，但已確認是男店長）。
 - [2026-12-14] 手機 App（https://studio.xmotofy.com）：
-  - 登入用 Cloudflare Access 的 Gmail 驗證碼；帳號要**兩組**，第二組的 Email 之後使用者會給。
+  - 登入用 Cloudflare Access 的 Gmail 驗證碼；帳號要**兩組**：alpha14143@gmail.com、grasping81508@gmail.com（2026-12-16 加入第二組，兩組都能登入、都收通知信）。
   - 需要老闆決定的事，用 **Cloudflare 寄 Email 到 Gmail** 通知；寄不了的話改用 App 推播。
   - 自動檢查**每天 9 點到 21 點、每小時一次**（台灣時間）。為了**節省額度**，一開始先查 App 待辦，沒事就立刻結束。
 
@@ -42,6 +42,13 @@
   - 小玥小則做影片可以**只用細節圖**，但每鏡要有完整提示詞（照「小玥小則提示詞加強法」）。
   - XMOTO 片尾：老闆**實拍**的店門口照片（`剪輯區\01_素材入口\_共用\Xmoto片尾\片尾_店面資訊照.jpg`），**所有 XMOTO 影片結尾都用這張**；布條被風吹變形不是錯字。
   - 廣告裡的客人對話是**模擬**的，不加「情境示意」小字。
+
+- [2026-12-16] App 帳號與「平面圖變實景」（使用者交代）：
+  - 新增登入帳號要改三處：Cloudflare Access「studio」的原則「工作室成員」加 Email、Worker 機密 `ALLOWED_EMAILS`、Email Routing 目的地址（對方要點驗證信才收得到通知信）。
+  - 登入方法用 **One-time PIN**（Email 驗證碼）：Zero Trust「整合 → 識別提供者」要有 One-time PIN，studio 應用程式的「認證」選 One-time PIN。只剩「Cloudflare」登入時，非帳號成員登不進去。
+  - 「平面圖變實景」的室內燈光色溫：**保留按鈕，也可以自己輸入 K 值**（1800～10000）。
+  - 日常所 LOGO 用官網頁首那張（`studio/資產/日常所/日常所_LOGO.png`），網站 https://nan-simpledesign.nansimpledesign-studio.workers.dev 。
+  - 部署正式 App 前先問老闆同意。
 
 ## 做錯與提醒
 <!-- 格式：
