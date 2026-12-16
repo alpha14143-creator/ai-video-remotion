@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T01:17:52.912Z",
+ "generatedAt": "2026-12-16T01:21:31.354Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -16,9 +16,9 @@
   "riskAmt": 1500
  },
  "money": {
-  "realized": -2607,
+  "realized": -2507,
   "unrealized": 1457,
-  "equity": 98850,
+  "equity": 98950,
   "skipped": 14,
   "holding": 5,
   "cashUsed": 95112
@@ -32,11 +32,11 @@
    "n": 4,
    "fillRate": 29,
    "winRate": 50,
-   "avgWinR": 1.03,
+   "avgWinR": 1.06,
    "avgLossR": -0.68,
-   "expR": 0.175,
-   "expRet": -0.125,
-   "pf": 1.51
+   "expR": 0.193,
+   "expRet": -0.11,
+   "pf": 1.57
   },
   "swing": {
    "signals": 4,
@@ -54,10 +54,10 @@
    "n": 15,
    "R": 6.03
   },
-  "totalR": -0.52
+  "totalR": -0.45
  },
  "backtest": {
-  "daytradeExpR": -0.038,
+  "daytradeExpR": -0.037,
   "daytradeWin": 47.3,
   "swingExpR": 0.13,
   "swingWin": 46.8
@@ -259,8 +259,8 @@
      "t1": 78.6,
      "t2": 79.6,
      "status": "filled",
-     "R": 1.03,
-     "ret": 0.93,
+     "R": 1.1,
+     "ret": 0.99,
      "reason": "t1",
      "hold": null,
      "fill": 77.6,
@@ -270,7 +270,7 @@
        "w": 0.5
       },
       {
-       "px": 78.4,
+       "px": 78.5,
        "w": 0.5
       }
      ],
@@ -284,17 +284,17 @@
       "stop": 77.5999984741211,
       "exits": [
        {
-        "px": 78.4,
+        "px": 78.5,
         "w": 1
        }
       ],
-      "R": -0.23,
+      "R": -0.1,
       "reason": "close",
       "H": 78.4,
       "L": 77.6,
       "entryIdx": 7,
       "qty": 1000,
-      "pnl": -179,
+      "pnl": -79,
       "skip": null
      },
      "qty": null,
