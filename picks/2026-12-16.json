@@ -1,11 +1,40 @@
 {
  "date": "2026-12-16",
- "generatedAt": "2026-12-16T05:52:42.496Z",
+ "generatedAt": "2026-12-16T05:54:59.234Z",
  "shortBan": true,
  "us": {
   "available": false
  },
  "picks": [
+  {
+   "code": "2891",
+   "name": "中信金",
+   "market": "上市",
+   "kind": "daytrade",
+   "cheap": false,
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 56.60（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 56.6,
+    "stop": 57.3,
+    "t1": 55.5,
+    "t2": 53.6,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.57
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 4.0%",
+    "20 日均成交 44.9 億",
+    "近 5 日量增 1.2 倍"
+   ],
+   "atr": 2.21
+  },
   {
    "code": "2885",
    "name": "元大金",
@@ -33,34 +62,6 @@
     "20 日均成交 17.5 億"
    ],
    "atr": 2.46
-  },
-  {
-   "code": "2891",
-   "name": "中信金",
-   "market": "上市",
-   "kind": "daytrade",
-   "cheap": false,
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 57.20（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 57.2,
-    "stop": 57.9,
-    "t1": 56.1,
-    "t2": 53.9,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.57
-   },
-   "estOpen": null,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 4.0%",
-    "20 日均成交 43.7 億"
-   ],
-   "atr": 2.21
   },
   {
    "code": "2890",
@@ -285,6 +286,34 @@
     "RSI 62"
    ],
    "atr": 16.11
+  },
+  {
+   "code": "6150",
+   "name": "撼訊",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 83.70 不破時分批買進",
+    "entry": 83.7,
+    "stop": 76.9,
+    "t1": 97,
+    "t2": 103.5,
+    "valid": true,
+    "rr": 1.96
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.1 個 ATR",
+    "RSI 65"
+   ],
+   "atr": 7.66
   },
   {
    "code": "2453",
