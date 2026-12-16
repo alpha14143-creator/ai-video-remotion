@@ -14,6 +14,17 @@ export const STYLES = ["不指定", "現代簡約", "北歐", "日式無印", "�
 export const TIMES = ["清晨", "中午", "午後", "黃昏", "晚上"];
 // 室內燈光色溫（K）：數字越小越黃、越大越白
 export const KELVINS = ["2700K 暖黃", "3000K 暖白", "4000K 自然白", "5000K 晝白", "6500K 冷白", "不開燈"];
+// 也可以自己輸入 K 值（1800～10000），例如 3500 → 「3500K（自訂）」
+export function pickKelvin(v) {
+  const t = String(v ?? "").trim();
+  if (KELVINS.includes(t)) return t;
+  const m = /^(\d{4,5})\s*[kK]?(（自訂）)?$/.exec(t);
+  if (m) {
+    const n = Number(m[1]);
+    if (n >= 1800 && n <= 10000) return `${n}K（自訂）`;
+  }
+  return "3000K 暖白";
+}
 export const CAMERAS = ["平穩慢運鏡", "適中", "極速 FPV（快慢變速）"];
 export const OPENINGS = ["平面圖長出牆面家具", "從俯視完工圖開始", "直接在室內開場"];
 export const RATIOS = ["16:9 橫式", "9:16 直式"];
@@ -56,7 +67,7 @@ export function buildPlanFields(body) {
     style: followRef ? "照參考圖" : pick(body.style, STYLES, "不指定"),
     followRef,
     time: pick(body.time, TIMES, "中午"),
-    kelvin: pick(body.kelvin, KELVINS, "3000K 暖白"),
+    kelvin: pickKelvin(body.kelvin),
     camera: pick(body.camera, CAMERAS, "適中"),
     opening: pick(body.opening, OPENINGS, "平面圖長出牆面家具"),
     ratio: pick(body.ratio, RATIOS, "16:9 橫式"),

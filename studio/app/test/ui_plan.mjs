@@ -37,6 +37,14 @@ console.log("預覽文字：", await page.textContent("#pvTxt"));
 await page.locator("#pv").screenshot({ path: `${OUT}/預覽_黃昏2700K.png` });
 await page.click('#time [data-v="中午"]'); await page.click('#kelvin [data-v="6500K 冷白"]');
 await page.locator("#pv").screenshot({ path: `${OUT}/預覽_中午6500K.png` });
+await page.fill("#kelvinIn", "3500");
+const kt = await page.textContent("#pvTxt");
+const pressed = await page.locator('#kelvin [aria-pressed="true"]').count();
+console.log("自訂色溫：", kt, "按鈕取消選取", pressed === 0);
+if (!kt.includes("3500K（自訂）") || pressed !== 0) { console.log("❌ 自訂色溫沒有生效"); process.exitCode = 1; }
+await page.locator("#pv").screenshot({ path: `${OUT}/預覽_中午3500K自訂.png` });
+await page.click('#kelvin [data-v="6500K 冷白"]');
+console.log("點按鈕後輸入框清空：", (await page.inputValue("#kelvinIn")) === "");
 await page.click('#time [data-v="晚上"]'); await page.click('#kelvin [data-v="2700K 暖黃"]');
 await page.locator("#pv").screenshot({ path: `${OUT}/預覽_晚上2700K.png` });
 await page.click('#camera [data-v="極速 FPV（快慢變速）"]'); await page.click('#ratio [data-v="9:16 直式"]');

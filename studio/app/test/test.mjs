@@ -136,9 +136,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     ok("存下空間、時段、燈光色溫、比例、風格");
     const ev = db.prepare("SELECT message,media_json FROM events WHERE project_id=?").get(ok1.data.id);
     assert.equal(JSON.parse(ev.media_json).length, 3); assert.match(ev.message, /平面圖（1F）、牆面（客廳主牆）、地板/); ok("交付紀錄附上 3 張圖與用途，總監看得到");
-    const df = await call(env, "/api/requests", { method: "POST", body: { ...base, assets: [assets[0]], style: "外星風", time: "半夜", kelvin: "9999K" } });
+    const df = await call(env, "/api/requests", { method: "POST", body: { ...base, assets: [assets[0]], style: "外星風", time: "半夜", kelvin: "99999K" } });
     const rq2 = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(df.data.id).request_json);
     assert.equal(rq2.style, "不指定"); assert.equal(rq2.time, "中午"); assert.equal(rq2.kelvin, "3000K 暖白"); ok("沒選或亂填的項目用預設值（不指定風格、中午、3000K）");
+    const ck = await call(env, "/api/requests", { method: "POST", body: { ...base, assets: [assets[0]], kelvin: "3500" } });
+    assert.equal(JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(ck.data.id).request_json).kelvin, "3500K（自訂）");
+    const ck2 = await call(env, "/api/requests", { method: "POST", body: { ...base, assets: [assets[0]], kelvin: "1500" } });
+    assert.equal(JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(ck2.data.id).request_json).kelvin, "3000K 暖白");
+    ok("燈光色溫可自己輸入（3500 → 3500K（自訂）），超出 1800～10000 用預設 3000K");
     await bad({ ...base, assets, followRef: true }, /風格參考/, "選了照參考圖卻沒有參考圖 → 拒絕");
     const u4 = await up(jpg);
     const fr = await call(env, "/api/requests", { method: "POST", body: { ...base, assets: [...assets, { key: u4.data.key, role: "風格參考", note: "IG 收藏的客廳" }], followRef: true, style: "北歐" } });

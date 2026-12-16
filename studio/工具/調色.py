@@ -103,7 +103,7 @@ def main() -> int:
     ap.add_argument("--in", dest="src", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--時段", choices=list(TIMES))
-    ap.add_argument("--色溫", type=int, help="室內燈光色溫 K（2700～6500），不開燈就不要帶")
+    ap.add_argument("--色溫", type=int, help="室內燈光色溫 K（1800～10000，可自訂），不開燈就不要帶")
     ap.add_argument("--參考", help="風格參考圖：把色調對齊這張")
     ap.add_argument("--強度", type=float, default=0.8, help="對齊參考圖的強度 0～1（預設 0.8）")
     a = ap.parse_args()
@@ -123,7 +123,7 @@ def main() -> int:
     if a.時段 or a.色溫:
         k, br, sa, co = TIMES.get(a.時段 or "中午")
         if a.色溫:  # 室內燈越黃，畫面整體再偏暖一點（燈光影響約三成）
-            k = round(k * 0.7 + max(2700, min(6500, a.色溫)) * 0.3)
+            k = round(k * 0.7 + max(1800, min(10000, a.色溫)) * 0.3)
         filters.append(f"colortemperature=temperature={k}:mix=0.6")
         filters.append(f"eq=brightness={br}:saturation={sa}:contrast={co}")
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", a.src, "-vf", ",".join(filters)]

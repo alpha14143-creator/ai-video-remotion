@@ -32,7 +32,7 @@ a{color:var(--amber)}.back{display:inline-block;margin-bottom:8px}[hidden]{displ
 .up img{width:76px;height:76px;object-fit:cover;border-radius:8px;flex:none;background:#fff}.upf{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.upf select,.upf input{padding:8px 10px;font-size:15px}
 .ups-st{font-size:12px;color:var(--mute)}.ups-st.ok{color:#5fd99c}.ups-st.err{color:#ff8a82}.del{flex:none;width:36px;height:36px;border-radius:99px;border:0;background:#2a3135;color:var(--ink);font-size:16px}
 .upbtn{display:block;text-align:center;margin:8px 0 0;padding:12px;border:2px dashed #3a4448;border-radius:12px;color:var(--amber);font-weight:700;font-size:16px;cursor:pointer}
-.opts.three button{flex:1 1 28%;min-height:48px;padding:4px 6px;font-size:14px;line-height:1.3}.opts.five button{flex:1 1 17%;min-height:44px;padding:4px 2px;font-size:14px}#kelvin button{font-size:13px}.kd{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:5px;vertical-align:middle;border:1px solid #0006}
+.opts.three button{flex:1 1 28%;min-height:48px;padding:4px 6px;font-size:14px;line-height:1.3}.opts.five button{flex:1 1 17%;min-height:44px;padding:4px 2px;font-size:14px}#kelvin button{font-size:13px}.kin{display:flex;align-items:center;gap:8px;margin-top:8px}.kin input{flex:1}.kd{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:5px;vertical-align:middle;border:1px solid #0006}
 .pv{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:#000}.pv img{width:100%;height:100%;object-fit:cover;display:block}.pv i{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}.pv i#pvT{mix-blend-mode:soft-light}
 .pv span{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;font-size:13px;padding:2px 10px;border-radius:99px}
 .sw{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;background:#111517;border:1px solid var(--line);border-radius:12px;padding:12px}.sw input{width:22px;height:22px;accent-color:var(--amber);margin:0}
@@ -102,7 +102,7 @@ view.innerHTML='<div class="card"><h2>交付新工作</h2><label>工作類型</l
 '<label>要拍的空間（可多選，依序出場）</label><div class="opts chips" id="spaces"></div>'+
 '<div id="refBox" hidden><label class="sw"><input type="checkbox" id="followRef"> 照參考圖的風格、色調製作</label><p class="mute" style="margin:2px 0 0">格局照平面圖；有標用途的材質照材質圖。</p></div>'+
 '<div id="styleBox"><label>風格</label><select id="style"></select></div>'+
-'<label>時段</label><div class="opts five" id="time"></div><label>室內燈光色溫</label><div class="opts three" id="kelvin"></div>'+
+'<label>時段</label><div class="opts five" id="time"></div><label>室內燈光色溫</label><div class="opts three" id="kelvin"></div><div class="kin"><input id="kelvinIn" type="number" inputmode="numeric" min="1800" max="10000" step="100" placeholder="或自己輸入 K 值（1800～10000，例：3500）"><span class="mute">K</span></div>'+
 '<label>效果預覽（示意，實際以產出的圖為準）</label><div class="pv" id="pv" hidden><img id="pvImg" alt=""><i id="pvK"></i><i id="pvT"></i><span id="pvTxt"></span></div>'+
 '<label>運鏡</label><div class="opts three" id="camera"></div><label>開場方式</label><div class="opts three" id="opening"></div><label>畫面比例</label><div class="opts" id="ratio"></div>'+
 '</div>'+
@@ -134,7 +134,8 @@ $('pvTxt').textContent=sel.time+'・'+sel.kelvin;}
 async function loadOpts(){if(O)return;try{O=await api('/api/options');}catch(e){$('out').className='out err';$('out').textContent='❌ 選項讀取失敗：'+e.message;return;}
 $('style').innerHTML=O.styles.map(s=>'<option>'+esc(s)+'</option>').join('');
 ['time','kelvin','camera','opening','ratio'].forEach(k=>{const g=$(k);g.innerHTML=O[k+'s'].map(v=>{const n=parseInt(v,10);const dot=k==='kelvin'&&n?'<i class="kd" style="background:rgb('+k2rgb(n).join(',')+')"></i>':'';return '<button type="button" data-v="'+esc(v)+'" aria-pressed="'+(v===sel[k])+'">'+dot+esc(v)+'</button>';}).join('');
-g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sel[k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));preview();}));});
+g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sel[k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(k==='kelvin')$('kelvinIn').value='';preview();}));});
+$('kelvinIn').oninput=()=>{const n=parseInt($('kelvinIn').value,10);if(n>=1800&&n<=10000){sel.kelvin=n+'K（自訂）';$('kelvin').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));preview();}};
 const sp=$('spaces');sp.innerHTML=O.spaces.map(v=>'<button type="button" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('');
 sp.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;if(spaces.has(v))spaces.delete(v);else spaces.add(v);b.setAttribute('aria-pressed',spaces.has(v));}));
 $('followRef').onchange=()=>{$('styleBox').hidden=$('followRef').checked;};}
