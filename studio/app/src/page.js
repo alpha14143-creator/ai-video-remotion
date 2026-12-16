@@ -32,9 +32,11 @@ a{color:var(--amber)}.back{display:inline-block;margin-bottom:8px}[hidden]{displ
 .up img{width:76px;height:76px;object-fit:cover;border-radius:8px;flex:none;background:#fff}.upf{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.upf select,.upf input{padding:8px 10px;font-size:15px}
 .ups-st{font-size:12px;color:var(--mute)}.ups-st.ok{color:#5fd99c}.ups-st.err{color:#ff8a82}.del{flex:none;width:36px;height:36px;border-radius:99px;border:0;background:#2a3135;color:var(--ink);font-size:16px}
 .upbtn{display:block;text-align:center;margin:8px 0 0;padding:12px;border:2px dashed #3a4448;border-radius:12px;color:var(--amber);font-weight:700;font-size:16px;cursor:pointer}
-.opts.three button{flex:1 1 28%;min-height:48px;padding:4px 6px;font-size:14px;line-height:1.3}.opts.chips button{flex:0 1 auto;min-height:42px;padding:0 14px;font-size:15px}
-.grades{background:#111517;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gr+.gr{margin-top:8px}.grh{display:flex;justify-content:space-between;font-size:14px}.grh b{color:var(--amber)}
-.grr{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.grr input{flex:1;padding:0;border:0;background:none;accent-color:var(--amber);height:32px}
+.opts.three button{flex:1 1 28%;min-height:48px;padding:4px 6px;font-size:14px;line-height:1.3}.opts.five button{flex:1 1 17%;min-height:44px;padding:4px 2px;font-size:14px}#kelvin button{font-size:13px}.kd{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:5px;vertical-align:middle;border:1px solid #0006}
+.pv{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:#000}.pv img{width:100%;height:100%;object-fit:cover;display:block}.pv i{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}.pv i#pvT{mix-blend-mode:soft-light}
+.pv span{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;font-size:13px;padding:2px 10px;border-radius:99px}
+.sw{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;background:#111517;border:1px solid var(--line);border-radius:12px;padding:12px}.sw input{width:22px;height:22px;accent-color:var(--amber);margin:0}
+.opts.chips button{flex:0 1 auto;min-height:42px;padding:0 14px;font-size:15px}
 .link{background:none;border:0;color:var(--amber);font:600 14px inherit;padding:6px 0;margin-top:4px}.tag.nan{background:#2b2418;color:#e6c08a}
 .badge{background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;margin-left:4px}
 </style></head><body><main>
@@ -77,8 +79,8 @@ catch(e){view.innerHTML='<div class="card err-box">讀取失敗：'+esc(e.messag
 
 async function project(id){setNav('');view.innerHTML='<div class="card mute">讀取中…</div>';
 try{const d=await api('/api/projects/'+encodeURIComponent(id));STAGES=d.stages;const p=d.project;let req={};try{req=JSON.parse(p.request_json||'{}');}catch{}
-const gName={warmth:'色溫',brightness:'亮度',saturation:'飽和度',contrast:'對比'};if(req.grade)req.gradeText=Object.keys(gName).map(k=>gName[k]+' '+(req.grade[k]>0?'+':'')+(req.grade[k]||0)).join('、');
-const reqHtml=['type:類型','bgm:背景音樂','vocal:誰來唱','spaces:要拍的空間','style:風格','tone:色調','light:光線','camera:運鏡','opening:開場','ratio:比例','gradeText:細節調整','topic:主題／方向','length:長度','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');const v=Array.isArray(req[k])?req[k].join('、'):req[k];return v?'<div style="white-space:pre-line"><span class="mute">'+l+'：</span>'+esc(v)+'</div>':'';}).join('')+(req.assets&&req.assets.length?'<div><span class="mute">附圖：</span>'+esc(req.assets.map(a=>a.role+(a.note?'（'+a.note+'）':'')).join('、'))+'</div>'+media(req.assets.map(a=>a.key)):'');
+if(req.followRef)req.followText='是（格局照平面圖）';
+const reqHtml=['type:類型','bgm:背景音樂','vocal:誰來唱','spaces:要拍的空間','followText:照參考圖','style:風格','time:時段','kelvin:燈光色溫','camera:運鏡','opening:開場','ratio:比例','topic:主題／方向','length:長度','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');const v=Array.isArray(req[k])?req[k].join('、'):req[k];return v?'<div style="white-space:pre-line"><span class="mute">'+l+'：</span>'+esc(v)+'</div>':'';}).join('')+(req.assets&&req.assets.length?'<div><span class="mute">附圖：</span>'+esc(req.assets.map(a=>a.role+(a.note?'（'+a.note+'）':'')).join('、'))+'</div>'+media(req.assets.map(a=>a.key)):'');
 const evs=d.events.map(e=>{const need=e.needs_decision&&!e.decision;const opts=parse(e.options_json);
 let dec='';if(need){dec='<div class="opts" data-ev="'+e.id+'">'+(opts.length?opts:['好','不好']).map(o=>'<button type="button" data-opt="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><label>補充說明（例：退回第 3 鏡太暗）</label><textarea data-note="'+e.id+'" maxlength="500"></textarea><button class="go" data-send="'+e.id+'">送出決定</button><p class="out" data-out="'+e.id+'"></p>';}
 else if(e.needs_decision){dec='<div class="mute">✅ 已決定：'+esc(e.decision)+(e.decision_note?'（'+esc(e.decision_note)+'）':'')+'　'+fmt(e.decided_at)+'</div>';}
@@ -98,10 +100,12 @@ view.innerHTML='<div class="card"><h2>交付新工作</h2><label>工作類型</l
 '<div data-for="平面圖變實景"><label>平面圖（必填，1～3 張）</label><div class="ups" id="planList"></div><label class="upbtn">📐 上傳平面圖<input type="file" accept="image/*" multiple id="planFile" hidden></label>'+
 '<label>材質與參考圖</label><p class="mute" style="margin:0 0 6px">牆面、地板、天花板、櫃體、家具…每張選用途，可註明用在哪裡（例：客廳主牆）</p><div class="ups" id="matList"></div><label class="upbtn">🧱 上傳材質圖<input type="file" accept="image/*" multiple id="matFile" hidden></label>'+
 '<label>要拍的空間（可多選，依序出場）</label><div class="opts chips" id="spaces"></div>'+
-'<label>風格</label><select id="style"></select>'+
-'<label>色調</label><div class="opts three" id="tone"></div><label>光線</label><div class="opts three" id="light"></div>'+
+'<div id="refBox" hidden><label class="sw"><input type="checkbox" id="followRef"> 照參考圖的風格、色調製作</label><p class="mute" style="margin:2px 0 0">格局照平面圖；有標用途的材質照材質圖。</p></div>'+
+'<div id="styleBox"><label>風格</label><select id="style"></select></div>'+
+'<label>時段</label><div class="opts five" id="time"></div><label>室內燈光色溫</label><div class="opts three" id="kelvin"></div>'+
+'<label>效果預覽（示意，實際以產出的圖為準）</label><div class="pv" id="pv" hidden><img id="pvImg" alt=""><i id="pvK"></i><i id="pvT"></i><span id="pvTxt"></span></div>'+
 '<label>運鏡</label><div class="opts three" id="camera"></div><label>開場方式</label><div class="opts three" id="opening"></div><label>畫面比例</label><div class="opts" id="ratio"></div>'+
-'<label>細節調整</label><div class="grades" id="grades"></div></div>'+
+'</div>'+
 '<div data-for="影片 平面圖變實景"><label>背景音樂</label><div class="opts" id="bgms"><button type="button" data-b="要製作新的">🎵 要製作新的</button><button type="button" data-b="用資產庫現有的">📁 用資產庫現有的</button><button type="button" data-b="不需要">🚫 不需要</button></div><p class="mute" id="bgmHint"></p></div>'+
 '<div data-for="唱跳影片"><label>誰來唱</label><select id="vocal"><option>女聲（小玥）</option><option>男聲（小則）</option><option>小玥小則對唱</option><option>不限</option></select></div>'+
 '<label id="topicL">主題／想講什麼</label><textarea id="topic" maxlength="500"></textarea>'+
@@ -119,23 +123,28 @@ document.querySelectorAll('#types button').forEach(b=>b.addEventListener('click'
 let bgm='';const bgmHints={'要製作新的':'工作室會寫好音樂提示詞＋估價送到 App 給你確認，同意才製作；音樂先做好，影片再依音樂長度剪。','用資產庫現有的':'工作室從資產庫挑 2～3 首給你選，不花錢。','不需要':'這支影片不放背景音樂。'};
 document.querySelectorAll('#bgms button').forEach(b=>b.addEventListener('click',()=>{bgm=b.dataset.b;document.querySelectorAll('#bgms button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('bgmHint').textContent=bgmHints[bgm];$('out').textContent='';}));
 // ---- 平面圖變實景：選項、上傳、細節調整 ----
-let O=null;const sel={tone:'中性自然',light:'白天自然光',camera:'適中',opening:'平面圖長出牆面家具',ratio:'16:9 橫式'};const spaces=new Set();const grade={warmth:0,brightness:0,saturation:0,contrast:0};
-const gradeEnds={warmth:['冷','暖'],brightness:['暗','亮'],saturation:['淡','濃'],contrast:['柔','強']};
+let O=null;const sel={time:'中午',kelvin:'3000K 暖白',camera:'適中',opening:'平面圖長出牆面家具',ratio:'16:9 橫式'};const spaces=new Set();
+// 色溫 K → RGB（近似），給預覽用
+function k2rgb(k){const t=k/100;let r,g,b;if(t<=66){r=255;g=99.47*Math.log(t)-161.12;b=t<=19?0:138.52*Math.log(t-10)-305.04;}else{r=329.7*Math.pow(t-60,-0.1332);g=288.12*Math.pow(t-60,-0.0755);b=255;}const c=v=>Math.round(Math.max(0,Math.min(255,v)));return[c(r),c(g),c(b)];}
+const TIMEFX={'清晨':{f:'brightness(.95) saturate(.9)',c:'rgb(150,175,230)',o:.18,lamp:.25},'中午':{f:'brightness(1.06) contrast(1.03)',c:'rgb(255,255,250)',o:0,lamp:.15},'午後':{f:'brightness(1.02)',c:'rgb(255,225,180)',o:.12,lamp:.2},'黃昏':{f:'brightness(.88) saturate(1.1)',c:'rgb(255,150,70)',o:.28,lamp:.35},'晚上':{f:'brightness(.55) saturate(.9)',c:'rgb(20,30,70)',o:.35,lamp:.6}};
+function preview(){if(!$('pv'))return;const src=(items.find(i=>i.role==='風格參考')||items.find(i=>i.role!=='平面圖')||items[0]||{}).url;$('pv').hidden=!src;if(!src)return;$('pvImg').src=src;
+const t=TIMEFX[sel.time]||TIMEFX['中午'];$('pvImg').style.filter=t.f;$('pvT').style.background=t.c;$('pvT').style.opacity=t.o;
+const k=parseInt(sel.kelvin,10);if(k){const[r,g,b]=k2rgb(k);$('pvK').style.background='rgb('+r+','+g+','+b+')';$('pvK').style.opacity=t.lamp;}else $('pvK').style.opacity=0;
+$('pvTxt').textContent=sel.time+'・'+sel.kelvin;}
 async function loadOpts(){if(O)return;try{O=await api('/api/options');}catch(e){$('out').className='out err';$('out').textContent='❌ 選項讀取失敗：'+e.message;return;}
 $('style').innerHTML=O.styles.map(s=>'<option>'+esc(s)+'</option>').join('');
-['tone','light','camera','opening','ratio'].forEach(k=>{const g=$(k);g.innerHTML=O[k+'s'].map(v=>'<button type="button" data-v="'+esc(v)+'" aria-pressed="'+(v===sel[k])+'">'+esc(v)+'</button>').join('');
-g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sel[k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));}));});
+['time','kelvin','camera','opening','ratio'].forEach(k=>{const g=$(k);g.innerHTML=O[k+'s'].map(v=>{const n=parseInt(v,10);const dot=k==='kelvin'&&n?'<i class="kd" style="background:rgb('+k2rgb(n).join(',')+')"></i>':'';return '<button type="button" data-v="'+esc(v)+'" aria-pressed="'+(v===sel[k])+'">'+dot+esc(v)+'</button>';}).join('');
+g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sel[k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));preview();}));});
 const sp=$('spaces');sp.innerHTML=O.spaces.map(v=>'<button type="button" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('');
 sp.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;if(spaces.has(v))spaces.delete(v);else spaces.add(v);b.setAttribute('aria-pressed',spaces.has(v));}));
-$('grades').innerHTML=Object.keys(O.grades).map(k=>'<div class="gr"><div class="grh"><span>'+esc(O.grades[k])+'</span><b id="gv_'+k+'">0</b></div><div class="grr"><span>'+gradeEnds[k][0]+'</span><input type="range" min="-5" max="5" step="1" value="0" data-g="'+k+'"><span>'+gradeEnds[k][1]+'</span></div></div>').join('')+'<button type="button" class="link" id="greset">全部歸零</button>';
-$('grades').querySelectorAll('input').forEach(r=>r.addEventListener('input',()=>{grade[r.dataset.g]=Number(r.value);$('gv_'+r.dataset.g).textContent=(r.value>0?'+':'')+r.value;}));
-$('greset').onclick=()=>$('grades').querySelectorAll('input').forEach(r=>{r.value=0;r.dispatchEvent(new Event('input'));});}
+$('followRef').onchange=()=>{$('styleBox').hidden=$('followRef').checked;};}
 const items=[];let seq=0;
 async function shrink(file,max){try{const bm=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));return b||file;}catch{return file;}}
 function renderUps(){for(const [box,plan] of [['planList',true],['matList',false]]){const list=items.filter(i=>(i.role==='平面圖')===plan);
 $(box).innerHTML=list.map(i=>'<div class="up" data-i="'+i.id+'"><img src="'+i.url+'" alt=""><div class="upf">'+(plan?'<div class="mute">平面圖</div>':'<select data-role>'+((O&&O.roles)||[]).filter(r=>r!=='平面圖').map(r=>'<option'+(r===i.role?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select>')+
 '<input data-note maxlength="60" placeholder="'+(plan?'註明（例：1F、2F）':'用在哪裡（例：客廳主牆）')+'" value="'+esc(i.note)+'"><span class="ups-st '+(i.state==='err'?'err':i.state==='ok'?'ok':'')+'">'+(i.state==='ok'?'✅ 已上傳':i.state==='err'?'❌ '+esc(i.err):'⏳ 上傳中…')+'</span></div><button type="button" class="del" aria-label="刪除">✕</button></div>').join('');
-$(box).querySelectorAll('.up').forEach(el=>{const it=items.find(i=>i.id==el.dataset.i);const r=el.querySelector('[data-role]');if(r)r.onchange=()=>{it.role=r.value;};el.querySelector('[data-note]').oninput=e=>{it.note=e.target.value;};el.querySelector('.del').onclick=()=>{items.splice(items.indexOf(it),1);renderUps();};});}}
+$(box).querySelectorAll('.up').forEach(el=>{const it=items.find(i=>i.id==el.dataset.i);const r=el.querySelector('[data-role]');if(r)r.onchange=()=>{it.role=r.value;renderUps();};el.querySelector('[data-note]').oninput=e=>{it.note=e.target.value;};el.querySelector('.del').onclick=()=>{items.splice(items.indexOf(it),1);renderUps();};});}
+const hasRef=items.some(i=>i.role==='風格參考');$('refBox').hidden=!hasRef;if(!hasRef&&$('followRef').checked){$('followRef').checked=false;$('styleBox').hidden=false;}preview();}
 async function addFiles(files,plan){await loadOpts();for(const f of files){if(plan&&items.filter(i=>i.role==='平面圖').length>=3){$('out').className='out err';$('out').textContent='平面圖最多 3 張';break;}if(items.length>=20){$('out').className='out err';$('out').textContent='圖片最多 20 張';break;}
 const it={id:++seq,role:plan?'平面圖':'牆面',note:'',state:'up',url:URL.createObjectURL(f)};items.push(it);renderUps();
 (async()=>{try{const blob=await shrink(f,plan?3000:2048);const r=await fetch('/api/uploads',{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob});const d=await r.json().catch(()=>({error:'讀取失敗'}));if(!r.ok)throw new Error(d.error||'上傳失敗');it.key=d.key;it.state='ok';}catch(e){it.state='err';it.err=e.message;}renderUps();})();}}
@@ -144,7 +153,7 @@ $('matFile').addEventListener('change',e=>{addFiles([...e.target.files],false);e
 setType('影片');
 $('send').addEventListener('click',async()=>{const out=$('out');const b={type,bgm:type!=='唱跳影片'?bgm:undefined};['series','title','topic','length','must','avoid','budget','deadline','vocal'].forEach(k=>{const el=$(k);if(!el.closest('[hidden]'))b[k]=el.value;});
 if(type==='平面圖變實景'){if(items.some(i=>i.state==='up')){out.className='out err';out.textContent='⏳ 圖片還在上傳，請稍等';return;}if(items.some(i=>i.state==='err')){out.className='out err';out.textContent='有圖片上傳失敗，請按 ✕ 刪掉再重傳';return;}
-Object.assign(b,sel,{style:$('style').value,spaces:O?O.spaces.filter(s=>spaces.has(s)):[],grade,assets:items.map(i=>({key:i.key,role:i.role,note:i.note}))});}
+Object.assign(b,sel,{style:$('style').value,followRef:$('followRef').checked,spaces:O?O.spaces.filter(s=>spaces.has(s)):[],assets:items.map(i=>({key:i.key,role:i.role,note:i.note}))});}
 $('send').disabled=true;out.className='out';out.textContent='送出中…';try{const d=await post('/api/requests',b);out.className='out ok';out.textContent='✅ 已送出';setTimeout(()=>location.hash='#/p/'+encodeURIComponent(d.id),800);}
 catch(e){out.className='out err';out.textContent='❌ '+e.message;$('send').disabled=false;}});}
 

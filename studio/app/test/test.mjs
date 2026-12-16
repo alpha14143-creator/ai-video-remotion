@@ -118,7 +118,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     assert.equal(u1.status, 200); assert.match(u1.data.key, /^uploads\/\d{8}\/[0-9a-f-]{36}\.jpg$/); assert.match(u2.data.key, /\.png$/); ok("上傳 JPG、PNG → 存到 R2 uploads/");
     assert.equal((await call(env, "/media/" + u1.data.key)).status, 200); ok("上傳的圖在 App 看得到");
     const opt = await call(env, "/api/options");
-    assert.ok(opt.data.roles.includes("牆面") && opt.data.tones.includes("暖色調")); ok("表單選項（用途、色調…）由後端提供");
+    assert.ok(opt.data.roles.includes("風格參考") && opt.data.times.includes("黃昏") && opt.data.kelvins.includes("3000K 暖白")); ok("表單選項（用途、時段、燈光色溫…）由後端提供");
     const base = { type: "平面圖變實景", series: "日常所", title: "林宅 3 房 2 廳", bgm: "不需要", spaces: ["客廳", "主臥"] };
     const assets = [{ key: u1.data.key, role: "平面圖", note: "1F" }, { key: u2.data.key, role: "牆面", note: "客廳主牆" }, { key: u3.data.key, role: "地板" }];
     const bad = async (body, re, name) => { const r = await call(env, "/api/requests", { method: "POST", body }); assert.equal(r.status, 400); assert.match(r.data.error, re); ok(name); };
@@ -128,18 +128,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await bad({ ...base, assets: [...assets, { key: "projects/別人/秘密.jpg", role: "牆面" }] }, /重新上傳/, "偷塞其他路徑 → 拒絕");
     await bad({ ...base, assets: [...assets, { key: "uploads/20261216/00000000-0000-0000-0000-000000000000.jpg", role: "牆面" }] }, /沒有上傳成功/, "沒上傳過的檔名 → 拒絕");
     await bad({ ...base, bgm: undefined, assets }, /背景音樂/, "沒選背景音樂 → 拒絕");
-    const ok1 = await call(env, "/api/requests", { method: "POST", body: { ...base, assets, style: "北歐", tone: "暖色調", light: "黃昏暖光", camera: "極速 FPV（快慢變速）", opening: "平面圖長出牆面家具", ratio: "9:16 直式", grade: { warmth: 3, brightness: -9, saturation: "2", contrast: "亂" }, spaces: ["主臥", "客廳", "客廳", "外星"] } });
+    const ok1 = await call(env, "/api/requests", { method: "POST", body: { ...base, assets, style: "北歐", time: "黃昏", kelvin: "2700K 暖黃", camera: "極速 FPV（快慢變速）", opening: "平面圖長出牆面家具", ratio: "9:16 直式", spaces: ["主臥", "客廳", "客廳", "外星"] } });
     assert.equal(ok1.status, 200); assert.match(ok1.data.id, /^\d{8}-nan-[0-9a-f]{6}$/); ok("日常所平面圖變實景 → 建立專案 " + ok1.data.id);
     const rq = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(ok1.data.id).request_json);
-    assert.deepEqual(rq.spaces, ["主臥", "客廳"]); assert.equal(rq.tone, "暖色調"); assert.equal(rq.ratio, "9:16 直式");
-    assert.deepEqual(rq.grade, { warmth: 3, brightness: -5, saturation: 2, contrast: 0 }); assert.equal(rq.assets.length, 3); assert.equal(rq.assets[1].note, "客廳主牆");
-    ok("存下空間、色調、比例；細節調整限制在 -5～+5，亂填變 0");
+    assert.deepEqual(rq.spaces, ["主臥", "客廳"]); assert.equal(rq.time, "黃昏"); assert.equal(rq.kelvin, "2700K 暖黃"); assert.equal(rq.ratio, "9:16 直式");
+    assert.equal(rq.followRef, false); assert.equal(rq.style, "北歐"); assert.equal(rq.assets.length, 3); assert.equal(rq.assets[1].note, "客廳主牆");
+    ok("存下空間、時段、燈光色溫、比例、風格");
     const ev = db.prepare("SELECT message,media_json FROM events WHERE project_id=?").get(ok1.data.id);
     assert.equal(JSON.parse(ev.media_json).length, 3); assert.match(ev.message, /平面圖（1F）、牆面（客廳主牆）、地板/); ok("交付紀錄附上 3 張圖與用途，總監看得到");
-    const df = await call(env, "/api/requests", { method: "POST", body: { ...base, assets: [assets[0]], style: "外星風", tone: "", grade: null } });
+    const df = await call(env, "/api/requests", { method: "POST", body: { ...base, assets: [assets[0]], style: "外星風", time: "半夜", kelvin: "9999K" } });
     const rq2 = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(df.data.id).request_json);
-    assert.equal(rq2.style, "不指定"); assert.equal(rq2.tone, "中性自然"); assert.deepEqual(rq2.grade, { warmth: 0, brightness: 0, saturation: 0, contrast: 0 }); ok("沒選的項目用預設值（不指定風格、中性色調、全部 0）");
-    for (const id of [ok1.data.id, df.data.id]) { db.prepare("DELETE FROM events WHERE project_id=?").run(id); db.prepare("DELETE FROM projects WHERE id=?").run(id); }
+    assert.equal(rq2.style, "不指定"); assert.equal(rq2.time, "中午"); assert.equal(rq2.kelvin, "3000K 暖白"); ok("沒選或亂填的項目用預設值（不指定風格、中午、3000K）");
+    await bad({ ...base, assets, followRef: true }, /風格參考/, "選了照參考圖卻沒有參考圖 → 拒絕");
+    const u4 = await up(jpg);
+    const fr = await call(env, "/api/requests", { method: "POST", body: { ...base, assets: [...assets, { key: u4.data.key, role: "風格參考", note: "IG 收藏的客廳" }], followRef: true, style: "北歐" } });
+    const rq3 = JSON.parse(db.prepare("SELECT request_json FROM projects WHERE id=?").get(fr.data.id).request_json);
+    assert.equal(rq3.followRef, true); assert.equal(rq3.style, "照參考圖"); ok("照參考圖 → 風格改記「照參考圖」，存下參考圖");
+    for (const id of [ok1.data.id, df.data.id, fr.data.id]) { db.prepare("DELETE FROM events WHERE project_id=?").run(id); db.prepare("DELETE FROM projects WHERE id=?").run(id); }
   }
 
   // 總監回報估價（模擬總監寫入資料庫）

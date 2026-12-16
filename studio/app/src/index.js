@@ -11,12 +11,12 @@ const SERIES_CODE = { 小玥小則: "xyxz", XMOTO: "xmoto", 日常所: "nan" };
 export const ASSET_ROLES = ["平面圖", "牆面", "地板", "天花板", "櫃體", "家具", "燈具", "磁磚", "窗簾布料", "風格參考", "其他"];
 export const SPACES = ["客廳", "餐廳", "廚房", "主臥", "次臥", "兒童房", "書房", "衛浴", "玄關", "陽台"];
 export const STYLES = ["不指定", "現代簡約", "北歐", "日式無印", "侘寂", "工業風", "輕奢", "美式"];
-export const TONES = ["暖色調", "中性自然", "冷色調"];
-export const LIGHTS = ["白天自然光", "黃昏暖光", "夜晚燈光"];
+export const TIMES = ["清晨", "中午", "午後", "黃昏", "晚上"];
+// 室內燈光色溫（K）：數字越小越黃、越大越白
+export const KELVINS = ["2700K 暖黃", "3000K 暖白", "4000K 自然白", "5000K 晝白", "6500K 冷白", "不開燈"];
 export const CAMERAS = ["平穩慢運鏡", "適中", "極速 FPV（快慢變速）"];
 export const OPENINGS = ["平面圖長出牆面家具", "從俯視完工圖開始", "直接在室內開場"];
 export const RATIOS = ["16:9 橫式", "9:16 直式"];
-export const GRADES = { warmth: "色溫", brightness: "亮度", saturation: "飽和度", contrast: "對比" };
 const UPLOAD_KEY = /^uploads\/\d{8}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
 const MAX_UPLOAD = 12 * 1024 * 1024;
 const pick = (v, list, def) => (list.includes(v) ? v : def);
@@ -47,21 +47,19 @@ export function buildPlanFields(body) {
   if (plans > 3) throw new Error("平面圖最多 3 張");
   const spaces = (Array.isArray(body.spaces) ? body.spaces : []).filter((s, i, arr) => SPACES.includes(s) && arr.indexOf(s) === i);
   if (!spaces.length) throw new Error("請選至少一個要拍的空間");
-  const grade = {};
-  for (const k of Object.keys(GRADES)) {
-    const n = Math.round(Number(body.grade?.[k] ?? 0));
-    grade[k] = Number.isFinite(n) ? Math.max(-5, Math.min(5, n)) : 0;
-  }
+  const refs = assets.filter((a) => a.role === "風格參考").length;
+  const followRef = body.followRef === true;
+  if (followRef && !refs) throw new Error("選了「照參考圖」，請上傳至少一張用途是「風格參考」的圖");
   return {
     assets,
     spaces,
-    style: pick(body.style, STYLES, "不指定"),
-    tone: pick(body.tone, TONES, "中性自然"),
-    light: pick(body.light, LIGHTS, "白天自然光"),
+    style: followRef ? "照參考圖" : pick(body.style, STYLES, "不指定"),
+    followRef,
+    time: pick(body.time, TIMES, "中午"),
+    kelvin: pick(body.kelvin, KELVINS, "3000K 暖白"),
     camera: pick(body.camera, CAMERAS, "適中"),
     opening: pick(body.opening, OPENINGS, "平面圖長出牆面家具"),
     ratio: pick(body.ratio, RATIOS, "16:9 橫式"),
-    grade,
   };
 }
 export const BGM = ["要製作新的", "用資產庫現有的", "不需要"];
@@ -377,7 +375,7 @@ export default {
         return json({ ok: true, key });
       }
       if (p === "/api/options" && request.method === "GET") {
-        return json({ roles: ASSET_ROLES, spaces: SPACES, styles: STYLES, tones: TONES, lights: LIGHTS, cameras: CAMERAS, openings: OPENINGS, ratios: RATIOS, grades: GRADES });
+        return json({ roles: ASSET_ROLES, spaces: SPACES, styles: STYLES, times: TIMES, kelvins: KELVINS, cameras: CAMERAS, openings: OPENINGS, ratios: RATIOS });
       }
       if (p === "/api/requests" && request.method === "POST") {
         if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "格式錯誤" }, 415);
