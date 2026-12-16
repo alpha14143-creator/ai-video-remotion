@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T05:45:01.234Z",
+ "generatedAt": "2026-12-16T05:47:28.688Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-16",
@@ -54,7 +54,7 @@
     "avgWinR": 1.76,
     "avgLossR": -1.3,
     "expR": 0.131,
-    "expRet": 1.045,
+    "expRet": 1.044,
     "pf": 1.19,
     "hold": 8.6
    }
@@ -92,7 +92,7 @@
     "avgWinR": 1.75,
     "avgLossR": -1.3,
     "expR": 0.127,
-    "expRet": 1.013,
+    "expRet": 1.012,
     "pf": 1.18,
     "hold": 8.6
    }
@@ -315,7 +315,7 @@
     "avgWinR": 1.8,
     "avgLossR": -1.29,
     "expR": 0.07,
-    "expRet": 0.553,
+    "expRet": 0.551,
     "pf": 1.1,
     "hold": 8.5
    },
@@ -339,13 +339,13 @@
     "winRate": 40.4,
     "avgWinR": 1.9,
     "avgLossR": -1.31,
-    "expR": -0.014,
-    "expRet": -0.058,
+    "expR": -0.015,
+    "expRet": -0.061,
     "pf": 0.98,
     "hold": 7.7
    },
    "probEdge": 79.5,
-   "probBeat": 27
+   "probBeat": 26.9
   },
   {
    "id": "sw2",
@@ -500,7 +500,7 @@
    "avgWinR": 1.76,
    "avgLossR": -1.3,
    "expR": 0.131,
-   "expRet": 1.045,
+   "expRet": 1.044,
    "pf": 1.19,
    "hold": 8.6
   },
@@ -551,7 +551,7 @@
      "pf": 1.46,
      "hold": 9
     },
-    "probBeat": 85.4
+    "probBeat": 85.3
    },
    "sw2": {
     "stats": {
@@ -605,7 +605,7 @@
    "sampleN": 1184
   }
  },
- "swingBeat": 66.6,
+ "swingBeat": 66.5,
  "baseline": {
   "hold": 10,
   "longRet": 0.899,
