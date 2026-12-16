@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T05:47:28.688Z",
+ "generatedAt": "2026-12-16T05:53:48.896Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-16",
@@ -51,10 +51,10 @@
     "n": 1334,
     "fillRate": 73,
     "winRate": 46.8,
-    "avgWinR": 1.76,
+    "avgWinR": 1.75,
     "avgLossR": -1.3,
     "expR": 0.131,
-    "expRet": 1.044,
+    "expRet": 1.045,
     "pf": 1.19,
     "hold": 8.6
    }
@@ -92,7 +92,7 @@
     "avgWinR": 1.75,
     "avgLossR": -1.3,
     "expR": 0.127,
-    "expRet": 1.012,
+    "expRet": 1.013,
     "pf": 1.18,
     "hold": 8.6
    }
@@ -315,7 +315,7 @@
     "avgWinR": 1.8,
     "avgLossR": -1.29,
     "expR": 0.07,
-    "expRet": 0.551,
+    "expRet": 0.553,
     "pf": 1.1,
     "hold": 8.5
    },
@@ -339,13 +339,13 @@
     "winRate": 40.4,
     "avgWinR": 1.9,
     "avgLossR": -1.31,
-    "expR": -0.015,
-    "expRet": -0.061,
+    "expR": -0.014,
+    "expRet": -0.058,
     "pf": 0.98,
     "hold": 7.7
    },
-   "probEdge": 79.5,
-   "probBeat": 26.9
+   "probEdge": 79.6,
+   "probBeat": 27
   },
   {
    "id": "sw2",
@@ -464,10 +464,10 @@
    },
    "mdd": {
     "p50": 12.4,
-    "p95": 23.2
+    "p95": 23.1
    },
    "probLoss": 23,
-   "probDD20": 11,
+   "probDD20": 10.9,
    "probEdge": 99.9,
    "sampleN": 1334
   },
@@ -497,10 +497,10 @@
    "n": 1334,
    "fillRate": 73,
    "winRate": 46.8,
-   "avgWinR": 1.76,
+   "avgWinR": 1.75,
    "avgLossR": -1.3,
    "expR": 0.131,
-   "expRet": 1.044,
+   "expRet": 1.045,
    "pf": 1.19,
    "hold": 8.6
   },
@@ -518,8 +518,8 @@
    "winRate": 48.5,
    "avgWinR": 1.89,
    "avgLossR": -1.21,
-   "expR": 0.289,
-   "expRet": 1.464,
+   "expR": 0.288,
+   "expRet": 1.463,
    "pf": 1.46,
    "hold": 9
   },
@@ -530,8 +530,8 @@
    "winRate": 48.5,
    "avgWinR": 1.89,
    "avgLossR": -1.21,
-   "expR": 0.289,
-   "expRet": 1.464,
+   "expR": 0.288,
+   "expRet": 1.463,
    "pf": 1.46,
    "hold": 9
   },
@@ -547,7 +547,7 @@
      "avgWinR": 1.89,
      "avgLossR": -1.21,
      "expR": 0.289,
-     "expRet": 1.464,
+     "expRet": 1.463,
      "pf": 1.46,
      "hold": 9
     },
@@ -593,7 +593,7 @@
     "p25": 17.6,
     "p50": 32,
     "p75": 47.8,
-    "p95": 74
+    "p95": 73.9
    },
    "mdd": {
     "p50": 9.7,
@@ -605,7 +605,7 @@
    "sampleN": 1184
   }
  },
- "swingBeat": 66.5,
+ "swingBeat": 66.6,
  "baseline": {
   "hold": 10,
   "longRet": 0.899,
