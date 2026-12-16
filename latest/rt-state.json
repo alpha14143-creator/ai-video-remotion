@@ -3,25 +3,25 @@
  "picksDate": "2026-12-15",
  "stocks": {
   "2609": {
-   "snaps": 1,
+   "snaps": 2,
    "status": "waiting",
    "last": {
-    "t": "09:10:40",
+    "t": "09:15:42",
     "h": 55.7,
     "l": 54,
-    "p": null
+    "p": 54.8
    }
   },
   "5871": {
-   "snaps": 1,
+   "snaps": 2,
    "status": "waiting",
    "last": {
-    "t": "09:10:40",
+    "t": "09:15:42",
     "h": 93.6,
     "l": 93,
-    "p": null
+    "p": 93.2
    }
   }
  },
- "updatedAt": "09:10:40"
+ "updatedAt": "09:15:42"
 }
