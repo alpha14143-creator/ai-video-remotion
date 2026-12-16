@@ -221,6 +221,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     assert.equal(ndb.prepare("SELECT notified FROM events WHERE kind='問題'").get().notified, 0); ok("寄信失敗 → 不標記，下次再寄");
     nenv.EMAIL = { send: async (m) => { if (m.to === "staff@example.com") throw new Error("未驗證"); mails.push(m); } };
     assert.equal((await notifyPending(nenv)).sent, 1); ok("其中一個信箱失敗，另一個照寄");
+    // 誰送件誰收通知
+    nenv.EMAIL = { send: async (m) => { mails.push(m); } };
+    mails.length = 0;
+    ndb.prepare("INSERT INTO projects(id,series,title,stage,status,created_by,created_at,updated_at) VALUES('p2','日常所','客廳實景','2','等你決定','Staff@Example.com',?,?)").run(now, now);
+    ndb.prepare("INSERT INTO events(project_id,at,actor,kind,message,needs_decision) VALUES('p2',?,'美術部','估價','約 NT$9',1)").run(now);
+    ndb.prepare("INSERT INTO projects(id,series,title,stage,status,created_by,created_at,updated_at) VALUES('p3','XMOTO','老闆的單',2,'等你決定','boss@example.com',?,?)").run(now, now);
+    ndb.prepare("INSERT INTO events(project_id,at,actor,kind,message,needs_decision) VALUES('p3',?,'美術部','估價','約 NT$5',1)").run(now);
+    const r4 = await notifyPending(nenv);
+    assert.equal(r4.sent, 2); assert.equal(r4.items, 2);
+    const toStaff = mails.filter((m) => m.to === "staff@example.com"), toBoss = mails.filter((m) => m.to === "boss@example.com");
+    assert.equal(toStaff.length, 1); assert.match(toStaff[0].text, /客廳實景/); assert.ok(!toStaff[0].text.includes("老闆的單"));
+    assert.equal(toBoss.length, 1); assert.match(toBoss[0].text, /老闆的單/); assert.ok(!toBoss[0].text.includes("客廳實景")); ok("誰送件誰收通知：各自只收到自己的專案");
+    mails.length = 0;
+    ndb.prepare("INSERT INTO projects(id,series,title,stage,status,created_by,created_at,updated_at) VALUES('p4','XMOTO','外人的單',2,'等你決定','stranger@evil.com',?,?)").run(now, now);
+    ndb.prepare("INSERT INTO events(project_id,at,actor,kind,message,needs_decision) VALUES('p4',?,'美術部','估價','x',1)").run(now);
+    await notifyPending(nenv);
+    assert.deepEqual(mails.map((m) => m.to), ["boss@example.com", "staff@example.com"]); ok("送件人不在名單內 → 改寄給全部帳號");
     // 寄測試通知信按鈕
     const tm = [];
     nenv.EMAIL = { send: async (m) => { tm.push(m); return { messageId: "m1" }; } };

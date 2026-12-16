@@ -271,30 +271,44 @@ export function isFinalPass(kind, decision) {
 export async function notifyPending(env) {
   if (!env.EMAIL) return { sent: 0, reason: "沒有寄信設定" };
   const rows = (await env.DB.prepare(
-    "SELECT e.id,e.kind,e.message,e.project_id,p.title,p.series FROM events e JOIN projects p ON p.id=e.project_id " +
+    "SELECT e.id,e.kind,e.message,e.project_id,p.title,p.series,p.created_by FROM events e JOIN projects p ON p.id=e.project_id " +
     "WHERE e.needs_decision=1 AND e.decision IS NULL AND e.notified=0 ORDER BY e.id LIMIT 20"
   ).all()).results;
   if (!rows.length) return { sent: 0, reason: "沒有新事項" };
-  const to = emailList(env.NOTIFY_EMAILS || env.ALLOWED_EMAILS);
-  if (!to.length) return { sent: 0, reason: "沒有收件人" };
-  const site = env.SITE_URL || "https://studio.xmotofy.com";
-  const subject = `【AI 影片工作室】${rows.length} 件等你決定：${rows[0].title}${rows.length > 1 ? " 等" : ""}`;
-  const text = rows.map((r) => `【${r.kind}】${r.series}｜${r.title}\n${r.message}\n${site}/#/p/${encodeURIComponent(r.project_id)}`).join("\n\n") +
-    `\n\n打開 App 處理：${site}`;
-  const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">` + rows.map((r) =>
-    `<p><b>【${escHtml(r.kind)}】${escHtml(r.series)}｜${escHtml(r.title)}</b><br>${escHtml(r.message).replace(/\n/g, "<br>")}<br>` +
-    `<a href="${site}/#/p/${encodeURIComponent(r.project_id)}">打開這個專案</a></p>`).join("") +
-    `<p><a href="${site}">打開 AI 影片工作室</a></p></div>`;
-  let sent = 0; const errors = [];
-  for (const addr of to) {
-    try {
-      await env.EMAIL.send({ from: { email: env.MAIL_FROM || "studio@xmotofy.com", name: "AI 影片工作室" }, to: addr, subject, text, html });
-      sent++;
-    } catch (e) { errors.push(`${addr}: ${e.message}`); }
+  const all = emailList(env.NOTIFY_EMAILS || env.ALLOWED_EMAILS);
+  if (!all.length) return { sent: 0, reason: "沒有收件人" };
+  const allowed = new Set([...all, ...emailList(env.ALLOWED_EMAILS)]);
+  // 誰送件誰收通知：專案的送件人在名單內就只寄給他；查不到送件人才寄給全部人
+  const groups = new Map();
+  for (const r of rows) {
+    const owner = String(r.created_by || "").trim().toLowerCase();
+    const key = owner && allowed.has(owner) ? owner : "*";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
   }
-  if (sent) {
-    const ids = rows.map((r) => r.id);
-    await env.DB.prepare(`UPDATE events SET notified=1 WHERE id IN (${ids.map(() => "?").join(",")})`).bind(...ids).run();
+  const site = env.SITE_URL || "https://studio.xmotofy.com";
+  let sent = 0; const errors = []; const doneIds = []; const recipients = [];
+  for (const [key, list] of groups) {
+    const to = key === "*" ? all : [key];
+    const subject = `【AI 影片工作室】${list.length} 件等你決定：${list[0].title}${list.length > 1 ? " 等" : ""}`;
+    const text = list.map((r) => `【${r.kind}】${r.series}｜${r.title}\n${r.message}\n${site}/#/p/${encodeURIComponent(r.project_id)}`).join("\n\n") +
+      `\n\n打開 App 處理：${site}`;
+    const html = `<div style="font-family:sans-serif;font-size:15px;line-height:1.6">` + list.map((r) =>
+      `<p><b>【${escHtml(r.kind)}】${escHtml(r.series)}｜${escHtml(r.title)}</b><br>${escHtml(r.message).replace(/\n/g, "<br>")}<br>` +
+      `<a href="${site}/#/p/${encodeURIComponent(r.project_id)}">打開這個專案</a></p>`).join("") +
+      `<p><a href="${site}">打開 AI 影片工作室</a></p></div>`;
+    let ok = 0;
+    for (const addr of to) {
+      try {
+        await env.EMAIL.send({ from: { email: env.MAIL_FROM || "studio@xmotofy.com", name: "AI 影片工作室" }, to: addr, subject, text, html });
+        ok++; recipients.push(addr);
+      } catch (e) { errors.push(`${addr}: ${e.message}`); }
+    }
+    sent += ok;
+    if (ok) doneIds.push(...list.map((r) => r.id));
+  }
+  if (doneIds.length) {
+    await env.DB.prepare(`UPDATE events SET notified=1 WHERE id IN (${doneIds.map(() => "?").join(",")})`).bind(...doneIds).run();
   }
   if (errors.length) console.log("寄信失敗", errors);
   return { sent, items: rows.length, errors };
