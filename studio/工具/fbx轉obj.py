@@ -43,7 +43,19 @@ def main() -> int:
     src = os.path.abspath(a.fbx)
     out = os.path.abspath(a.out or os.path.splitext(src)[0] + ".obj")
     tex = a.tex or os.path.splitext(os.path.basename(src))[0]
-    sc = A.import_file(src, A.Process_Triangulate | A.Process_PreTransformVertices | A.Process_JoinIdenticalVertices)
+    flags = A.Process_Triangulate | A.Process_PreTransformVertices | A.Process_JoinIdenticalVertices
+    if src.isascii():
+        sc = A.import_file(src, flags)
+    else:
+        # assimp 在 Windows 打不開中文路徑：先複製到全英文的暫存資料夾再讀
+        import shutil
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="fbx2obj_") as tmp:
+            if not tmp.isascii():
+                tmp = tempfile.mkdtemp(prefix="fbx2obj_", dir=os.path.splitdrive(src)[0] + os.sep)
+            p = os.path.join(tmp, "model.fbx")
+            shutil.copyfile(src, p)
+            sc = A.import_file(p, flags)
     meshes = list(sc.meshes)
     # 量整體大小決定單位：室內一層樓通常 5～40 公尺
     lo = [1e18] * 3
