@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T05:50:38.613Z",
+ "generatedAt": "2026-12-17T05:53:08.289Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -17,8 +17,8 @@
  },
  "money": {
   "realized": -1917,
-  "unrealized": 4829,
-  "equity": 102912,
+  "unrealized": 4778,
+  "equity": 102861,
   "skipped": 32,
   "holding": 5,
   "cashUsed": 95112
@@ -52,7 +52,7 @@
   },
   "swingOpen": {
    "n": 28,
-   "R": 11.45
+   "R": 11.33
   },
   "totalR": 3.24
  },
@@ -1124,13 +1124,13 @@
      "t1": 440,
      "t2": 467,
      "status": "open",
-     "R": 0.37,
-     "ret": 2.59,
+     "R": 0.33,
+     "ret": 2.33,
      "reason": "open",
      "hold": 2,
      "fill": 386,
      "exits": [],
-     "lastClose": 397.5,
+     "lastClose": 396.5,
      "fillDate": "2026-12-15",
      "exitDate": null,
      "orb": null,
@@ -1485,13 +1485,13 @@
      "t1": 434.5,
      "t2": 460,
      "status": "open",
-     "R": 0.45,
-     "ret": 2.99,
+     "R": 0.41,
+     "ret": 2.73,
      "reason": "open",
      "hold": 2,
      "fill": 384.5,
      "exits": [],
-     "lastClose": 397.5,
+     "lastClose": 396.5,
      "fillDate": "2026-12-15",
      "exitDate": null,
      "orb": null,
@@ -1929,18 +1929,18 @@
      "t1": 427,
      "t2": 450,
      "status": "open",
-     "R": 0.61,
-     "ret": 3.66,
+     "R": 0.57,
+     "ret": 3.4,
      "reason": "open",
      "hold": 2,
      "fill": 382,
      "exits": [],
-     "lastClose": 397.5,
+     "lastClose": 396.5,
      "fillDate": "2026-12-15",
      "exitDate": null,
      "orb": null,
      "qty": 52,
-     "pnl": 729,
+     "pnl": 678,
      "skip": null
     },
     {
