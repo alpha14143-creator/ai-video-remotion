@@ -1,9 +1,10 @@
 {
  "date": "2026-12-16",
- "generatedAt": "2026-12-16T11:47:42.733Z",
+ "generatedAt": "2026-12-17T01:01:47.410Z",
  "shortBan": true,
  "us": {
-  "available": false
+  "available": true,
+  "predGap": 1.41
  },
  "picks": [
   {
@@ -26,7 +27,7 @@
     "valid": true,
     "rr": 1.57
    },
-   "estOpen": null,
+   "estOpen": 55,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.0%",
@@ -55,7 +56,7 @@
     "valid": true,
     "rr": 1.38
    },
-   "estOpen": null,
+   "estOpen": 55.6,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.5%",
@@ -83,7 +84,7 @@
     "valid": true,
     "rr": 1.5
    },
-   "estOpen": null,
+   "estOpen": 34.95,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 5.4%",
@@ -111,7 +112,7 @@
     "valid": true,
     "rr": 1.55
    },
-   "estOpen": null,
+   "estOpen": 34.7,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 5.1%",
@@ -120,8 +121,8 @@
    "atr": 1.75
   },
   {
-   "code": "2884",
-   "name": "玉山金",
+   "code": "2880",
+   "name": "華南金",
    "market": "上市",
    "kind": "daytrade",
    "cheap": false,
@@ -129,23 +130,23 @@
     "id": "dt4",
     "label": "做空・反彈遇壓",
     "side": "short",
-    "when": "反彈到 37.95（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 37.95,
-    "stop": 38.35,
-    "t1": 37.35,
-    "t2": 36.75,
+    "when": "反彈到 40.05（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 40.05,
+    "stop": 40.65,
+    "t1": 39.05,
+    "t2": 38.1,
     "type": "daytrade",
     "rec": "good",
     "valid": true,
-    "rr": 1.5
+    "rr": 1.67
    },
-   "estOpen": null,
+   "estOpen": 39.2,
    "reasons": [
     "空頭趨勢，月線向下",
-    "每日波動 3.3%",
-    "20 日均成交 15.6 億"
+    "每日波動 5.1%",
+    "20 日均成交 9.7 億"
    ],
-   "atr": 1.25
+   "atr": 1.97
   },
   {
    "code": "6416",
@@ -167,7 +168,7 @@
     "valid": true,
     "rr": 1.92
    },
-   "estOpen": null,
+   "estOpen": 149,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 4.3 倍",
@@ -195,7 +196,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": null,
+   "estOpen": 74.5,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 3.4 倍",
@@ -223,7 +224,7 @@
     "valid": true,
     "rr": 1.95
    },
-   "estOpen": null,
+   "estOpen": 101.5,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 1.7 倍",
@@ -251,7 +252,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": null,
+   "estOpen": 163,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
@@ -260,9 +261,9 @@
    "atr": 16.18
   },
   {
-   "code": "6782",
-   "name": "視陽",
-   "market": "上市",
+   "code": "6150",
+   "name": "撼訊",
+   "market": "上櫃",
    "kind": "swing",
    "cheap": false,
    "plan": {
@@ -271,21 +272,21 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "拉回到 10 日線附近 330.00 不破時分批買進",
-    "entry": 330,
-    "stop": 304.5,
-    "t1": 380.5,
-    "t2": 405.5,
+    "when": "拉回到 10 日線附近 83.70 不破時分批買進",
+    "entry": 83.7,
+    "stop": 76.9,
+    "t1": 97,
+    "t2": 103.5,
     "valid": true,
-    "rr": 1.98
+    "rr": 1.96
    },
-   "estOpen": null,
+   "estOpen": 86.2,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 +0.4 個 ATR",
-    "RSI 62"
+    "距 10 日線 +0.1 個 ATR",
+    "RSI 65"
    ],
-   "atr": 16.11
+   "atr": 7.66
   },
   {
    "code": "2453",
@@ -307,7 +308,7 @@
     "valid": true,
     "rr": 2
    },
-   "estOpen": null,
+   "estOpen": 63.8,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.0 個 ATR",
