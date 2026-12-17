@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T05:22:08.854Z",
+ "generatedAt": "2026-12-17T05:29:08.578Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -57,10 +57,10 @@
   "totalR": 5.54
  },
  "backtest": {
-  "daytradeExpR": -0.004,
-  "daytradeWin": 49.3,
-  "swingExpR": 0.113,
-  "swingWin": 46
+  "daytradeExpR": -0.028,
+  "daytradeWin": 48.7,
+  "swingExpR": 0.141,
+  "swingWin": 47.3
  },
  "days": [
   {
