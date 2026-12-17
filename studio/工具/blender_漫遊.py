@@ -68,6 +68,109 @@ for o in meshes:
 floor = CFG.get("地板高", 0.0)
 print("模型範圍", [round(v, 2) for v in mn], [round(v, 2) for v in mx])
 
+# ---------- 材質覆寫 ----------
+# SketchUp 裡用 Enscape 材質庫的材質（地板、大理石、玻璃…），匯出 FBX 時只剩一個顏色、沒有貼圖。
+# 在路線 JSON 用「材質覆寫」照設計圖補回來：[{"含": "材質名稱片段", "做法": ..., 其他參數}]
+#   做法：馬賽克大理石（碎拼石材地板）、貼圖（用模型資料夾裡某張圖，世界座標投影）、純色、玻璃、發光
+def _bsdf(m):
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    b = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(b.outputs[0], out.inputs[0])
+    return nt, b
+
+
+def _world_co(nt, scale):
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (scale, scale, scale)
+    nt.links.new(tc.outputs["Object"], mp.inputs[0])
+    return mp.outputs[0]
+
+
+def override(m, r):
+    how = r.get("做法", "純色")
+    col = r.get("色", [0.5, 0.5, 0.5])
+    nt, b = _bsdf(m)
+    b.inputs["Roughness"].default_value = r.get("粗糙", 0.4)
+    b.inputs["Metallic"].default_value = r.get("金屬", 0.0)
+    if how == "純色":
+        b.inputs["Base Color"].default_value = (*col, 1)
+    elif how == "玻璃":
+        b.inputs["Base Color"].default_value = (*r.get("色", [0.95, 0.95, 0.95]), 1)
+        b.inputs["Transmission Weight"].default_value = 1.0
+        b.inputs["IOR"].default_value = 1.45
+        if r.get("長虹", False):  # 長虹玻璃：直條紋凹凸
+            wv = nt.nodes.new("ShaderNodeTexWave")
+            wv.wave_type = "BANDS"
+            wv.bands_direction = "X"
+            wv.inputs["Scale"].default_value = r.get("條紋密度", 60)
+            nt.links.new(_world_co(nt, 1.0), wv.inputs[0])
+            bp = nt.nodes.new("ShaderNodeBump")
+            bp.inputs["Strength"].default_value = 0.6
+            nt.links.new(wv.outputs["Fac"], bp.inputs["Height"])
+            nt.links.new(bp.outputs[0], b.inputs["Normal"])
+    elif how == "發光":
+        b.inputs["Base Color"].default_value = (1, 1, 1, 1)
+        b.inputs["Emission Color"].default_value = (*kelvin_rgb(r.get("K", 5500)), 1)
+        b.inputs["Emission Strength"].default_value = r.get("強度", 20)
+    elif how == "貼圖":
+        img = bpy.data.images.load(r["圖"], check_existing=True)
+        tx = nt.nodes.new("ShaderNodeTexImage")
+        tx.image = img
+        tx.projection = "BOX"
+        tx.projection_blend = 0.2
+        nt.links.new(_world_co(nt, 1 / r.get("尺寸", 1.2)), tx.inputs[0])
+        nt.links.new(tx.outputs[0], b.inputs["Base Color"])
+    elif how == "馬賽克大理石":
+        co = _world_co(nt, 1.0)
+        vo = nt.nodes.new("ShaderNodeTexVoronoi")  # 一塊一塊的石片
+        vo.inputs["Scale"].default_value = r.get("密度", 7)
+        vo.inputs["Randomness"].default_value = 1.0
+        nt.links.new(co, vo.inputs[0])
+        ed = nt.nodes.new("ShaderNodeTexVoronoi")  # 石片間的細縫
+        ed.feature = "DISTANCE_TO_EDGE"
+        ed.inputs["Scale"].default_value = r.get("密度", 7)
+        ed.inputs["Randomness"].default_value = 1.0
+        nt.links.new(co, ed.inputs[0])
+        no = nt.nodes.new("ShaderNodeTexNoise")  # 石紋
+        no.inputs["Scale"].default_value = 3.0
+        no.inputs["Detail"].default_value = 8
+        nt.links.new(co, no.inputs[0])
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        c0, c1 = r.get("深色", [0.55, 0.53, 0.51]), r.get("淺色", [0.86, 0.85, 0.84])
+        ramp.color_ramp.elements[0].color = (*c0, 1)
+        ramp.color_ramp.elements[1].color = (*c1, 1)
+        mix = nt.nodes.new("ShaderNodeMath")
+        mix.operation = "MULTIPLY_ADD"
+        mix.inputs[1].default_value = 0.55
+        sep = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(vo.outputs["Color"], sep.inputs[0])
+        nt.links.new(sep.outputs[0], mix.inputs[0])
+        nt.links.new(no.outputs["Fac"], mix.inputs[2])
+        nt.links.new(mix.outputs[0], ramp.inputs[0])
+        gap = nt.nodes.new("ShaderNodeMath")
+        gap.operation = "GREATER_THAN"
+        gap.inputs[1].default_value = 0.015
+        nt.links.new(ed.outputs["Distance"], gap.inputs[0])
+        mul = nt.nodes.new("ShaderNodeMix")
+        mul.data_type = "RGBA"
+        nt.links.new(gap.outputs[0], mul.inputs["Factor"])
+        # Factor=1（石片上）用石紋顏色，0（縫）用縫色
+        nt.links.new(ramp.outputs[0], mul.inputs["B"])
+        mul.inputs["A"].default_value = (*r.get("縫色", [0.7, 0.69, 0.68]), 1)
+        nt.links.new(mul.outputs["Result"], b.inputs["Base Color"])
+
+
+for r in CFG.get("材質覆寫", []):
+    hit = [m for m in bpy.data.materials if r["含"] in m.name]
+    for m in hit:
+        override(m, r)
+    print("材質覆寫", r["含"], "→", r.get("做法", "純色"), len(hit), "個")
+
 # ---------- 算圖設定 ----------
 sc.render.engine = "BLENDER_EEVEE"
 ee = sc.eevee
