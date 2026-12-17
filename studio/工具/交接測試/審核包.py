@@ -1,0 +1,218 @@
+"""審核包：把 Dot 交來的交接資料夾整理成「待送 FUN」審核包，並檢查能不能送。
+
+只讀檔、算雜湊、寫 審核包.json／審核包.md；不呼叫任何生成服務，也不碰 video_bridge／n8n。
+
+交接資料夾裡要有 送件清單.json（路徑都寫相對於資料夾）：
+{
+  "專案": "dryrun-001", "版本": "v1", "系列": "小玥小則", "比例": "9:16",
+  "模型": "doubao-seedance-2-0-mini-260615",
+  "企劃": "01_企劃書.md", "分鏡": "02_分鏡.md",
+  "鏡頭": [
+    {"鏡號": "S01", "秒數": 8, "提示詞": "S01_提示詞.txt",
+     "參考素材": ["S01_首幀.png", "角色_小玥.png"], "聲音": ["S01_台詞.wav"]}
+  ]
+}
+企劃、分鏡、每鏡提示詞的前 5 行內要有一行「版本：v1」，和清單的版本一致（防混版本）。
+
+用法：python 審核包.py <交接資料夾> [--匯率 4.5] [--不寫檔]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import wave
+from pathlib import Path
+
+模型 = "doubao-seedance-2-0-mini-260615"
+每秒人民幣 = 0.26          # FUN 約 ¥0.26／秒（2026-12-14 核對）
+預設匯率 = 4.5             # 人民幣→台幣，未提供時標「待確認」
+圖片 = {".png", ".jpg", ".jpeg", ".webp"}
+聲音 = {".wav", ".mp3", ".m4a"}
+比例 = {"16:9", "9:16", "1:1", "4:3", "3:4"}
+
+
+def 雜湊(p: Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def 聲音秒數(p: Path) -> float | None:
+    if p.suffix.lower() == ".wav":
+        try:
+            with wave.open(str(p)) as w:
+                return w.getnframes() / float(w.getframerate())
+        except (wave.Error, EOFError):
+            return None
+    ff = shutil.which("ffprobe")
+    if not ff:
+        return None
+    r = subprocess.run([ff, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return None
+
+
+def 讀版本(p: Path) -> str | None:
+    for line in p.read_text(encoding="utf-8").splitlines()[:5]:
+        s = line.strip().lstrip("#").strip().replace("：", ":")
+        if s.startswith("版本:"):
+            return s.split(":", 1)[1].strip()
+    return None
+
+
+def 內文(p: Path) -> str:
+    行 = [l for l in p.read_text(encoding="utf-8").splitlines()
+          if not l.strip().lstrip("#").strip().replace("：", ":").startswith("版本:")]
+    return "\n".join(行).strip()
+
+
+def build(資料夾: str | Path, 匯率: float | None = None, 寫檔: bool = True) -> dict:
+    根 = Path(資料夾).resolve()
+    異常: list[dict] = []
+
+    def 擋(鏡: str, 項目: str, 說明: str):
+        異常.append({"鏡號": 鏡, "項目": 項目, "說明": 說明, "結果": "擋"})
+
+    def 檔(rel, 鏡: str, 項目: str) -> Path | None:
+        if not isinstance(rel, str) or not rel:
+            擋(鏡, 項目, "沒有填檔名")
+            return None
+        p = (根 / rel).resolve()
+        if 根 not in p.parents:
+            擋(鏡, 項目, f"{rel} 不在交接資料夾裡（不收外部或絕對路徑）")
+            return None
+        if not p.is_file():
+            擋(鏡, 項目, f"缺檔：{rel}")
+            return None
+        return p
+
+    清單檔 = 根 / "送件清單.json"
+    if not 清單檔.is_file():
+        return {"狀態": "不可送", "異常清單": [{"鏡號": "-", "項目": "送件清單", "說明": "沒有 送件清單.json", "結果": "擋"}]}
+    清單 = json.loads(清單檔.read_text(encoding="utf-8"))
+    版本 = str(清單.get("版本") or "")
+    if not 版本:
+        擋("-", "版本", "送件清單沒有版本")
+    if 清單.get("模型") != 模型:
+        擋("-", "模型", f"模型必須是 {模型}")
+    if 清單.get("比例") not in 比例:
+        擋("-", "比例", f"比例不支援：{清單.get('比例')}")
+    if not 清單.get("專案"):
+        擋("-", "專案", "沒有專案編號")
+
+    用到: dict[str, Path] = {"送件清單.json": 清單檔}
+    for 項 in ("企劃", "分鏡"):
+        p = 檔(清單.get(項), "-", 項)
+        if p:
+            用到[p.relative_to(根).as_posix()] = p
+            v = 讀版本(p)
+            if v != 版本:
+                擋("-", 項, f"版本不一致：檔案寫 {v}，清單是 {版本}")
+
+    鏡頭摘要 = []
+    總秒 = 0.0
+    鏡號們 = set()
+    for s in 清單.get("鏡頭") or []:
+        鏡 = str(s.get("鏡號") or "?")
+        if 鏡 in 鏡號們:
+            擋(鏡, "鏡號", "鏡號重複")
+        鏡號們.add(鏡)
+        秒 = s.get("秒數")
+        if not isinstance(秒, (int, float)) or not 4 <= 秒 <= 15:
+            擋(鏡, "秒數", f"每鏡要 4～15 秒，目前 {秒}")
+        else:
+            總秒 += 秒
+        p = 檔(s.get("提示詞"), 鏡, "提示詞")
+        if p:
+            用到[p.relative_to(根).as_posix()] = p
+            if 讀版本(p) != 版本:
+                擋(鏡, "提示詞", f"版本不一致：檔案寫 {讀版本(p)}，清單是 {版本}")
+            if not 內文(p):
+                擋(鏡, "提示詞", "提示詞是空的")
+        refs = s.get("參考素材") or []
+        if not 1 <= len(refs) <= 9:
+            擋(鏡, "參考素材", f"參考素材要 1～9 個，目前 {len(refs)} 個")
+        for i, rel in enumerate(refs):
+            p = 檔(rel, 鏡, "參考素材")
+            if not p:
+                continue
+            用到[p.relative_to(根).as_posix()] = p
+            if p.suffix.lower() not in 圖片:
+                擋(鏡, "參考素材", f"{rel} 不是圖片" + ("（第一位必須是首幀或場景細節圖）" if i == 0 else ""))
+        auds = s.get("聲音") or []
+        if len(auds) > 2:
+            擋(鏡, "聲音", f"聲音最多 2 個，目前 {len(auds)} 個")
+        秒合計 = 0.0
+        for rel in auds:
+            p = 檔(rel, 鏡, "聲音")
+            if not p:
+                continue
+            用到[p.relative_to(根).as_posix()] = p
+            if p.suffix.lower() not in 聲音:
+                擋(鏡, "聲音", f"{rel} 不是聲音檔")
+                continue
+            d = 聲音秒數(p)
+            if d is None:
+                擋(鏡, "聲音", f"量不到 {rel} 的長度")
+            else:
+                秒合計 += d
+        if 秒合計 > 15:
+            擋(鏡, "聲音", f"聲音總長 {秒合計:.1f} 秒，超過 15 秒")
+        鏡頭摘要.append({"鏡號": 鏡, "秒數": 秒, "參考素材": refs, "聲音": auds, "聲音秒數": round(秒合計, 2)})
+    if not 鏡頭摘要:
+        擋("-", "鏡頭", "沒有任何鏡頭")
+
+    檔案雜湊 = {k: 雜湊(v) for k, v in sorted(用到.items())}
+    審核版本雜湊 = hashlib.sha256(json.dumps({"清單": 清單, "檔案": 檔案雜湊}, ensure_ascii=False,
+                                          sort_keys=True).encode("utf-8")).hexdigest()
+    人民幣 = round(總秒 * 每秒人民幣, 2)
+    率 = 匯率 or 預設匯率
+    包 = {
+        "專案": 清單.get("專案"), "版本": 版本, "系列": 清單.get("系列"), "比例": 清單.get("比例"), "模型": 清單.get("模型"),
+        "審核版本雜湊": 審核版本雜湊,
+        "狀態": "不可送" if any(a["結果"] == "擋" for a in 異常) else "可送",
+        "鏡頭": 鏡頭摘要,
+        "費用": {"總秒數": 總秒, "人民幣": 人民幣, "台幣": round(人民幣 * 率),
+                 "說明": f"約 NT${round(人民幣 * 率)}（¥{人民幣:.2f}），每鏡送一次、不含重試",
+                 "匯率": 率, "匯率狀態": "已提供" if 匯率 else "待確認"},
+        "異常清單": 異常,
+        "檔案雜湊": 檔案雜湊,
+    }
+    if 寫檔:
+        (根 / "審核包.json").write_text(json.dumps(包, ensure_ascii=False, indent=2), encoding="utf-8")
+        (根 / "審核包.md").write_text(轉文字(包), encoding="utf-8")
+    return 包
+
+
+def 轉文字(包: dict) -> str:
+    L = [f"# 待送 FUN 審核包｜{包['專案']}｜{包['版本']}", "",
+         f"- 狀態：**{包['狀態']}**", f"- 審核版本雜湊：`{包['審核版本雜湊']}`",
+         f"- 系列：{包['系列']}　比例：{包['比例']}　模型：{包['模型']}",
+         f"- 預估費用：{包['費用']['說明']}（匯率 {包['費用']['匯率']}，{包['費用']['匯率狀態']}）", "",
+         "## 鏡頭", "| 鏡號 | 秒數 | 參考素材 | 聲音 | 聲音秒數 |", "|---|---|---|---|---|"]
+    for s in 包["鏡頭"]:
+        L.append(f"| {s['鏡號']} | {s['秒數']} | {'、'.join(s['參考素材'])} | {'、'.join(s['聲音']) or '無'} | {s['聲音秒數']} |")
+    L += ["", "## 異常清單"]
+    L += [f"- [{a['結果']}] {a['鏡號']}｜{a['項目']}：{a['說明']}" for a in 包["異常清單"]] or ["- 無"]
+    return "\n".join(L) + "\n"
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="組「待送 FUN」審核包（不呼叫任何生成服務）")
+    ap.add_argument("資料夾")
+    ap.add_argument("--匯率", type=float)
+    ap.add_argument("--不寫檔", action="store_true")
+    a = ap.parse_args()
+    包 = build(a.資料夾, a.匯率, not a.不寫檔)
+    print(json.dumps({k: 包.get(k) for k in ("專案", "版本", "狀態", "審核版本雜湊", "費用", "異常清單")},
+                     ensure_ascii=False, indent=2))
+    sys.exit(0 if 包.get("狀態") == "可送" else 2)
