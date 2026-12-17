@@ -283,6 +283,19 @@ class F_沒有付費路徑(unittest.TestCase):
                       "prepare_job(", "工作室App", "wrangler", "金鑰"):
                 self.assertNotIn(禁, 碼.replace("不讀任何金鑰", ""), f"{檔} 不能出現 {禁}")
 
+    def test_測試流程不會走正式接線(self):
+        文字 = (這裡 / "n8n_交接測試流程_DRYRUN.json").read_text(encoding="utf-8")
+        self.assertNotIn("--正式", 文字)
+        self.assertNotIn("交接\\\\正式", 文字)
+
+    def test_正式流程停用_只手動_不寫死鏡號_沒有核准步驟(self):
+        wf = json.loads((這裡 / "n8n_交接正式流程_手動.json").read_text(encoding="utf-8"))
+        self.assertFalse(wf["active"])
+        self.assertEqual({n["type"] for n in wf["nodes"]}, {"n8n-nodes-base.manualTrigger", "n8n-nodes-base.executeCommand"})
+        文字 = json.dumps(wf, ensure_ascii=False)
+        for 禁 in ("S01", "模擬核准", "轉述同意", "webhook", "http"):
+            self.assertNotIn(禁, 文字)
+
     def test_n8n流程不寫死鏡號_也沒有核准步驟(self):
         wf = json.loads((這裡 / "n8n_交接測試流程_DRYRUN.json").read_text(encoding="utf-8"))
         文字 = json.dumps(wf, ensure_ascii=False)

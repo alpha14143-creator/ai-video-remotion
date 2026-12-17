@@ -1,0 +1,142 @@
+{
+ "name": "影片工作室｜Dot 交接｜正式（手動執行，停用）",
+ "active": false,
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "nodes": [
+  {
+   "id": "c0",
+   "name": "手動執行",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "c1",
+   "name": "1 組包＋App 待送FUN",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    240,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 組包 --根 C:\\xmoto-queue\\交接\\正式 --正式"
+   }
+  },
+  {
+   "id": "c2",
+   "name": "2 送件（只送 App／Dot 同意的版本，每鏡一次）",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    480,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 送件 --根 C:\\xmoto-queue\\交接\\正式 --正式"
+   }
+  },
+  {
+   "id": "c3",
+   "name": "3 查任務與下載（不重送）",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    720,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 查任務 --根 C:\\xmoto-queue\\交接\\正式 --正式"
+   }
+  },
+  {
+   "id": "c4",
+   "name": "4 剪輯並把成片放上 App",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    960,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 剪輯 --根 C:\\xmoto-queue\\交接\\正式 --正式"
+   }
+  },
+  {
+   "id": "c5",
+   "name": "5 更新總覽給 Dot",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    1200,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 總覽 --根 C:\\xmoto-queue\\交接\\正式 --正式"
+   }
+  }
+ ],
+ "connections": {
+  "手動執行": {
+   "main": [
+    [
+     {
+      "node": "1 組包＋App 待送FUN",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "1 組包＋App 待送FUN": {
+   "main": [
+    [
+     {
+      "node": "2 送件（只送 App／Dot 同意的版本，每鏡一次）",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "2 送件（只送 App／Dot 同意的版本，每鏡一次）": {
+   "main": [
+    [
+     {
+      "node": "3 查任務與下載（不重送）",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "3 查任務與下載（不重送）": {
+   "main": [
+    [
+     {
+      "node": "4 剪輯並把成片放上 App",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "4 剪輯並把成片放上 App": {
+   "main": [
+    [
+     {
+      "node": "5 更新總覽給 Dot",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
+}

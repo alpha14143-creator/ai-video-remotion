@@ -123,7 +123,7 @@ class 模擬服務:
     def 鍵(專案: str, 雜湊: str, 鏡號: str) -> str:
         return hashlib.sha256(f"{專案}|{雜湊}|{鏡號}".encode()).hexdigest()[:16]
 
-    def 送件(self, 包: dict, 鏡號: str) -> dict:
+    def 送件(self, 包: dict, 鏡號: str, 事件=None) -> dict:
         設 = self.設定()
         if 鏡號 in 設["遺失鏡"]:
             raise TimeoutError("模擬：送件逾時，服務沒收到")
@@ -166,6 +166,16 @@ def 做假影片(p: Path, 秒: float, 鏡號: str):
                     "-c:v", "mpeg4", "-q:v", "10", str(p)], check=True)
 
 
+class 無App:
+    """dry run 用：不連 App。正式版（正式接線.App）會在 App 建專案、送「待送FUN」、回報每站進度。"""
+
+    def 準備審核(self, 庫, st: dict, 包: dict):
+        pass
+
+    def 回報(self, 庫, st: dict, 舊階段: str | None):
+        pass
+
+
 def 算階段(st: dict) -> tuple[str, str]:
     鏡 = st.get("鏡頭", [])
     狀 = [s["狀態"] for s in 鏡]
@@ -183,8 +193,8 @@ def 算階段(st: dict) -> tuple[str, str]:
 
 
 # ───────────── 1. 組包 ─────────────
-def 組包(根: Path, 匯率=None) -> list[dict]:
-    庫, 結果 = 狀態庫(根), []
+def 組包(根: Path, 匯率=None, app=None) -> list[dict]:
+    庫, 結果, app = 狀態庫(根), [], app or 無App()
     for 夾 in sorted(p for p in (Path(根) / "收件匣").glob("*") if (p / "送件清單.json").is_file()):
         夾 = 夾.resolve()
         try:
@@ -198,14 +208,14 @@ def 組包(根: Path, 匯率=None) -> list[dict]:
             continue
         try:
             with 庫.鎖(專案):
-                結果.append(_組一案(庫, 夾, 專案, 匯率))
+                結果.append(_組一案(庫, 夾, 專案, 匯率, app))
         except RuntimeError as ex:
             結果.append({"專案": 專案, "結果": str(ex)})
     庫.寫總覽()
     return 結果
 
 
-def _組一案(庫: 狀態庫, 夾: Path, 專案: str, 匯率) -> dict:
+def _組一案(庫: 狀態庫, 夾: Path, 專案: str, 匯率, app) -> dict:
     st = 庫.讀(專案)
     if st and Path(st["交接資料夾"]) != 夾:
         包 = 審核包.build(夾, 匯率, 寫檔=False)
@@ -218,6 +228,7 @@ def _組一案(庫: 狀態庫, 夾: Path, 專案: str, 匯率) -> dict:
         return {"專案": 專案, "結果": "編號衝突，已忽略新資料夾"}
     包 = 審核包.build(夾, 匯率, 寫檔=True)
     if st and st.get("審核版本雜湊") == 包["審核版本雜湊"] and st.get("階段") != "不可送":
+        app.準備審核(庫, st, 包)  # 上次中斷、App 還沒建好時補做（已建好就不重複）
         return {"專案": 專案, "結果": f"接續：已在「{st['階段']}」，不重建"}
     新 = {"專案": 專案, "交接資料夾": str(夾), "建立時間": (st or {}).get("建立時間") or 現在(),
           "版本": 包["版本"], "審核版本雜湊": 包["審核版本雜湊"], "比例": 包["比例"], "片長秒數": 包["片長秒數"],
@@ -226,7 +237,8 @@ def _組一案(庫: 狀態庫, 夾: Path, 專案: str, 匯率) -> dict:
           "提醒": [a for a in 包["異常清單"] if a["結果"] != "擋"],
           "鏡頭": [{"鏡號": s["鏡號"], "狀態": "待核准", "任務": None, "錯誤": None, "更新時間": 現在()}
                    for s in 包["鏡頭"]],
-          "歷史": (st or {}).get("歷史", []), "警示": (st or {}).get("警示", [])}
+          "歷史": (st or {}).get("歷史", []), "警示": (st or {}).get("警示", []),
+          **{k: v for k, v in (st or {}).items() if k.startswith("App")}}
     if st and st.get("審核版本雜湊") and st["審核版本雜湊"] != 包["審核版本雜湊"]:
         新["歷史"].append({"時間": 現在(), "說明": "交接資料改版，舊版同意失效、要重新同意",
                            "舊雜湊": st["審核版本雜湊"], "舊逐鏡": {s["鏡號"]: s["狀態"] for s in st.get("鏡頭", [])}})
@@ -236,12 +248,16 @@ def _組一案(庫: 狀態庫, 夾: Path, 專案: str, 匯率) -> dict:
     else:
         新["階段"], 新["下一步"] = 算階段(新)
     庫.寫(新)
+    app.準備審核(庫, 新, 包)
     return {"專案": 專案, "結果": 新["階段"], "審核版本雜湊": 新["審核版本雜湊"][:12]}
 
 
 # ───────────── 2. 送件（只送俊錡同意的那一版，每鏡一次） ─────────────
-def 送件(根: Path) -> list[dict]:
-    庫, 服務, 來源 = 狀態庫(根), 模擬服務(根), 閘.MockEventSource(Path(根) / "假事件.json")
+def 送件(根: Path, 服務=None, 來源=None, app=None) -> list[dict]:
+    庫 = 狀態庫(根)
+    服務 = 服務 or 模擬服務(根)
+    來源 = 來源 or 閘.MockEventSource(Path(根) / "假事件.json")
+    app = app or 無App()
     本 = 閘.帳本(Path(根) / "帳本")
     結果 = []
     for st in 庫.全部():
@@ -272,6 +288,7 @@ def 送件(根: Path) -> list[dict]:
                     continue
                 事件 = 對版[-1]["事件"]
                 st["同意事件"] = 事件
+                舊階段 = st.get("階段")
                 for s in st["鏡頭"]:
                     if s["狀態"] != "待核准":
                         continue
@@ -281,7 +298,8 @@ def 送件(根: Path) -> list[dict]:
                                  任務=舊.get("任務"), 錯誤="接續：帳本已有紀錄，不重送")
                     else:
                         try:
-                            r = 閘.檢查並放行(來源, 事件, st["交接資料夾"], s["鏡號"], 本.根, 送件=服務.送件)
+                            r = 閘.檢查並放行(來源, 事件, st["交接資料夾"], s["鏡號"], 本.根,
+                                             送件=lambda 包, 鏡, e=事件: 服務.送件(包, 鏡, 事件=e))
                             s.update(狀態=r["送件狀態"], 任務=r.get("任務"),
                                      錯誤="送件逾時，只能查原任務" if r["送件狀態"] == "送件不明" else None)
                         except 閘.拒絕 as ex:
@@ -289,6 +307,7 @@ def 送件(根: Path) -> list[dict]:
                     s["更新時間"] = 現在()
                     st["階段"], st["下一步"] = 算階段(st)
                     庫.寫(st)  # 每鏡寫一次，中斷也能接續
+                app.回報(庫, st, 舊階段)
                 結果.append({"專案": 專案, "事件": 事件, "逐鏡": {s["鏡號"]: s["狀態"] for s in st["鏡頭"]}})
         except RuntimeError as ex:
             結果.append({"專案": 專案, "結果": str(ex)})
@@ -297,8 +316,8 @@ def 送件(根: Path) -> list[dict]:
 
 
 # ───────────── 3. 查任務、下載（逾時的只查原任務，絕不重送） ─────────────
-def 查任務(根: Path) -> list[dict]:
-    庫, 服務 = 狀態庫(根), 模擬服務(根)
+def 查任務(根: Path, 服務=None, app=None) -> list[dict]:
+    庫, 服務, app = 狀態庫(根), 服務 or 模擬服務(根), app or 無App()
     結果 = []
     for st in 庫.全部():
         if st.get("階段") not in ("生成中", "需處理"):
@@ -307,6 +326,7 @@ def 查任務(根: Path) -> list[dict]:
         try:
             with 庫.鎖(專案):
                 st = 庫.讀(專案)
+                舊階段 = st.get("階段")
                 for s in st["鏡頭"]:
                     if s["狀態"] == "送件不明":
                         原 = s.get("任務") or 服務.查原任務(專案, st["審核版本雜湊"], s["鏡號"])
@@ -323,12 +343,13 @@ def 查任務(根: Path) -> list[dict]:
                         shutil.copyfile(t["影片"], 目的)
                         s.update(狀態="已下載", 影片=str(目的))
                     elif t["狀態"] in ("失敗", "查無任務"):
-                        s.update(狀態="生成失敗", 錯誤=f"任務 {s['任務']}：{t['狀態']}（不自動重送）")
+                        s.update(狀態="生成失敗", 錯誤=f"任務 {s['任務']}：{t.get('說明') or t['狀態']}（不自動重送）")
                     else:
                         s["狀態"] = "生成中"
                     s["更新時間"] = 現在()
                 st["階段"], st["下一步"] = 算階段(st)
                 庫.寫(st)
+                app.回報(庫, st, 舊階段)
                 結果.append({"專案": 專案, "階段": st["階段"], "逐鏡": {s["鏡號"]: s["狀態"] for s in st["鏡頭"]}})
         except RuntimeError as ex:
             結果.append({"專案": 專案, "結果": str(ex)})
@@ -337,8 +358,8 @@ def 查任務(根: Path) -> list[dict]:
 
 
 # ───────────── 4. 剪輯交接（這一版用 ffmpeg 直接接起來當模擬剪輯） ─────────────
-def 剪輯(根: Path) -> list[dict]:
-    庫 = 狀態庫(根)
+def 剪輯(根: Path, app=None) -> list[dict]:
+    庫, app = 狀態庫(根), app or 無App()
     結果 = []
     for st in 庫.全部():
         if st.get("階段") != "待剪輯":
@@ -371,6 +392,7 @@ def 剪輯(根: Path) -> list[dict]:
                     st.update(成片路徑=str(成片), 剪輯交接=str(夾 / "剪輯交接.json"))
                     st["階段"], st["下一步"] = 算階段(st)
                 庫.寫(st)
+                app.回報(庫, st, "待剪輯")
                 結果.append({"專案": 專案, "階段": st["階段"], "成片": st.get("成片路徑")})
         except RuntimeError as ex:
             結果.append({"專案": 專案, "結果": str(ex)})
@@ -387,8 +409,15 @@ if __name__ == "__main__":
     ap.add_argument("步驟", choices=["組包", "送件", "查任務", "剪輯", "總覽"])
     ap.add_argument("--根", required=True)
     ap.add_argument("--匯率", type=float)
+    ap.add_argument("--正式", action="store_true",
+                    help="改用正式接線（App 事件＋經 n8n 送 FUN）；只在俊錡同意的正式流程使用")
     a = ap.parse_args()
     根 = Path(a.根)
-    r = {"組包": lambda: 組包(根, a.匯率), "送件": lambda: 送件(根), "查任務": lambda: 查任務(根),
-         "剪輯": lambda: 剪輯(根), "總覽": lambda: 總覽(根)}[a.步驟]()
+    服務 = 來源 = app = None
+    if a.正式:
+        import importlib
+        正式 = importlib.import_module("正式接線")
+        服務, 來源, app = 正式.FUN服務(根), 正式.App事件來源(), 正式.App()
+    r = {"組包": lambda: 組包(根, a.匯率, app), "送件": lambda: 送件(根, 服務, 來源, app),
+         "查任務": lambda: 查任務(根, 服務, app), "剪輯": lambda: 剪輯(根, app), "總覽": lambda: 總覽(根)}[a.步驟]()
     print(json.dumps({"步驟": a.步驟, "結果": r}, ensure_ascii=False, indent=1))
