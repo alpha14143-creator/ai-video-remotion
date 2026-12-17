@@ -23,6 +23,7 @@ import hashlib
 import json
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -67,16 +68,28 @@ class 帳本:
             json.dump(內容, f, ensure_ascii=False)
         return True
 
+    # Windows 上別的程序正在讀檔時，取代檔案會被拒（WinError 5），所以讀寫都稍等重試。
     def 讀(self, 名: str) -> dict:
-        try:
-            return json.loads((self.根 / 名).read_text(encoding="utf-8"))
-        except (FileNotFoundError, json.JSONDecodeError):
-            return {}
+        for _ in range(100):
+            try:
+                return json.loads((self.根 / 名).read_text(encoding="utf-8"))
+            except (FileNotFoundError, json.JSONDecodeError):
+                return {}
+            except PermissionError:
+                time.sleep(0.02)
+        return {}
 
     def 寫(self, 名: str, 內容: dict):
-        暫 = self.根 / (名 + f".{os.getpid()}.tmp")
+        暫 = self.根 / (名 + f".{os.getpid()}.{threading.get_ident()}.tmp")
         暫.write_text(json.dumps(內容, ensure_ascii=False), encoding="utf-8")
-        os.replace(暫, self.根 / 名)
+        for i in range(250):
+            try:
+                os.replace(暫, self.根 / 名)
+                return
+            except PermissionError:
+                if i == 249:
+                    raise
+                time.sleep(0.02)
 
     def 佔用(self, 專案: str, 版本雜湊: str, 事件: str, 鏡號: str) -> str:
         鏡鍵 = self._名("鏡", 專案, 版本雜湊, 鏡號)
