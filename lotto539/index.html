@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今彩539 歷史推算</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#667085; --line:#e4e7ec; --hot:#d9480f; --cold:#1c7ed6; --good:#2b8a3e; --warn:#b7791f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  header { padding:20px 16px 8px; max-width:960px; margin:auto; }
+  h1 { margin:0; font-size:24px; }
+  .sub { color:var(--muted); font-size:14px; }
+  main { max-width:960px; margin:auto; padding:0 12px 40px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:14px 0; }
+  h2 { font-size:18px; margin:0 0 10px; }
+  .notice { background:#fff8e6; border-color:#f5d78e; }
+  .ball { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#fff3bf; border:2px solid #f0b400; font-weight:700; margin:2px; font-variant-numeric:tabular-nums; }
+  .ball.sm { width:28px; height:28px; font-size:13px; border-width:1px; }
+  .ball.hit { background:#2b8a3e; border-color:#2b8a3e; color:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:center; }
+  th { background:#f2f4f7; font-weight:600; }
+  td.l, th.l { text-align:left; }
+  .pick-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .pick-row:last-child { border-bottom:0; }
+  .pick-name { width:150px; font-weight:600; }
+  .pick-desc { font-size:13px; color:var(--muted); flex-basis:100%; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:10px; background:#eef2f6; color:var(--muted); }
+  .bar { height:10px; border-radius:5px; display:inline-block; vertical-align:middle; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(105px,1fr)); gap:6px; }
+  .cell { border:1px solid var(--line); border-radius:8px; padding:6px; font-size:12px; text-align:center; }
+  .cell b { font-size:16px; display:block; }
+  .tabs button { border:1px solid var(--line); background:#fff; padding:5px 10px; border-radius:16px; margin:2px; cursor:pointer; font-size:13px; }
+  .tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  input { font-size:16px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  .btn { font-size:14px; padding:7px 14px; border-radius:6px; border:0; background:var(--ink); color:#fff; cursor:pointer; }
+  .btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .muted { color:var(--muted); font-size:13px; }
+  .good { color:var(--good); } .warn { color:var(--warn); } .bad { color:#c92a2a; }
+  .scroll { overflow-x:auto; }
+  .scroll table { min-width:700px; }
+  td.nw, th { white-space:nowrap; }
+  .grid { grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); }
+  .log-item { border-left:3px solid var(--line); padding:4px 10px; margin:8px 0; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>今彩539 歷史推算</h1>
+  <div class="sub" id="dataInfo">載入資料中…</div>
+</header>
+<main>
+
+<section class="notice">
+  <h2>先看這裡</h2>
+  <div>這個程式用歷史開獎紀錄，以常見的幾種方法（熱號、冷號、遺漏回補…）推算下一期的參考號碼，並且<b>把每個方法放回過去每一期實際測試</b>，看它到底準不準。</div>
+  <div style="margin-top:6px">測試結果：<b id="noticeResult">計算中…</b></div>
+  <div class="muted" style="margin-top:6px">539 每期開獎互相獨立，每個號碼每期被開出的機率都是 5/39。這裡的號碼只能當選號參考，請量力而為。</div>
+</section>
+
+<section>
+  <h2>下一期參考號碼</h2>
+  <div class="muted" id="nextFor"></div>
+  <div id="picks"></div>
+</section>
+
+<section>
+  <h2>各方法歷史實測成績</h2>
+  <div class="muted" style="margin-bottom:8px">做法：從第 201 期開始，每一期都只用「那一期之前」的資料選 5 個號碼，再跟那一期實際開出的號碼對獎。每注 50 元，獎金以固定獎計算（中 2 個 50 元、中 3 個 300 元、中 4 個 2 萬元、中 5 個以 800 萬元計）。</div>
+  <div class="scroll"><table id="btTable"></table></div>
+  <div class="muted" style="margin-top:8px" id="btNote"></div>
+</section>
+
+<section>
+  <h2>號碼統計</h2>
+  <div class="tabs" id="statTabs"></div>
+  <div class="muted" id="statDesc" style="margin:6px 0"></div>
+  <div class="grid" id="statGrid"></div>
+</section>
+
+<section>
+  <h2>最近開獎</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px">
+    <span class="muted">新增最新一期（資料還沒更新時用）：</span>
+    <input type="date" id="addDate">
+    <input id="addNums" placeholder="例：3 15 22 30 38" style="width:170px" inputmode="numeric">
+    <button class="btn" id="addBtn">新增</button>
+    <button class="btn ghost" id="clearBtn">清除我新增的</button>
+  </div>
+  <div class="muted" id="addMsg"></div>
+  <div class="scroll"><table id="recent"></table></div>
+</section>
+
+<section>
+  <h2>測試紀錄</h2>
+  <div id="testlog" class="muted">載入中…</div>
+</section>
+
+</main>
+<script>
+const PRIZE = {2:50, 3:300, 4:20000, 5:8000000};
+const COST = 50, START = 200, RECENT = 30;
+const LS_KEY = "lotto539_extra";
+
+// ---------- 選號方法 ----------
+// 每個方法收到「某一期之前」的統計 st，回傳每個號碼的分數，取最高 5 個
+const METHODS = [
+  { id:"hot",  name:"近期熱號",   desc:`最近 ${RECENT} 期開出次數最多的 5 個號碼。`,
+    score: st => st.recent },
+  { id:"cold", name:"冷號（遺漏最久）", desc:"目前最久沒開出的 5 個號碼。",
+    score: st => st.gap },
+  { id:"due",  name:"遺漏回補",   desc:"目前遺漏期數 ÷ 該號碼平均間隔，比值最高的 5 個（「該出來了」的號碼）。",
+    score: st => st.gap.map((g,n)=> n ? g / (st.total / Math.max(st.all[n],1)) : 0) },
+  { id:"long", name:"長期熱號",   desc:"從 2007 年到該期為止，總開出次數最多的 5 個號碼。",
+    score: st => st.all },
+  { id:"mix",  name:"綜合加權",   desc:"近期熱度（近 30 期次數 ÷ 期望次數）＋ 0.5 × 遺漏回補比值，分數最高的 5 個。",
+    score: st => st.recent.map((r,n)=> n ? r/(RECENT*5/39) + 0.5*st.gap[n]/(st.total/Math.max(st.all[n],1)) : 0) },
+  { id:"rand", name:"電腦隨機（對照組）", desc:"完全隨機選 5 個號碼，用來跟上面的方法比較。",
+    random:true },
+];
+
+function top5(sc){ return [...Array(39)].map((_,i)=>i+1).sort((a,b)=> sc[b]-sc[a] || a-b).slice(0,5).sort((a,b)=>a-b); }
+
+// 可重現的亂數（回測用），選號時用真正亂數
+function rng(seed){ return () => (seed = (seed*1664525 + 1013904223) >>> 0) / 4294967296; }
+function randPick(r){ const a=[...Array(39)].map((_,i)=>i+1); for(let i=38;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a.slice(0,5).sort((x,y)=>x-y); }
+
+// 逐期累積統計
+function makeStats(){ return { all:Array(40).fill(0), last:Array(40).fill(-1), recent:Array(40).fill(0), gap:Array(40).fill(0), total:0, win:[] }; }
+function refresh(st){ for(let n=1;n<=39;n++) st.gap[n] = st.total-1-st.last[n]; }
+function push(st, nums){
+  st.win.push(nums); nums.forEach(n=>{ st.all[n]++; st.recent[n]++; st.last[n]=st.total; });
+  if (st.win.length > RECENT) st.win.shift().forEach(n=> st.recent[n]--);
+  st.total++;
+}
+
+function comb(n,k){ let r=1; for(let i=0;i<k;i++) r=r*(n-i)/(i+1); return r; }
+const THEORY = [0,1,2,3,4,5].map(k=> comb(5,k)*comb(34,5-k)/comb(39,5));
+const THEORY_AVG = 25/39;
+const THEORY_RET = [2,3,4,5].reduce((s,k)=> s + THEORY[k]*PRIZE[k], 0) / COST;
+
+function backtest(draws){
+  const st = makeStats(), r = rng(20261217);
+  const res = Object.fromEntries(METHODS.map(m=>[m.id, {dist:[0,0,0,0,0,0], hits:[]}]));
+  draws.forEach((d,i)=>{
+    if (i >= START){
+      refresh(st); const s = new Set(d.n);
+      METHODS.forEach(m=>{
+        const p = m.random ? randPick(r) : top5(m.score(st));
+        const h = p.filter(x=>s.has(x)).length;
+        res[m.id].dist[h]++; res[m.id].hits.push(h);
+      });
+    }
+    push(st, d.n);
+  });
+  refresh(st);
+  return { res, st, T: draws.length - START };
+}
+
+// ---------- 畫面 ----------
+const $ = id => document.getElementById(id);
+const ball = (n, cls="") => `<span class="ball ${cls}">${String(n).padStart(2,"0")}</span>`;
+const pct = x => (x*100).toFixed(2) + "%";
+const money = x => Math.round(x).toLocaleString("zh-TW") + " 元";
+
+function render(draws, testlog){
+  const last = draws[draws.length-1];
+  const extra = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+  $("dataInfo").textContent = `歷史資料：${draws[0].date} ～ ${last.date}，共 ${draws.length.toLocaleString()} 期` + (extra.length ? `（含你手動新增 ${extra.length} 期）` : "");
+
+  const { res, st, T } = backtest(draws);
+  const se = Math.sqrt(25/39*(34/39)*(34/38)) / Math.sqrt(T);  // 每期命中數的標準誤
+
+  // 回測表
+  let rows = `<tr><th class="l">方法</th><th>平均每期中幾個</th><th>跟理論值差幾個標準誤</th><th>中 2 個以上</th><th>中 3 個以上</th><th>總花費</th><th>總獎金</th><th>回收率</th></tr>`;
+  const summary = {};
+  METHODS.forEach(m=>{
+    const r = res[m.id], avg = r.dist.reduce((s,c,h)=>s+c*h,0)/T;
+    const ge2 = (r.dist[2]+r.dist[3]+r.dist[4]+r.dist[5])/T, ge3 = (r.dist[3]+r.dist[4]+r.dist[5])/T;
+    const win = r.dist.reduce((s,c,h)=> s + c*(PRIZE[h]||0), 0), cost = T*COST;
+    const z = (avg-THEORY_AVG)/se;
+    const zTxt = Math.abs(z) < 2 ? `<span class="warn">${z>=0?"+":""}${z.toFixed(1)}（運氣範圍內）</span>`
+                                 : `<span class="${z>0?"good":"bad"}">${z>=0?"+":""}${z.toFixed(1)}</span>`;
+    summary[m.id] = { avg, z, ret: win/cost };
+    rows += `<tr><td class="l nw">${m.name}</td><td>${avg.toFixed(3)}</td><td>${zTxt}</td><td>${pct(ge2)}</td><td>${pct(ge3)}</td><td>${money(cost)}</td><td>${money(win)}</td><td>${(win/cost*100).toFixed(1)}%</td></tr>`;
+  });
+  rows += `<tr style="background:#f8f9fb"><td class="l"><b>理論值（純機率）</b></td><td>${THEORY_AVG.toFixed(3)}</td><td>—</td><td>${pct(THEORY[2]+THEORY[3]+THEORY[4]+THEORY[5])}</td><td>${pct(THEORY[3]+THEORY[4]+THEORY[5])}</td><td colspan="2">—</td><td>${(THEORY_RET*100).toFixed(1)}%</td></tr>`;
+  $("btTable").innerHTML = rows;
+  const best = METHODS.filter(m=>!m.random).reduce((a,m)=> summary[m.id].avg > summary[a.id].avg ? m : a);
+  const anySig = METHODS.some(m=> !m.random && Math.abs(summary[m.id].z) >= 2);
+  $("btNote").innerHTML = `共測試 ${T.toLocaleString()} 期。「標準誤」是用來判斷差距是不是運氣：差距在 ±2 個標準誤以內，就代表跟隨便亂選沒有分別。` +
+    `回收率的差異主要來自少數幾次中 4 個（2 萬元），運氣成分很大；理論回收率約 ${(THEORY_RET*100).toFixed(0)}%（不含頭獎約 ${(([2,3,4].reduce((s,k)=>s+THEORY[k]*PRIZE[k],0))/COST*100).toFixed(0)}%），長期一定是賠的。`;
+  $("noticeResult").innerHTML = anySig
+    ? `有方法超過 2 個標準誤，請看下方表格（多種方法同時比較時，偶爾會因為運氣出現這種情況）。`
+    : `${T.toLocaleString()} 期實測下來，<b>所有方法的命中數都跟隨便亂選差不多</b>（理論每期平均中 ${THEORY_AVG.toFixed(3)} 個，表現最好的「${best.name}」是 ${summary[best.id].avg.toFixed(3)} 個，差距在運氣範圍內）。也就是說，歷史紀錄推算不出下一期。`;
+
+  // 下一期參考號碼
+  const nextDate = nextDrawDate(last.date);
+  $("nextFor").textContent = `依據 ${last.date} 為止的資料，推算下一期（${nextDate}）：`;
+  $("picks").innerHTML = METHODS.map(m=>{
+    const p = m.random ? randPick(Math.random) : top5(m.score(st));
+    return `<div class="pick-row"><span class="pick-name">${m.name}</span><span>${p.map(n=>ball(n)).join("")}</span>
+      <span class="tag">歷史實測平均中 ${summary[m.id].avg.toFixed(3)} 個</span>
+      ${m.random ? `<button class="btn ghost" onclick="rerollRand(this)">重抽</button>` : ""}
+      <span class="pick-desc">${m.desc}</span></div>`;
+  }).join("");
+
+  // 號碼統計
+  const views = [
+    { id:"recent", name:`近 ${RECENT} 期次數`, desc:`最近 ${RECENT} 期每個號碼開出幾次（理論平均 ${(RECENT*5/39).toFixed(1)} 次）。顏色越深越多。`, val:n=>st.recent[n], unit:"次" },
+    { id:"gap", name:"目前遺漏", desc:"每個號碼已經連續幾期沒開出（平均間隔約 7.8 期）。顏色越深越久。", val:n=>st.gap[n], unit:"期" },
+    { id:"all", name:"歷年總次數", desc:`2007 年至今每個號碼總共開出幾次（理論平均 ${(st.total*5/39).toFixed(0)} 次）。`, val:n=>st.all[n], unit:"次" },
+  ];
+  let cur = "recent";
+  const drawStat = () => {
+    const v = views.find(x=>x.id===cur), vals = [...Array(39)].map((_,i)=>v.val(i+1));
+    const mn = Math.min(...vals), mx = Math.max(...vals);
+    $("statTabs").innerHTML = views.map(x=>`<button class="${x.id===cur?"on":""}" data-v="${x.id}">${x.name}</button>`).join("");
+    $("statDesc").textContent = v.desc;
+    $("statGrid").innerHTML = vals.map((x,i)=>{
+      const a = mx===mn ? 0.1 : 0.08 + 0.6*(x-mn)/(mx-mn);
+      const col = cur==="gap" ? `rgba(28,126,214,${a})` : `rgba(217,72,15,${a})`;
+      return `<div class="cell" style="background:${col}">${ball(i+1,"sm")}<b>${x}</b>${v.unit}</div>`;
+    }).join("");
+    document.querySelectorAll("#statTabs button").forEach(b=> b.onclick = () => { cur=b.dataset.v; drawStat(); });
+  };
+  drawStat();
+
+  // 最近開獎（顯示當期各方法的命中）
+  const recentN = 15, all = draws.length;
+  let rh = `<tr><th class="l">日期</th><th class="l">開獎號碼</th>${METHODS.map(m=>`<th>${m.name.replace(/（.*）/,"")}</th>`).join("")}</tr>`;
+  for (let i = all-1; i >= Math.max(START, all-recentN); i--){
+    const d = draws[i], mine = extra.some(e=>e.date===d.date);
+    rh += `<tr><td class="l nw">${d.date}${mine?' <span class="tag">手動</span>':''}</td><td class="l nw">${d.n.map(n=>ball(n,"sm")).join("")}</td>` +
+      METHODS.map(m=>{ const h = res[m.id].hits[i-START]; return `<td class="${h>=2?"good":""}">${h} 個</td>`; }).join("") + `</tr>`;
+  }
+  $("recent").innerHTML = rh;
+
+  // 測試紀錄
+  $("testlog").innerHTML = (testlog||[]).map(t=>`<div class="log-item"><b>${t.date}　${t.title}</b><br>方法：${t.method}<br>結果：${t.result}</div>`).join("") || "（無）";
+}
+
+function rerollRand(btn){
+  const p = randPick(Math.random);
+  btn.parentElement.children[1].innerHTML = p.map(n=>ball(n)).join("");
+}
+
+function nextDrawDate(ds){ // 539 週一到週六開獎
+  const d = new Date(ds + "T12:00:00");
+  do { d.setDate(d.getDate()+1); } while (d.getDay() === 0);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}（星期${"日一二三四五六"[d.getDay()]}）`;
+}
+
+let BASE = [], LOG = [];
+function merged(){
+  const extra = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+  const map = new Map(BASE.map(d=>[d.date,d]));
+  extra.forEach(e=> { if (!map.has(e.date)) map.set(e.date, e); });
+  return [...map.values()].sort((a,b)=> a.date < b.date ? -1 : 1);
+}
+
+$("addBtn").onclick = () => {
+  const date = $("addDate").value, nums = ($("addNums").value.match(/\d+/g)||[]).map(Number);
+  const ok = date && nums.length===5 && new Set(nums).size===5 && nums.every(n=>n>=1&&n<=39);
+  if (!ok) { $("addMsg").innerHTML = `<span class="bad">請選日期，並輸入 5 個不重複的 1～39 號碼。</span>`; return; }
+  if (BASE.some(d=>d.date===date)) { $("addMsg").textContent = "這一期已經在歷史資料裡了，不用新增。"; return; }
+  const extra = JSON.parse(localStorage.getItem(LS_KEY) || "[]").filter(e=>e.date!==date);
+  extra.push({date, n: nums.sort((a,b)=>a-b)});
+  localStorage.setItem(LS_KEY, JSON.stringify(extra));
+  $("addMsg").innerHTML = `<span class="good">已新增 ${date}，推算已更新（只存在這台裝置的瀏覽器）。</span>`;
+  render(merged(), LOG);
+};
+$("clearBtn").onclick = () => { localStorage.removeItem(LS_KEY); $("addMsg").textContent = "已清除手動新增的資料。"; render(merged(), LOG); };
+
+Promise.all([
+  fetch("data/draws.json", {cache:"no-store"}).then(r=>r.json()),
+  fetch("data/testlog.json", {cache:"no-store"}).then(r=>r.json()).catch(()=>[]),
+]).then(([data, log]) => {
+  BASE = data.draws; LOG = log;
+  render(merged(), LOG);
+}).catch(e => { $("dataInfo").innerHTML = `<span class="bad">資料載入失敗：${e.message}</span>`; });
+</script>
+</body>
+</html>

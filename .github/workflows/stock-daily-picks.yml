@@ -30,7 +30,7 @@ on:
         default: full
   push:
     branches: [main]
-    paths: ["stock-journal/**", ".github/workflows/stock-daily-picks.yml"]
+    paths: ["stock-journal/**", "lotto539/**", ".github/workflows/stock-daily-picks.yml"]
 
 permissions:
   contents: write   # 把實盤追蹤紀錄推到 stock-data 分支
@@ -141,6 +141,9 @@ jobs:
         run: |
           mkdir -p _site
           cp -r stock-journal _site/stock-journal
+          # 今彩539 歷史推算：補抓最新開獎（只讀第 1 頁，失敗就用 repo 裡的資料）
+          python3 lotto539/scripts/fetch_draws.py || echo "539 開獎資料更新失敗，沿用舊資料"
+          cp -r lotto539 _site/lotto539
           echo '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=stock-journal/"><a href="stock-journal/">台股交易助手</a>' > _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
