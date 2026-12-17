@@ -1,6 +1,6 @@
 {
  "date": "2026-12-16",
- "generatedAt": "2026-12-17T01:26:50.409Z",
+ "generatedAt": "2026-12-17T01:30:22.838Z",
  "market": {
   "close": 36866.52,
   "chg": 2.12,
@@ -30,9 +30,9 @@
    {
     "sym": "^GSPC",
     "name": "標普 500",
-    "date": "2026-12-15",
-    "close": 6893.46,
-    "chg": -1.3
+    "date": "2026-12-16",
+    "close": 6974.08,
+    "chg": 1.17
    },
    {
     "sym": "^DJI",
@@ -49,7 +49,7 @@
     "chg": 5.04
    }
   ],
-  "fx": 33.09,
+  "fx": 33.06,
   "twDate": "2026-12-16",
   "window": 60,
   "models": [
@@ -77,8 +77,8 @@
     "beta": 0.818,
     "r": 0.76,
     "n": 60,
-    "move": null,
-    "pred": null
+    "move": 1.17,
+    "pred": 1.1
    },
    {
     "sym": "TSM",
@@ -91,14 +91,14 @@
    }
   ],
   "available": true,
-  "predGap": 1.41,
+  "predGap": 1.34,
   "predLow": 1,
   "predHigh": 1.64,
-  "predIndex": 37388,
-  "hitRate": 83,
+  "predIndex": 37359,
+  "hitRate": 80,
   "hitN": 41,
   "avgR": 0.76,
-  "adrPremium": 9.2
+  "adrPremium": 9.1
  },
  "shortBan": true,
  "candidates": {
@@ -202,7 +202,7 @@
     "rr": 1.38
    },
    "beta": 0.73,
-   "estOpen": 55.6,
+   "estOpen": 55.5,
    "usNotes": [
     "⚠️ 和美股方向相反，部位減半",
     "預估開盤就在進場價之下，開盤不追空，等反彈到進場價再空"
@@ -742,7 +742,7 @@
     "rr": 1.96
    },
    "beta": 1.18,
-   "estOpen": 86.2,
+   "estOpen": 86.1,
    "usNotes": [
     "✅ 和美股方向一致"
    ],
@@ -809,7 +809,7 @@
     "rr": 2
    },
    "beta": 0.75,
-   "estOpen": 63.8,
+   "estOpen": 63.7,
    "usNotes": [
     "✅ 和美股方向一致"
    ],
