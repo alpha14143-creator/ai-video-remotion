@@ -1,6 +1,6 @@
 {
  "date": "2026-12-16",
- "generatedAt": "2026-12-17T02:14:07.525Z",
+ "generatedAt": "2026-12-17T02:20:43.529Z",
  "market": {
   "close": 36866.52,
   "chg": 2.12,
@@ -102,7 +102,7 @@
  },
  "shortBan": true,
  "candidates": {
-  "daytrade": 51,
+  "daytrade": 52,
   "swing": 82
  },
  "picks": [
