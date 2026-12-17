@@ -15,7 +15,8 @@
   "鏡頭mm": 16,
   "關鍵點": [                          # t 秒、pos 相機位置 [x,y(,z)]、look 看向的點 [x,y(,z)]、name 選填
     {"t": 0, "pos": [7.6, 1.2], "look": [10, 4.6, 0.9], "name": "玄關"},
-    {"t": 4, "pos": [8.2, 2.6], "look": [9.3, -0.2, 0.9], "name": "客廳電視牆"}
+    {"t": 4, "pos": [8.2, 2.6], "look": [9.3, -0.2, 0.9], "name": "客廳電視牆"},
+    {"t": 4.05, "pos": [15, 2.6], "look": [17, 0.8, 0.9], "name": "廚房", "切": true}
   ],
   "燈": [[9, 3], [13, 2], [16, 1.5]]  # 選填：室內燈位置 [x,y]，沒寫就平均分布
 }
@@ -143,11 +144,24 @@ for k in keys:
     cam.keyframe_insert("location", frame=f)
     tgt.location = p3(k["look"], 1.0)
     tgt.keyframe_insert("location", frame=f)
+def fcurves(ob):
+    a = ob.animation_data.action
+    if hasattr(a, "fcurves"):
+        return list(a.fcurves)
+    out = []  # Blender 4.4 以後的分層動作
+    for ly in a.layers:
+        for st in ly.strips:
+            for cb in st.channelbags:
+                out += list(cb.fcurves)
+    return out
+
+
+# 「切": true 的關鍵點＝硬切：前一點停住，到這一點直接跳過去（例如穿不過的玻璃隔間）
+cut_frames = [1 + round(keys[i - 1]["t"] * fps) for i in range(1, len(keys)) if keys[i].get("切")]
 for ob in (cam, tgt):
-    for fc in ob.animation_data.action.fcurves if hasattr(ob.animation_data.action, "fcurves") else []:
+    for fc in fcurves(ob):
         for kp in fc.keyframe_points:
-            kp.interpolation = "BEZIER"
-            kp.easing = "AUTO"
+            kp.interpolation = "CONSTANT" if round(kp.co[0]) in cut_frames else "BEZIER"
 sc.frame_start = 1
 sc.frame_end = 1 + round(keys[-1]["t"] * fps)
 
