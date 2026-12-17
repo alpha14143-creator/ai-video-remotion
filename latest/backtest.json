@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T05:47:56.229Z",
+ "generatedAt": "2026-12-17T05:50:20.723Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-17",
@@ -654,14 +654,14 @@
    "signals": 201,
    "n": 176,
    "fillRate": 88,
-   "winRate": 43.8,
-   "avgWinR": 0.56,
-   "avgLossR": -0.59,
-   "expR": -0.085,
-   "expRet": -0.16,
-   "pf": 0.74
+   "winRate": 43.2,
+   "avgWinR": 0.57,
+   "avgLossR": -0.58,
+   "expR": -0.083,
+   "expRet": -0.159,
+   "pf": 0.75
   },
-  "orbEdge": 5.6
+  "orbEdge": 6
  },
  "reasons": {
   "daytrade": {
