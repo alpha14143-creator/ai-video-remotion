@@ -379,7 +379,7 @@ def 剪輯(根: Path, app=None) -> list[dict]:
                 (夾 / "剪輯交接.json").write_text(json.dumps(交接, ensure_ascii=False, indent=2), encoding="utf-8")
                 清單 = 夾 / "接片清單.txt"
                 清單.write_text("".join(f"file '{Path(s['影片']).as_posix()}'\n" for s in st["鏡頭"]), encoding="utf-8")
-                成片 = 夾 / "成片" / f"{專案}_成片_模擬.mp4"
+                成片 = 夾 / "成片" / (f"{專案}_成片_模擬.mp4" if isinstance(app, 無App) else f"{專案}_成片.mp4")
                 成片.parent.mkdir(exist_ok=True)
                 ff = 找ffmpeg()
                 r = subprocess.run([ff or "ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
