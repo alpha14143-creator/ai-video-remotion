@@ -158,11 +158,11 @@ def override(m, r):
         nt.links.new(ed.outputs["Distance"], gap.inputs[0])
         mul = nt.nodes.new("ShaderNodeMix")
         mul.data_type = "RGBA"
-        nt.links.new(gap.outputs[0], mul.inputs["Factor"])
+        nt.links.new(gap.outputs[0], mul.inputs[0])
         # Factor=1（石片上）用石紋顏色，0（縫）用縫色
-        nt.links.new(ramp.outputs[0], mul.inputs["B"])
-        mul.inputs["A"].default_value = (*r.get("縫色", [0.7, 0.69, 0.68]), 1)
-        nt.links.new(mul.outputs["Result"], b.inputs["Base Color"])
+        nt.links.new(ramp.outputs[0], mul.inputs[7])  # 顏色型的 A/B 是第 6、7 個輸入
+        mul.inputs[6].default_value = (*r.get("縫色", [0.7, 0.69, 0.68]), 1)
+        nt.links.new(mul.outputs[2], b.inputs["Base Color"])
 
 
 for r in CFG.get("材質覆寫", []):
