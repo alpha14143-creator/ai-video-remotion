@@ -3,6 +3,7 @@
 #   早上 09:57 / 10:17（台北）抓當沖選股 09:00～09:30 的最高、最低價，自動填進網頁
 #   盤中 09:00～13:55 每 5 分鐘（cron-job.org 啟動 mode=live）更新大盤和今天的測試交易
 #   下午 14:47 / 16:17（台北，收盤後）評估實盤追蹤：用當天真實走勢模擬每一檔的結果
+#   今彩539：週一～週六中午 11:53 / 12:23（台北）抓昨晚的開獎、更新網頁、手機推播（同一期只推播一次）；其他時段不抓 539 資料
 #   GitHub 的排程偶爾會延遲或漏跑，所以每個時段排了備援；重複執行只會覆蓋同一天的資料，不會重複記錄
 # 實盤追蹤的紀錄存在 stock-data 分支（不會動到 main）
 # 第一次使用：GitHub 專案 Settings → Pages → Build and deployment → Source 選「GitHub Actions」
@@ -21,12 +22,15 @@ on:
     # 開盤 30 分鐘最高最低價（Yahoo 延遲約 20 分鐘，09:52 以後才完整）
     - cron: "57 1 * * 1-5"    # 台北 09:57
     - cron: "17 2 * * 1-5"    # 台北 10:17（備援）
+    # 今彩539（週一～週六中午）：抓昨晚的開獎、更新網頁、手機推播（同一期只推播一次）
+    - cron: "53 3 * * 1-6"    # 台北 11:53
+    - cron: "23 4 * * 1-6"    # 台北 12:23（備援）
   workflow_dispatch:           # 可在 Actions 頁面手動執行
     inputs:
       mode:
-        description: "full＝重新選股；orb＝只抓開盤 30 分鐘最高最低價；eval＝只做收盤評估；live＝盤中即時（每 5 分鐘）"
+        description: "full＝重新選股；orb＝只抓開盤 30 分鐘最高最低價；eval＝只做收盤評估；live＝盤中即時（每 5 分鐘）；lotto＝今彩539 更新和推播"
         type: choice
-        options: [full, orb, eval, live]
+        options: [full, orb, eval, live, lotto]
         default: full
   push:
     branches: [main]
@@ -46,6 +50,7 @@ env:
   EVAL_ONLY: ${{ github.event.schedule == '47 6 * * 1-5' || github.event.schedule == '17 8 * * 1-5' || inputs.mode == 'eval' }}
   ORB_ONLY: ${{ github.event.schedule == '57 1 * * 1-5' || github.event.schedule == '17 2 * * 1-5' || inputs.mode == 'orb' }}
   LIVE_ONLY: ${{ inputs.mode == 'live' }}
+  LOTTO_ONLY: ${{ github.event.schedule == '53 3 * * 1-6' || github.event.schedule == '23 4 * * 1-6' || inputs.mode == 'lotto' }}
   TRACK_DIR: ${{ github.workspace }}/track
 
 jobs:
@@ -68,18 +73,18 @@ jobs:
           fi
 
       - name: 執行每日選股
-        if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true'
+        if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true' && env.LOTTO_ONLY != 'true'
         run: node stock-journal/scripts/daily-picks.js
       - name: 更新回測成績（失敗不影響今日選股）
-        if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true'
+        if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true' && env.LOTTO_ONLY != 'true'
         run: node stock-journal/scripts/backtest.js
         continue-on-error: true
         timeout-minutes: 10
       - name: 記錄今日選股
-        if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true'
+        if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true' && env.LOTTO_ONLY != 'true'
         run: node stock-journal/scripts/forward.js save
       - name: 手機通知：今日10檔
-        if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true' && github.event_name != 'push'
+        if: env.EVAL_ONLY != 'true' && env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true' && env.LOTTO_ONLY != 'true' && github.event_name != 'push'
         run: node stock-journal/scripts/notify.js picks
         continue-on-error: true
         env:
@@ -87,7 +92,7 @@ jobs:
           PUSH_SUBSCRIPTION_2: ${{ secrets.PUSH_SUBSCRIPTION_2 }}
           PUSH_SUBSCRIPTION_3: ${{ secrets.PUSH_SUBSCRIPTION_3 }}
       - name: 收盤評估、抓開盤區間：沿用早上的資料
-        if: env.EVAL_ONLY == 'true' || env.ORB_ONLY == 'true' || env.LIVE_ONLY == 'true'
+        if: env.EVAL_ONLY == 'true' || env.ORB_ONLY == 'true' || env.LIVE_ONLY == 'true' || env.LOTTO_ONLY == 'true'
         run: node stock-journal/scripts/forward.js restore
       - name: 盤中即時：大盤和今天的測試交易
         if: env.LIVE_ONLY == 'true'
@@ -106,12 +111,33 @@ jobs:
           node stock-journal/scripts/orb-levels.js
           mkdir -p track/latest && cp stock-journal/data/orb.json track/latest/orb.json
       - name: 評估實盤追蹤
-        if: env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true'
+        if: env.ORB_ONLY != 'true' && env.LIVE_ONLY != 'true' && env.LOTTO_ONLY != 'true'
         run: node stock-journal/scripts/forward.js evaluate
         continue-on-error: true
       - name: 手機通知：收盤測試成績
         if: env.EVAL_ONLY == 'true'
         run: node stock-journal/scripts/notify.js eval
+        continue-on-error: true
+        env:
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          PUSH_SUBSCRIPTION_2: ${{ secrets.PUSH_SUBSCRIPTION_2 }}
+          PUSH_SUBSCRIPTION_3: ${{ secrets.PUSH_SUBSCRIPTION_3 }}
+
+      - name: 今彩539：沿用上次中午抓到的開獎資料
+        run: |
+          if [ -f track/lotto539/draws.json ]; then
+            python3 -c "import json,sys;a,b=(len(json.load(open(f))['draws']) for f in sys.argv[1:]);sys.exit(0 if a>b else 1)" \
+              track/lotto539/draws.json lotto539/data/draws.json && cp track/lotto539/draws.json lotto539/data/draws.json && echo "已沿用 stock-data 的開獎資料"
+          fi
+          true
+      - name: 今彩539：抓最新開獎（只在中午執行）
+        if: env.LOTTO_ONLY == 'true'
+        run: |
+          python3 lotto539/scripts/fetch_draws.py
+          mkdir -p track/lotto539 && cp lotto539/data/draws.json track/lotto539/draws.json
+      - name: 手機通知：今彩539 開獎和參考號碼
+        if: env.LOTTO_ONLY == 'true'
+        run: node lotto539/scripts/notify.js
         continue-on-error: true
         env:
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
@@ -141,8 +167,6 @@ jobs:
         run: |
           mkdir -p _site
           cp -r stock-journal _site/stock-journal
-          # 今彩539 歷史推算：補抓最新開獎（只讀第 1 頁，失敗就用 repo 裡的資料）
-          python3 lotto539/scripts/fetch_draws.py || echo "539 開獎資料更新失敗，沿用舊資料"
           cp -r lotto539 _site/lotto539
           echo '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=stock-journal/"><a href="stock-journal/">台股交易助手</a>' > _site/index.html
       - uses: actions/configure-pages@v5
