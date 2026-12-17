@@ -1,30 +1,142 @@
 {
-  "name": "影片工作室｜交接測試｜審核包與送件閘門（DRY RUN，停用）",
-  "active": false,
-  "settings": {"executionOrder": "v1"},
-  "nodes": [
-    {
-      "id": "a1", "name": "手動執行", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0], "parameters": {}
-    },
-    {
-      "id": "a2", "name": "組審核包", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1, "position": [240, 0],
-      "parameters": {"command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\審核包.py C:\\xmoto-queue\\交接測試\\dryrun\\交接"}
-    },
-    {
-      "id": "a3", "name": "審核包可送？", "type": "n8n-nodes-base.if", "typeVersion": 1, "position": [480, 0],
-      "parameters": {"conditions": {"number": [{"value1": "={{$json.exitCode}}", "operation": "equal", "value2": 0}]}}
-    },
-    {
-      "id": "a4", "name": "送件閘門（假事件＋假送件）", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1, "position": [720, -100],
-      "parameters": {"command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\送件閘門.py --事件檔 C:\\xmoto-queue\\交接測試\\dryrun\\假事件.json --事件 E1 --資料夾 C:\\xmoto-queue\\交接測試\\dryrun\\交接 --鏡號 S01 --帳本 C:\\xmoto-queue\\交接測試\\dryrun\\帳本 --假送件 成功"}
-    },
-    {
-      "id": "a5", "name": "不可送：停下回報 Dot", "type": "n8n-nodes-base.noOp", "typeVersion": 1, "position": [720, 100], "parameters": {}
-    }
-  ],
-  "connections": {
-    "手動執行": {"main": [[{"node": "組審核包", "type": "main", "index": 0}]]},
-    "組審核包": {"main": [[{"node": "審核包可送？", "type": "main", "index": 0}]]},
-    "審核包可送？": {"main": [[{"node": "送件閘門（假事件＋假送件）", "type": "main", "index": 0}], [{"node": "不可送：停下回報 Dot", "type": "main", "index": 0}]]}
+ "name": "影片工作室｜交接測試｜收件匣到成片（DRY RUN，停用）",
+ "active": false,
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "nodes": [
+  {
+   "id": "b0",
+   "name": "手動執行",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "b1",
+   "name": "1 組包（收件匣每一案）",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    240,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 組包 --根 C:\\xmoto-queue\\交接測試\\dryrun2"
+   }
+  },
+  {
+   "id": "b2",
+   "name": "2 送件（只送已同意的版本，每鏡一次，模擬服務）",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    480,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 送件 --根 C:\\xmoto-queue\\交接測試\\dryrun2"
+   }
+  },
+  {
+   "id": "b3",
+   "name": "3 查任務與下載（逾時只查原任務）",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    720,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 查任務 --根 C:\\xmoto-queue\\交接測試\\dryrun2"
+   }
+  },
+  {
+   "id": "b4",
+   "name": "4 剪輯交接（模擬剪輯）",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    960,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 剪輯 --根 C:\\xmoto-queue\\交接測試\\dryrun2"
+   }
+  },
+  {
+   "id": "b5",
+   "name": "5 更新總覽給 Dot",
+   "type": "n8n-nodes-base.executeCommand",
+   "typeVersion": 1,
+   "position": [
+    1200,
+    0
+   ],
+   "parameters": {
+    "command": "C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -X utf8 C:\\xmoto-queue\\交接測試\\交接流程.py 總覽 --根 C:\\xmoto-queue\\交接測試\\dryrun2"
+   }
   }
+ ],
+ "connections": {
+  "手動執行": {
+   "main": [
+    [
+     {
+      "node": "1 組包（收件匣每一案）",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "1 組包（收件匣每一案）": {
+   "main": [
+    [
+     {
+      "node": "2 送件（只送已同意的版本，每鏡一次，模擬服務）",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "2 送件（只送已同意的版本，每鏡一次，模擬服務）": {
+   "main": [
+    [
+     {
+      "node": "3 查任務與下載（逾時只查原任務）",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "3 查任務與下載（逾時只查原任務）": {
+   "main": [
+    [
+     {
+      "node": "4 剪輯交接（模擬剪輯）",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "4 剪輯交接（模擬剪輯）": {
+   "main": [
+    [
+     {
+      "node": "5 更新總覽給 Dot",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
 }

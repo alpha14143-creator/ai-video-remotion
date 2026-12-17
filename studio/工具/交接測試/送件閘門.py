@@ -49,6 +49,13 @@ class MockEventSource:
         e = 資料.get(str(事件編號))
         return dict(e, 事件=str(事件編號)) if e else None
 
+    def 找(self, 專案: str) -> list[dict]:
+        """列出某專案的所有事件（交接流程用來找「同意送FUN」事件；放行前仍會用 get() 重新核對）。"""
+        if not self.檔.is_file():
+            return []
+        資料 = json.loads(self.檔.read_text(encoding="utf-8"))
+        return [dict(e, 事件=k) for k, e in 資料.items() if e.get("專案") == 專案]
+
 
 class 帳本:
     def __init__(self, 資料夾: str | Path):
@@ -90,6 +97,10 @@ class 帳本:
                 if i == 249:
                     raise
                 time.sleep(0.02)
+
+    def 查(self, 專案: str, 版本雜湊: str, 鏡號: str) -> dict:
+        """查某版某鏡有沒有放行／送件紀錄（給交接流程接續用，不會放行）。"""
+        return self.讀(self._名("鏡", 專案, 版本雜湊, 鏡號))
 
     def 佔用(self, 專案: str, 版本雜湊: str, 事件: str, 鏡號: str) -> str:
         鏡鍵 = self._名("鏡", 專案, 版本雜湊, 鏡號)
