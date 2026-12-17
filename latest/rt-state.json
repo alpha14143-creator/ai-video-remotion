@@ -3,56 +3,81 @@
  "picksDate": "2026-12-16",
  "stocks": {
   "2880": {
-   "snaps": 5,
-   "status": "waiting",
+   "snaps": 6,
+   "status": "nofill",
    "last": {
-    "t": "09:25:32",
+    "t": "09:30:53",
     "h": 39.4,
     "l": 38.75,
     "p": null
-   }
+   },
+   "mode": "rt",
+   "H": 39.4,
+   "L": 38.75,
+   "rangeAt": "09:30",
+   "note": "還沒漲破 09:30 的最高價"
   },
   "2884": {},
   "2885": {
-   "snaps": 5,
-   "status": "waiting",
+   "snaps": 6,
+   "status": "nofill",
    "last": {
-    "t": "09:25:32",
+    "t": "09:30:53",
     "h": 56.4,
     "l": 55.5,
     "p": null
-   }
+   },
+   "mode": "rt",
+   "H": 56.4,
+   "L": 55.5,
+   "rangeAt": "09:30",
+   "note": "還沒漲破 09:30 的最高價"
   },
   "2890": {
-   "snaps": 5,
-   "status": "waiting",
+   "snaps": 6,
+   "status": "nofill",
    "last": {
-    "t": "09:25:32",
-    "h": 35.8,
+    "t": "09:30:53",
+    "h": 35.9,
     "l": 34.65,
     "p": null
-   }
+   },
+   "mode": "rt",
+   "H": 35.9,
+   "L": 34.65,
+   "rangeAt": "09:30",
+   "note": "還沒漲破 09:30 的最高價"
   },
   "2891": {
-   "snaps": 5,
-   "status": "waiting",
+   "snaps": 6,
+   "status": "nofill",
    "last": {
-    "t": "09:25:32",
+    "t": "09:30:53",
     "h": 53.7,
     "l": 51.7,
     "p": null
-   }
+   },
+   "mode": "rt",
+   "H": 53.7,
+   "L": 51.7,
+   "rangeAt": "09:30",
+   "note": "還沒漲破 09:30 的最高價"
   },
   "2892": {
-   "snaps": 5,
-   "status": "waiting",
+   "snaps": 6,
+   "status": "nofill",
    "last": {
-    "t": "09:25:32",
+    "t": "09:30:53",
     "h": 34.7,
     "l": 34.25,
     "p": null
-   }
+   },
+   "mode": "rt",
+   "H": 34.7,
+   "L": 34.25,
+   "rangeAt": "09:30",
+   "note": "還沒漲破 09:30 的最高價"
   }
  },
- "updatedAt": "09:25:32"
+ "updatedAt": "09:30:53"
 }
