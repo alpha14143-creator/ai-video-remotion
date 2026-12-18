@@ -44,6 +44,8 @@ import 工作室App as 工作室  # noqa: E402
 送件根 = Path(os.environ.get("STUDIO_JOBS_ROOT", str(Path.home() / ".n8n-files" / "ScriptMaterialStudioJobs")))
 標記 = "【待送FUN】"
 選項 = ["同意送FUN", "要修改"]
+確認標記 = "【分鏡確認】"
+確認選項 = ["沒問題", "要修改"]
 轉述人 = "Dot轉述"
 進行中 = {"prepared", "validated", "uploading", "submission_started", "submitted", "generating", "downloading"}
 
@@ -70,10 +72,13 @@ def 寫json(p: Path, d: dict):
 def 解析(message: str) -> dict:
     d = {}
     for 行 in (message or "").splitlines():
-        m = re.match(r"^(交接專案|審核版本雜湊|鏡號清單)：(.+)$", 行.strip())
+        m = re.match(r"^(交接專案|審核版本雜湊|鏡號清單|鏡號|任務)：(.+)$", 行.strip())
         if m:
             d[m.group(1)] = m.group(2).strip()
     return d
+
+
+欄位 = "id,project_id,kind,message,decision,decision_note,decided_by,decided_at"
 
 
 class App事件來源:
@@ -86,27 +91,52 @@ class App事件來源:
         d = 解析(e.get("message"))
         誰 = e.get("decided_by") or ""
         合格 = "@" in 誰 or 誰 == 轉述人
-        return {"事件": str(e["id"]), "App專案": e.get("project_id"),
-                "類型": "待送FUN" if e.get("kind") == "估價" and (e.get("message") or "").startswith(標記) else e.get("kind"),
+        訊息 = e.get("message") or ""
+        if e.get("kind") == "估價" and 訊息.startswith(標記):
+            類型 = "待送FUN"
+        elif e.get("kind") == "分鏡確認" and 訊息.startswith(確認標記):
+            類型 = "分鏡確認"
+        else:
+            類型 = e.get("kind")
+        return {"事件": str(e["id"]), "App專案": e.get("project_id"), "類型": 類型,
                 "決定": e.get("decision") if 合格 else None, "決定人": 誰, "決定時間": e.get("decided_at"),
+                "備註": e.get("decision_note") or "",
                 "專案": d.get("交接專案"), "審核版本雜湊": d.get("審核版本雜湊"),
-                "鏡號清單": [x for x in (d.get("鏡號清單") or "").split(",") if x]}
+                "鏡號清單": [x for x in (d.get("鏡號清單") or "").split(",") if x],
+                "鏡號": d.get("鏡號"), "任務": d.get("任務")}
 
     def get(self, 事件編號) -> dict | None:
         if not str(事件編號).isdigit():
             return None
-        r = self.b.query(f"SELECT id,project_id,kind,message,decision,decided_by,decided_at FROM events WHERE id={int(事件編號)}")
+        r = self.b.query(f"SELECT {欄位} FROM events WHERE id={int(事件編號)}")
         return self._轉(r[0]) if r else None
 
     def 找(self, 專案: str) -> list[dict]:
         if not re.fullmatch(r"[A-Za-z0-9_\-]+", 專案):
             return []
-        r = self.b.query("SELECT id,project_id,kind,message,decision,decided_by,decided_at FROM events "
-                         f"WHERE kind={工作室.qa('估價')} AND message LIKE '%' || {工作室.qa('交接專案：' + 專案)} || '%' ORDER BY id")
+        r = self.b.query(f"SELECT {欄位} FROM events "
+                         f"WHERE kind IN ({工作室.qa('估價')},{工作室.qa('分鏡確認')}) "
+                         f"AND message LIKE '%' || {工作室.qa('交接專案：' + 專案)} || '%' ORDER BY id")
         return [x for x in (self._轉(e) for e in r) if x["專案"] == 專案]
 
 
 # ───────────── App 回報 ─────────────
+def _上傳(b, pid: str, 檔們: list[str], 前綴: str) -> list[str]:
+    """跟 工作室App.upload 一樣，但檔名加上鏡號，同一秒傳好幾鏡也不會互相蓋掉。"""
+    keys = []
+    stamp = time.strftime("%Y%m%d%H%M%S")
+    for i, f in enumerate(檔們, 1):
+        ext = Path(f).suffix.lower()
+        ct = {".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+              ".webp": "image/webp"}.get(ext)
+        if not ct or not Path(f).is_file() or Path(f).stat().st_size > 工作室.MAX_FILE:
+            continue
+        key = f"projects/{pid}/{stamp}_{re.sub(r'[^A-Za-z0-9]', '', 前綴)}_{i:02d}{ext}"
+        b.put(key, f, ct)
+        keys.append(key)
+    return keys
+
+
 class App:
     def __init__(self, b=None):
         self.b = b or 工作室.backend()
@@ -134,14 +164,18 @@ class App:
         # 新版本：把舊版還沒決定的待送FUN 作廢，避免老闆按到舊版
         if st.get("App待送FUN事件"):
             工作室.cmd_void(self.b, Namespace(事件ID=[st["App待送FUN事件"]], 理由="交接資料改版，請看新的待送FUN"))
-        鏡們 = 包["鏡頭"]
+        要送 = st.get("要送鏡號") or [s["鏡號"] for s in 包["鏡頭"]]
+        鏡們 = [s for s in 包["鏡頭"] if s["鏡號"] in 要送]
+        沿用 = [s["鏡號"] for s in st["鏡頭"] if s["鏡號"] not in 要送]
         行 = [f"{標記}{包.get('標題')}｜{包['版本']}",
-              f"片長 {包['片長秒數']:g} 秒｜比例 {包['比例']}｜{len(鏡們)} 鏡｜模型 {包['模型']}",
-              f"費用：{包['費用']['說明']}（匯率 {包['費用']['匯率']}，{包['費用']['匯率狀態']}）"]
+              f"片長 {包['片長秒數']:g} 秒｜比例 {包['比例']}｜這次送 {len(鏡們)} 鏡｜模型 {包['模型']}",
+              f"費用：{st.get('費用說明') or 包['費用']['說明']}（匯率 {包['費用']['匯率']}，{包['費用']['匯率狀態']}）"]
+        if 沿用:
+            行.append("已確認、沿用不重送：" + "、".join(沿用))
         for s in 鏡們:
             提示 = 審核包.內文(Path(包["交接資料夾"]) / s["提示詞檔"])
             詞 = "；".join(f"{t['說話人']}：{t['內容']}" for t in s.get("台詞", [])) or "無台詞"
-            行.append(f"{s['鏡號']}（{s['秒數']} 秒）：{提示[:160]}｜{詞}")
+            行.append(f"{s['鏡號']}（{s['秒數']} 秒）：{提示[:300]}｜{詞}")
         提醒 = [a for a in 包["異常清單"] if a["結果"] != "擋"]
         if 提醒:
             行.append("提醒：" + "；".join(f"{a['鏡號']} {a['說明']}" for a in 提醒))
@@ -165,6 +199,33 @@ class App:
         st["App待送FUN事件"], st["App待送FUN雜湊"] = str(r[0]["id"]), st["審核版本雜湊"]
         庫.寫(st)
 
+    def 送分鏡確認(self, 庫, st: dict, s: dict, 包: dict) -> str:
+        """某一鏡生成完：把影片、完整提示詞、用到的圖放到 App 給老闆確認（沒問題／要修改＋意見）。"""
+        p = next(x for x in 包["鏡頭"] if x["鏡號"] == s["鏡號"])
+        夾 = Path(包["交接資料夾"])
+        提示 = 審核包.內文(夾 / p["提示詞檔"])
+        詞 = "；".join(f"{t['說話人']}：{t['內容']}" for t in p.get("台詞", [])) or "無台詞"
+        次 = s.get("修改次數", 0)
+        行 = [f"{確認標記}{包.get('標題')}｜{s['鏡號']}（{p['秒數']} 秒）｜{包['版本']}" + (f"｜第 {次} 次修改後" if 次 else ""),
+              "請看影片，對照下面的提示詞：沒問題按「沒問題」；要修改選「要修改」，在備註寫要改哪裡（可直接寫新提示詞）。",
+              "全部分鏡都沒問題才會剪成片。也可以直接跟 Dot 說。"]
+        if 次 and s.get("修改意見"):
+            行.append(f"上次的修改意見：{s['修改意見']}")
+        行 += ["", "【提示詞】", 提示, "",
+               "【圖片】" + "、".join(f"{x['檔']}（{x['用途']}）" for x in p["圖片"]), f"【台詞】{詞}", "---",
+               f"交接專案：{st['專案']}", f"審核版本雜湊：{st['審核版本雜湊']}", f"鏡號：{s['鏡號']}", f"任務：{s.get('任務')}"]
+        media = _上傳(self.b, st["App專案"], [s["影片"]] + [str(夾 / x["檔"]) for x in p["圖片"]], s["鏡號"])
+        t = 工作室.now_iso()
+        pid = st["App專案"]
+        self.b.sql(
+            "INSERT INTO events(project_id,at,actor,stage,kind,message,media_json,options_json,needs_decision,handled) VALUES("
+            f"{工作室.q(pid)},{工作室.q(t)},'n8n',3,'分鏡確認',{工作室.q(chr(10).join(行))},"
+            f"{工作室.q(json.dumps(media, ensure_ascii=False)) if media else 'NULL'},"
+            f"{工作室.q(json.dumps(確認選項, ensure_ascii=False))},1,1);\n"
+            f"UPDATE projects SET stage=3,status='等你決定',updated_at={工作室.q(t)} WHERE id={工作室.q(pid)};\n")
+        r = self.b.query(f"SELECT max(id) AS id FROM events WHERE project_id={工作室.qa(pid)} AND kind={工作室.qa('分鏡確認')}")
+        return str(r[0]["id"])
+
     def 回報(self, 庫, st: dict, 舊階段):
         if not st.get("App專案") or st.get("階段") == 舊階段 or st.get("App已回報階段") == [st["階段"], st["審核版本雜湊"]]:
             return
@@ -174,8 +235,12 @@ class App:
             self._報(st, f"已收到同意（事件 {st.get('同意事件')}），n8n 已送 FUN，每鏡一次：{逐鏡}", "美術")
         elif 階 == "需處理":
             self._報(st, "需要處理（不會自動重送）：" + st["下一步"][:900], "美術", 類型="問題", 狀態="等待中")
+        elif 階 == "待確認分鏡":
+            return  # 每鏡的「分鏡確認」事件本身就是通知
+        elif 階 == "待修改":
+            self._報(st, "分鏡要修改，等 Dot 改提示詞後再送「待送FUN」：" + st["下一步"][:900], "美術", 類型="問題", 狀態="等待中")
         elif 階 == "待剪輯":
-            self._報(st, f"FUN 影片全部下載完成：{逐鏡}，接著剪輯", "剪輯")
+            self._報(st, f"分鏡全部確認沒問題：{逐鏡}，接著剪輯", "剪輯")
         elif 階 == "成片完成":
             self._報(st, "成片完成（n8n 自動剪輯），請看影片。對外發布要另外同意。", "剪輯",
                     檔案=[st["成片路徑"]], 狀態="等待中")
@@ -208,6 +273,35 @@ def 轉述同意(根: Path, 專案: str, 原話: str, b=None) -> dict:
     if e["決定"] != 選項[0]:
         raise SystemExit("寫入同意失敗（可能已被別人決定）")
     return {"ok": True, "事件": eid, "決定": e["決定"], "決定人": e["決定人"]}
+
+
+def 轉述確認(根: Path, 專案: str, 鏡號: str, 決定: str, 原話: str, b=None) -> dict:
+    """老闆跟 Dot 說某一鏡沒問題／要修改 → Dot 執行這裡，寫進 App 的「分鏡確認」事件（記成 Dot 轉述）。
+    要修改時，原話就是修改意見，會寫進學習紀錄。"""
+    if 決定 not in 確認選項:
+        raise SystemExit(f"決定要是：{'／'.join(確認選項)}")
+    if not 原話.strip():
+        raise SystemExit("要附上老闆的原話")
+    b = b or 工作室.backend()
+    st = json.loads((Path(根) / "狀態" / f"{專案}.json").read_text(encoding="utf-8"))
+    s = next((x for x in st["鏡頭"] if x["鏡號"] == 鏡號), None)
+    if not s or s["狀態"] != "待確認" or not str(s.get("確認事件") or "").isdigit():
+        raise SystemExit(f"{專案} {鏡號} 目前沒有待確認的分鏡（狀態：{s and s['狀態']}）")
+    eid = s["確認事件"]
+    e = App事件來源(b).get(eid)
+    if not e or e["類型"] != "分鏡確認" or e["鏡號"] != 鏡號 or e["任務"] != s.get("任務") or e["決定人"]:
+        raise SystemExit("App 上的分鏡確認和目前這一鏡不符，或已經決定過了")
+    t = 工作室.now_iso()
+    話 = 原話.strip()[:500]
+    b.sql(f"UPDATE events SET decision={工作室.q(決定)},decision_note={工作室.q(話)},"
+          f"decided_by={工作室.q(轉述人)},decided_at={工作室.q(t)} WHERE id={int(eid)} AND decision IS NULL;\n"
+          "INSERT INTO events(project_id,at,actor,stage,kind,message) VALUES("
+          f"{工作室.q(st['App專案'])},{工作室.q(t)},{工作室.q('Dot（轉述老闆）')},3,'決定',"
+          f"{工作室.q(f'分鏡確認 {鏡號}：{決定}（老闆跟 Dot 說：{話}）')});\n")
+    e = App事件來源(b).get(eid)
+    if e["決定"] != 決定:
+        raise SystemExit("寫入失敗（可能已被別人決定）")
+    return {"ok": True, "事件": eid, "鏡號": 鏡號, "決定": e["決定"], "決定人": e["決定人"]}
 
 
 # ───────────── 經 n8n 送 FUN ─────────────
@@ -292,10 +386,16 @@ class FUN服務:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(description="正式接線（Dot 轉述同意）")
-    ap.add_argument("動作", choices=["轉述同意"])
+    ap = argparse.ArgumentParser(description="正式接線（Dot 轉述老闆的決定）")
+    ap.add_argument("動作", choices=["轉述同意", "轉述確認"])
     ap.add_argument("--根", required=True)
     ap.add_argument("--專案", required=True)
     ap.add_argument("--原話", required=True)
+    ap.add_argument("--鏡號", help="轉述確認用")
+    ap.add_argument("--決定", help="轉述確認用：沒問題／要修改")
     a = ap.parse_args()
-    print(json.dumps(轉述同意(Path(a.根), a.專案, a.原話), ensure_ascii=False))
+    if a.動作 == "轉述同意":
+        r = 轉述同意(Path(a.根), a.專案, a.原話)
+    else:
+        r = 轉述確認(Path(a.根), a.專案, a.鏡號 or "", a.決定 or "", a.原話)
+    print(json.dumps(r, ensure_ascii=False))

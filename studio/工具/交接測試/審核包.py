@@ -78,6 +78,14 @@ def 內文(p: Path) -> str:
     return "\n".join(行).strip()
 
 
+def 算費用(秒: float, 匯率: float | None = None) -> dict:
+    率 = 匯率 or 預設匯率
+    人民幣 = round(秒 * 每秒人民幣, 2)
+    return {"總秒數": 秒, "人民幣": 人民幣, "台幣": round(人民幣 * 率),
+            "說明": f"約 NT${round(人民幣 * 率)}（¥{人民幣:.2f}），每鏡送一次、不含重試",
+            "匯率": 率, "匯率狀態": "已提供" if 匯率 else "待確認"}
+
+
 def build(資料夾: str | Path, 匯率: float | None = None, 寫檔: bool = True) -> dict:
     根 = Path(資料夾).resolve()
     異常: list[dict] = []
@@ -207,10 +215,19 @@ def build(資料夾: str | Path, 匯率: float | None = None, 寫檔: bool = Tru
         擋("-", "鏡頭", "沒有任何鏡頭")
 
     檔案雜湊 = {k: 雜湊(v) for k, v in sorted(用到.items())}
+    # 每鏡的「內容雜湊」：不含版本號，只看這一鏡真正送去生成的東西。改版時沒動到的鏡，
+    # 鏡雜湊不變，已確認的影片可以沿用、不必重送（分鏡確認用）。
+    for 鏡, s in zip(鏡頭摘要, 清單.get("鏡頭") or []):
+        def h(rel):
+            return 檔案雜湊.get(Path(rel).as_posix()) if isinstance(rel, str) else None
+        提示 = s.get("提示詞")
+        內容 = {"秒數": 鏡["秒數"], "比例": 清單.get("比例"), "模型": 清單.get("模型"),
+                "提示詞": 內文(根 / 提示) if isinstance(提示, str) and (根 / 提示).is_file() else None,
+                "圖片": [[x.get("用途"), h(x.get("檔"))] for x in 鏡["圖片"]],
+                "聲音": [[x.get("用途"), h(x.get("檔"))] for x in 鏡["聲音"] if x.get("送生成", True)]}
+        鏡["鏡雜湊"] = hashlib.sha256(json.dumps(內容, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     審核版本雜湊 = hashlib.sha256(json.dumps({"清單": 清單, "檔案": 檔案雜湊}, ensure_ascii=False,
                                           sort_keys=True).encode("utf-8")).hexdigest()
-    人民幣 = round(總秒 * 每秒人民幣, 2)
-    率 = 匯率 or 預設匯率
     包 = {
         "專案": 清單.get("專案"), "版本": 版本, "系列": 清單.get("系列"), "標題": 清單.get("標題") or 清單.get("專案"),
         "送件人": 清單.get("送件人"), "交接資料夾": str(根), "比例": 清單.get("比例"), "模型": 清單.get("模型"),
@@ -219,9 +236,7 @@ def build(資料夾: str | Path, 匯率: float | None = None, 寫檔: bool = Tru
         "片長秒數": 總秒,
         "缺件": [a for a in 異常 if a["說明"].startswith("缺檔")],
         "鏡頭": 鏡頭摘要,
-        "費用": {"總秒數": 總秒, "人民幣": 人民幣, "台幣": round(人民幣 * 率),
-                 "說明": f"約 NT${round(人民幣 * 率)}（¥{人民幣:.2f}），每鏡送一次、不含重試",
-                 "匯率": 率, "匯率狀態": "已提供" if 匯率 else "待確認"},
+        "費用": 算費用(總秒, 匯率),
         "異常清單": 異常,
         "檔案雜湊": 檔案雜湊,
     }

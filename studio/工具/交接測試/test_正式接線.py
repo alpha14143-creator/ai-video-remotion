@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(這裡))
 import 交接流程 as 流  # noqa: E402
 import 正式接線 as 正  # noqa: E402
-from test_交接流程 import 建v2案  # noqa: E402
+from test_交接流程 import 建v2案, 改版  # noqa: E402
 
 
 class 假n8n:
@@ -69,11 +69,24 @@ class 基礎(unittest.TestCase):
     def 狀態(self):
         return json.loads((self.根 / "狀態" / "live-test-001.json").read_text(encoding="utf-8"))
 
-    def 跑(self, 步=("組包", "送件", "查任務", "剪輯")):
+    def 跑(self, 步=("組包", "送件", "查任務", "確認", "剪輯")):
         app, 來源 = 正.App(), 正.App事件來源()
         for s in 步:
             {"組包": lambda: 流.組包(self.根, None, app), "送件": lambda: 流.送件(self.根, self.服務, 來源, app),
-             "查任務": lambda: 流.查任務(self.根, self.服務, app), "剪輯": lambda: 流.剪輯(self.根, app)}[s]()
+             "查任務": lambda: 流.查任務(self.根, self.服務, app), "確認": lambda: 流.確認(self.根, 來源, app),
+             "剪輯": lambda: 流.剪輯(self.根, app)}[s]()
+
+    def 老闆確認(self, 鏡號, 決定="沒問題", 意見=None, 誰="boss@example.com"):
+        eid = next(x for x in self.狀態()["鏡頭"] if x["鏡號"] == 鏡號)["確認事件"]
+        with self.db() as c:
+            c.execute("UPDATE events SET decision=?,decision_note=?,decided_by=?,decided_at='2026-12-18T00:00:00Z' "
+                      "WHERE id=? AND decision IS NULL", (決定, 意見, 誰, int(eid)))
+        return eid
+
+    def 全部確認(self):
+        for x in self.狀態()["鏡頭"]:
+            if x["狀態"] == "待確認":
+                self.老闆確認(x["鏡號"])
 
     def 老闆在App按(self, 決定="同意送FUN", 誰="boss@example.com"):
         eid = self.狀態()["App待送FUN事件"]
@@ -148,7 +161,9 @@ class B_同意後送件到成片(基礎):
             self.assertNotIn("版本：", m["prompt"])
         self.assertEqual(self.狀態()["階段"], "生成中")
         self.n8n.完成()
-        self.跑(("查任務", "剪輯")); self.跑()
+        self.跑(("查任務", "確認", "剪輯")); self.跑()
+        self.assertEqual(self.狀態()["階段"], "待確認分鏡")
+        self.全部確認(); self.跑()
         st = self.狀態()
         self.assertEqual(st["階段"], "成片完成")
         self.assertEqual(len(self.n8n.收到), 3)   # 重跑也只通知 3 次
@@ -177,7 +192,7 @@ class B_同意後送件到成片(基礎):
         self.跑(("送件", "查任務"))
         self.assertEqual(len(self.manifests()), 3)
         self.assertEqual({s["狀態"] for s in self.狀態()["鏡頭"]}, {"生成中"})
-        self.n8n.完成(); self.跑()
+        self.n8n.完成(); self.跑(); self.全部確認(); self.跑()
         self.assertEqual(self.狀態()["階段"], "成片完成")
 
     def test_FUN異常不重送_回報App(self):
@@ -189,6 +204,81 @@ class B_同意後送件到成片(基礎):
         self.assertEqual(st["階段"], "需處理"); self.assertEqual(len(self.manifests()), 3)
         with self.db() as c:
             self.assertTrue(c.execute("SELECT count(*) FROM events WHERE kind='問題' AND message LIKE '%submission_unknown%'").fetchone()[0])
+
+
+class C_分鏡確認(基礎):
+    def 到待確認(self):
+        self.跑(("組包",)); self.老闆在App按(); self.跑(("送件",)); self.n8n.完成(); self.跑()
+        st = self.狀態()
+        self.assertEqual(st["階段"], "待確認分鏡")
+        return st
+
+    def test_每鏡送分鏡確認_附影片和完整提示詞(self):
+        st = self.到待確認()
+        with self.db() as c:
+            rows = c.execute("SELECT id,kind,needs_decision,handled,options_json,message,media_json FROM events "
+                             "WHERE kind='分鏡確認' ORDER BY id").fetchall()
+            叫醒 = c.execute("SELECT count(*) FROM events WHERE needs_decision=1 AND decision IS NOT NULL AND handled=0").fetchone()[0]
+            狀 = c.execute("SELECT status FROM projects WHERE id=?", (st["App專案"],)).fetchone()[0]
+        self.assertEqual(len(rows), 3)
+        keys = []
+        for r, x in zip(rows, st["鏡頭"]):
+            self.assertEqual(str(r[0]), x["確認事件"])
+            self.assertEqual(r[2:4], (1, 1)); self.assertEqual(json.loads(r[4]), ["沒問題", "要修改"])
+            self.assertIn(f"2D watercolor, shot {x['鏡號']}, paper boat.", r[5])   # 完整提示詞
+            self.assertIn(f"任務：{x['任務']}", r[5])
+            m = json.loads(r[6]); keys += m
+            self.assertTrue(m[0].endswith(".mp4")); self.assertEqual(len(m), 4)  # 影片＋3 張圖
+        self.assertEqual(len(keys), len(set(keys)))   # 同一秒上傳也不互蓋
+        self.assertEqual((叫醒, 狀), (0, "等你決定"))
+        self.跑(); self.跑()
+        with self.db() as c:
+            self.assertEqual(c.execute("SELECT count(*) FROM events WHERE kind='分鏡確認'").fetchone()[0], 3)  # 不重複
+
+    def test_決定人不是老闆不算(self):
+        self.到待確認()
+        for x in ("S01", "S02", "S03"):
+            self.老闆確認(x, 誰="總監")
+        self.跑()
+        self.assertEqual(self.狀態()["階段"], "待確認分鏡")
+
+    def test_要修改_記學習_改版只重送那一鏡(self):
+        self.到待確認()
+        self.老闆確認("S01"); self.老闆確認("S03")
+        self.老闆確認("S02", "要修改", "紙船要更小")
+        self.跑()
+        st = self.狀態()
+        self.assertEqual(st["階段"], "待修改")
+        with self.db() as c:
+            self.assertTrue(c.execute("SELECT count(*) FROM events WHERE kind='問題' AND message LIKE '%紙船要更小%'").fetchone()[0])
+        學 = json.loads((self.根 / "學習紀錄.json").read_text(encoding="utf-8"))["紀錄"]
+        self.assertEqual((學[0]["鏡號"], 學[0]["意見"], 學[0]["決定人"]), ("S02", "紙船要更小", "boss@example.com"))
+        改版(self.案, "v2", {"S02": "2D watercolor, shot S02, tiny paper boat."})
+        self.跑(("組包",))
+        st = self.狀態()
+        with self.db() as c:
+            msg = c.execute("SELECT message FROM events WHERE id=?", (int(st["App待送FUN事件"]),)).fetchone()[0]
+        self.assertIn("鏡號清單：S02", msg); self.assertIn("沿用不重送：S01、S03", msg); self.assertIn("¥2.08", msg)
+        正.轉述同意(self.根, "live-test-001", "好")
+        self.跑(("送件",)); self.n8n.完成(); self.跑()
+        self.assertEqual(len(self.manifests()), 4)            # 只多送 S02 一次
+        r = 正.轉述確認(self.根, "live-test-001", "S02", "沒問題", "這次可以")
+        self.assertEqual(r["決定人"], "Dot轉述")
+        self.跑()
+        st = self.狀態()
+        self.assertEqual(st["階段"], "成片完成", st)
+        學 = json.loads((self.根 / "學習紀錄.json").read_text(encoding="utf-8"))["紀錄"]
+        self.assertEqual(學[0]["結果"], "改後通過"); self.assertIn("tiny", 學[0]["修改後提示詞"])
+
+    def test_Dot轉述要修改(self):
+        self.到待確認()
+        正.轉述確認(self.根, "live-test-001", "S01", "要修改", "小玥的手要舉高一點")
+        with self.assertRaises(SystemExit):
+            正.轉述確認(self.根, "live-test-001", "S01", "沒問題", "再一次")
+        self.跑()
+        st = self.狀態()
+        self.assertEqual(st["鏡頭"][0]["狀態"], "要修改")
+        self.assertEqual(st["鏡頭"][0]["修改意見"], "小玥的手要舉高一點")
 
 
 if __name__ == "__main__":

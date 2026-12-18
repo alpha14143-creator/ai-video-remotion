@@ -53,10 +53,27 @@ def 建v2案(夾: Path, 專案="dryrun-v2", 版本="v1", 缺首幀鏡=None) -> P
     return 夾
 
 
-def 核准(根: Path, 專案: str, 決定="同意送FUN"):
+def 核准(根: Path, 專案: str, 決定="同意送FUN", *多):
     r = subprocess.run([sys.executable, "-X", "utf8", str(這裡 / "模擬核准.py"), "--根", str(根), "--專案", 專案,
-                        "--決定", 決定], capture_output=True, text=True, encoding="utf-8")
+                        "--決定", 決定, *多], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def 確認鏡(根: Path, 專案: str, 鏡號: str, 決定="沒問題", 意見=""):
+    核准(根, 專案, 決定, "--類型", "分鏡確認", "--鏡號", 鏡號, "--意見", 意見)
+
+
+def 改版(夾: Path, 新版本: str, 新提示詞: dict | None = None):
+    """Dot 改版：所有文件版本 +1，指定的鏡換新提示詞。"""
+    舊 = json.loads((夾 / "送件清單.json").read_text(encoding="utf-8"))
+    for p in list(夾.glob("*.md")) + list(夾.glob("*_提示詞.txt")):
+        if p.name.startswith("審核包"):
+            continue
+        p.write_text(p.read_text(encoding="utf-8").replace(f"版本：{舊['版本']}", f"版本：{新版本}"), encoding="utf-8")
+    for 鏡, 詞 in (新提示詞 or {}).items():
+        (夾 / f"{鏡}_提示詞.txt").write_text(f"版本：{新版本}\n{詞}\n", encoding="utf-8")
+    舊["版本"] = 新版本
+    (夾 / "送件清單.json").write_text(json.dumps(舊, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 class 基礎(unittest.TestCase):
@@ -78,7 +95,12 @@ class 基礎(unittest.TestCase):
         (self.根 / "模擬服務" / "設定.json").write_text(json.dumps(kw, ensure_ascii=False), encoding="utf-8")
 
     def 跑一輪(self):
-        流.組包(self.根); 流.送件(self.根); 流.查任務(self.根); 流.剪輯(self.根)
+        流.組包(self.根); 流.送件(self.根); 流.查任務(self.根); 流.確認(self.根); 流.剪輯(self.根)
+
+    def 全部確認(self, 專案="dryrun-v2"):
+        for s in self.狀態(專案)["鏡頭"]:
+            if s["狀態"] == "待確認":
+                確認鏡(self.根, 專案, s["鏡號"])
 
 
 class A_送件清單第二版(基礎):
@@ -227,6 +249,8 @@ class D_逾時只查原任務(基礎):
         self.assertEqual(st["鏡頭"][1]["狀態"], "送件不明")
         for _ in range(3):
             self.跑一輪()
+        self.assertEqual(self.狀態()["階段"], "待確認分鏡")
+        self.全部確認(); self.跑一輪()
         st = self.狀態()
         self.assertEqual(st["階段"], "成片完成", st)
         self.assertTrue(all(t["送件次數"] == 1 for t in self.任務們()))
@@ -241,7 +265,7 @@ class D_逾時只查原任務(基礎):
         self.assertEqual(st["鏡頭"][2]["狀態"], "送件不明")
         self.assertIn("禁止重送", st["下一步"])
         self.assertEqual(sorted(t["鏡號"] for t in self.任務們()), ["S01", "S02"])
-        self.assertEqual({s["狀態"] for s in st["鏡頭"][:2]}, {"已下載"})   # 其他鏡照常
+        self.assertEqual({s["狀態"] for s in st["鏡頭"][:2]}, {"待確認"})   # 其他鏡照常
 
     def test_生成失敗不自動重送(self):
         self.設定服務(失敗鏡=["S01"])
@@ -260,6 +284,9 @@ class E_下載剪輯與交付(基礎):
         self.跑一輪()
         self.assertEqual(self.狀態()["階段"], "生成中")   # 第一次查還在生成
         self.跑一輪()
+        self.assertEqual(self.狀態()["階段"], "待確認分鏡")      # 生成完先給俊錡確認分鏡，不會直接剪
+        self.assertFalse((self.根 / "狀態" / "dryrun-v2" / "成片").exists())
+        self.全部確認(); self.跑一輪()
         st = self.狀態()
         self.assertEqual(st["階段"], "成片完成", st)
         成片 = Path(st["成片路徑"])
@@ -273,6 +300,98 @@ class E_下載剪輯與交付(基礎):
         總 = json.loads((self.根 / "狀態" / "總覽.json").read_text(encoding="utf-8"))
         self.assertEqual(總["專案"]["dryrun-v2"]["成片路徑"], str(成片))
         self.assertIn("對外發布要另外同意", 總["專案"]["dryrun-v2"]["下一步"])
+
+
+class G_分鏡確認與學習紀錄(基礎):
+    def 到待確認(self):
+        流.組包(self.根); 核准(self.根, "dryrun-v2")
+        self.跑一輪(); self.跑一輪()
+        st = self.狀態()
+        self.assertEqual(st["階段"], "待確認分鏡")
+        self.assertTrue(all(s["確認事件"] for s in st["鏡頭"]))    # 每鏡都送了分鏡確認
+        return st
+
+    def test_部分確認不剪(self):
+        self.到待確認()
+        確認鏡(self.根, "dryrun-v2", "S01"); 確認鏡(self.根, "dryrun-v2", "S02")
+        self.跑一輪()
+        st = self.狀態()
+        self.assertEqual([s["狀態"] for s in st["鏡頭"]], ["已確認", "已確認", "待確認"])
+        self.assertEqual(st["階段"], "待確認分鏡"); self.assertIn("S03", st["下一步"])
+        self.assertNotIn("成片路徑", st)
+
+    def test_要修改記學習_不剪(self):
+        self.到待確認()
+        確認鏡(self.根, "dryrun-v2", "S01"); 確認鏡(self.根, "dryrun-v2", "S03")
+        確認鏡(self.根, "dryrun-v2", "S02", "要修改", "紙船太大，要像手掌大小")
+        self.跑一輪()
+        st = self.狀態()
+        self.assertEqual(st["階段"], "待修改")
+        self.assertIn("紙船太大", st["下一步"]); self.assertIn("學習紀錄", st["下一步"])
+        學 = json.loads((self.根 / "學習紀錄.json").read_text(encoding="utf-8"))["紀錄"]
+        self.assertEqual(len(學), 1)
+        self.assertEqual((學[0]["鏡號"], 學[0]["意見"], 學[0]["結果"]), ("S02", "紙船太大，要像手掌大小", "待改"))
+        self.assertIn("shot S02", 學[0]["原提示詞"])
+        md = (self.根 / "學習紀錄.md").read_text(encoding="utf-8")
+        self.assertIn("紙船太大", md); self.assertIn("shot S02", md)
+        self.assertNotIn("成片路徑", st)
+
+    def test_改版只重送要修改的鏡_已確認沿用(self):
+        self.到待確認()
+        for 鏡 in ("S01", "S03"):
+            確認鏡(self.根, "dryrun-v2", 鏡)
+        確認鏡(self.根, "dryrun-v2", "S02", "要修改", "紙船太大")
+        self.跑一輪()
+        改版(self.案, "v2", {"S02": "2D watercolor, shot S02, a palm-sized paper boat."})
+        流.組包(self.根)
+        st = self.狀態()
+        self.assertEqual([s["狀態"] for s in st["鏡頭"]], ["已確認", "待核准", "已確認"])
+        self.assertEqual(st["階段"], "待送FUN")
+        self.assertEqual(st["要送鏡號"], ["S02"])
+        self.assertIn("¥2.08", st["費用說明"])                 # 只算 S02 的 8 秒
+        學 = json.loads((self.根 / "學習紀錄.json").read_text(encoding="utf-8"))["紀錄"][0]
+        self.assertIn("palm-sized", 學["修改後提示詞"]); self.assertEqual(學["結果"], "已改，待重新確認")
+        核准(self.根, "dryrun-v2")
+        self.跑一輪(); self.跑一輪()
+        任務 = self.任務們()
+        self.assertEqual(sorted(t["鏡號"] for t in 任務), ["S01", "S02", "S02", "S03"])   # 只多送一次 S02
+        self.assertTrue(all(t["送件次數"] == 1 for t in 任務))
+        self.assertEqual(self.狀態()["階段"], "待確認分鏡")
+        確認鏡(self.根, "dryrun-v2", "S02"); self.跑一輪()
+        st = self.狀態()
+        self.assertEqual(st["階段"], "成片完成", st)
+        self.assertTrue((self.根 / "狀態" / "dryrun-v2" / "成品" / "S02_改前第1次.mp4").is_file())   # 舊版留著對照
+        學 = json.loads((self.根 / "學習紀錄.json").read_text(encoding="utf-8"))["紀錄"][0]
+        self.assertEqual(學["結果"], "改後通過")
+
+    def test_要修改但沒改內容_不送(self):
+        self.到待確認()
+        for 鏡 in ("S01", "S03"):
+            確認鏡(self.根, "dryrun-v2", 鏡)
+        確認鏡(self.根, "dryrun-v2", "S02", "要修改", "紙船太大")
+        self.跑一輪()
+        改版(self.案, "v2")                                       # 只改版本號，S02 沒改
+        流.組包(self.根)
+        st = self.狀態()
+        self.assertEqual(st["鏡頭"][1]["狀態"], "要修改")
+        self.assertEqual(st["階段"], "待修改"); self.assertIn("內容還沒改", st["下一步"])
+        self.assertEqual(st["要送鏡號"], [])
+
+    def test_舊任務的確認不算(self):
+        self.到待確認()
+        事件檔 = self.根 / "假事件.json"
+        事 = json.loads(事件檔.read_text(encoding="utf-8"))
+        事["X"] = {"類型": "分鏡確認", "決定": "沒問題", "專案": "dryrun-v2", "鏡號": "S01", "任務": "別的任務"}
+        事件檔.write_text(json.dumps(事, ensure_ascii=False), encoding="utf-8")
+        self.跑一輪()
+        self.assertEqual(self.狀態()["鏡頭"][0]["狀態"], "待確認")
+
+    def test_記心得(self):
+        self.到待確認()
+        確認鏡(self.根, "dryrun-v2", "S02", "要修改", "紙船太大")
+        self.跑一輪()
+        流.記心得(self.根, "L001", "物件大小要寫具體參照（手掌大小）")
+        self.assertIn("手掌大小", (self.根 / "學習紀錄.md").read_text(encoding="utf-8"))
 
 
 class F_沒有付費路徑(unittest.TestCase):

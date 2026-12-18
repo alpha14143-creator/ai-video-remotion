@@ -35,6 +35,8 @@ import 送件閘門 as 閘  # noqa: E402
 編號格式 = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]{0,63}$")
 送出後 = {"已送出", "生成中"}
 要處理 = {"送件不明", "失敗", "生成失敗", "未放行"}
+沒問題, 要修改 = "沒問題", "要修改"            # 分鏡確認的兩個選項
+改版沿用 = {"已確認", "待確認", "要修改", "已下載", "已送出", "生成中", "送件不明"}  # 改版時鏡雜湊沒變就沿用
 
 
 def 現在() -> str:
@@ -167,28 +169,90 @@ def 做假影片(p: Path, 秒: float, 鏡號: str):
 
 
 class 無App:
-    """dry run 用：不連 App。正式版（正式接線.App）會在 App 建專案、送「待送FUN」、回報每站進度。"""
+    """dry run 用：不連 App。正式版（正式接線.App）會在 App 建專案、送「待送FUN」、送每鏡的「分鏡確認」、回報每站進度。"""
 
     def 準備審核(self, 庫, st: dict, 包: dict):
         pass
+
+    def 送分鏡確認(self, 庫, st: dict, s: dict, 包: dict) -> str:
+        return "模擬"
 
     def 回報(self, 庫, st: dict, 舊階段: str | None):
         pass
 
 
+# ───────────── 學習紀錄：老闆每次「要修改」都記下來，Dot 寫新提示詞前先讀 ─────────────
+class 學習紀錄:
+    """根\學習紀錄.json（完整）＋ 學習紀錄.md（給人和 Dot 讀）。
+    一筆＝某鏡被要求修改一次：原提示詞、老闆意見 →（Dot 改版後）修改後提示詞 →（再確認後）結果。"""
+
+    def __init__(self, 根: Path):
+        self.根 = Path(根)
+        self.存 = 閘.帳本(self.根)
+
+    def 全部(self) -> list[dict]:
+        return self.存.讀("學習紀錄.json").get("紀錄", [])
+
+    def _寫(self, 紀錄: list[dict]):
+        self.存.寫("學習紀錄.json", {"更新時間": 現在(), "紀錄": 紀錄})
+        (self.根 / "學習紀錄.md").write_text(self.轉文字(紀錄), encoding="utf-8")
+
+    def 新增(self, **kw) -> str:
+        紀錄 = self.全部()
+        編號 = f"L{len(紀錄) + 1:03d}"
+        紀錄.append({"編號": 編號, "時間": 現在(), "結果": "待改", **kw})
+        self._寫(紀錄)
+        return 編號
+
+    def 更新(self, 編號: str, **kw):
+        紀錄 = self.全部()
+        for r in 紀錄:
+            if r["編號"] == 編號:
+                r.update(kw)
+        self._寫(紀錄)
+
+    @staticmethod
+    def 轉文字(紀錄: list[dict]) -> str:
+        L = ["# 分鏡修改學習紀錄", "",
+             "老闆在「分鏡確認」選「要修改」的每一次都記在這裡。**Dot 寫新提示詞前先讀一遍，避免同樣的問題再發生。**",
+             "「心得」由 Dot 改完後補上（`交接流程.py 記心得 --編號 Lxxx --心得 \"...\"`）。", ""]
+        for r in reversed(紀錄):
+            L += [f"## {r['編號']}｜{r.get('專案')} {r.get('鏡號')}（第 {r.get('次數', 1)} 次修改）｜{r.get('結果')}",
+                  f"- 時間：{r.get('時間')}　決定人：{r.get('決定人') or '-'}",
+                  f"- 老闆意見：{r.get('意見') or '（沒有寫意見，請 Dot 先問清楚）'}",
+                  f"- 原提示詞：\n\n```\n{r.get('原提示詞') or ''}\n```"]
+            if r.get("修改後提示詞"):
+                L.append(f"- 修改後提示詞（{r.get('修改時間')}）：\n\n```\n{r['修改後提示詞']}\n```")
+            if r.get("心得"):
+                L.append(f"- 心得（下次避免）：{r['心得']}")
+            L.append("")
+        return "\n".join(L) + "\n"
+
+
 def 算階段(st: dict) -> tuple[str, str]:
+    """每鏡都要老闆「分鏡確認」沒問題，才會進「待剪輯」。"""
     鏡 = st.get("鏡頭", [])
     狀 = [s["狀態"] for s in 鏡]
     if st.get("成片路徑"):
         return "成片完成", "Dot 把成片交給俊錡看；對外發布要另外同意"
-    if 狀 and all(x == "待核准" for x in 狀):
-        return "待送FUN", f"等俊錡在「待送FUN」同意（{st.get('費用說明')}）"
-    if 狀 and all(x == "已下載" for x in 狀):
-        return "待剪輯", "n8n 下一次執行會剪輯"
+    if 狀 and all(x == "已確認" for x in 狀):
+        return "待剪輯", "分鏡全部確認沒問題，n8n 下一次執行會剪輯"
     卡 = [s for s in 鏡 if s["狀態"] in 要處理]
     if 卡:
         return "需處理", "Dot 處理：" + "；".join(f"{s['鏡號']} {s['狀態']}：{s.get('錯誤') or ''}" for s in 卡) + \
             "（送件不明只能查原任務，禁止重送）"
+    if any(x in 送出後 for x in 狀):
+        return "生成中", "n8n 下一次執行會再查任務"
+    if any(x in ("待確認", "已下載") for x in 狀):
+        return "待確認分鏡", "等俊錡在 App「分鏡確認」看影片和提示詞：" + "、".join(
+            s["鏡號"] for s in 鏡 if s["狀態"] in ("待確認", "已下載")) + "（也可以跟 Dot 說）"
+    改 = [s for s in 鏡 if s["狀態"] == "要修改"]
+    if 改:
+        return "待修改", "Dot 先讀 學習紀錄.md，再依俊錡意見改提示詞（版本+1，放回同一資料夾），n8n 重跑組包後再送同意：" + \
+            "；".join(f"{s['鏡號']}「{s.get('修改意見') or '沒寫意見，先問俊錡'}」" + ("（內容還沒改）" if s.get("錯誤") else "")
+                     for s in 改)
+    if any(x == "待核准" for x in 狀):
+        return "待送FUN", f"等俊錡在「待送FUN」同意（{st.get('費用說明')}）"
     return "生成中", "n8n 下一次執行會再查任務"
 
 
@@ -235,13 +299,18 @@ def _組一案(庫: 狀態庫, 夾: Path, 專案: str, 匯率, app) -> dict:
           "費用說明": 包["費用"]["說明"], "審核包": str(夾 / "審核包.md"),
           "錯誤": [a for a in 包["異常清單"] if a["結果"] == "擋"],
           "提醒": [a for a in 包["異常清單"] if a["結果"] != "擋"],
-          "鏡頭": [{"鏡號": s["鏡號"], "狀態": "待核准", "任務": None, "錯誤": None, "更新時間": 現在()}
-                   for s in 包["鏡頭"]],
+          "鏡頭": [{"鏡號": s["鏡號"], "鏡雜湊": s.get("鏡雜湊"), "狀態": "待核准", "任務": None, "錯誤": None,
+                    "更新時間": 現在()} for s in 包["鏡頭"]],
           "歷史": (st or {}).get("歷史", []), "警示": (st or {}).get("警示", []),
           **{k: v for k, v in (st or {}).items() if k.startswith("App")}}
     if st and st.get("審核版本雜湊") and st["審核版本雜湊"] != 包["審核版本雜湊"]:
         新["歷史"].append({"時間": 現在(), "說明": "交接資料改版，舊版同意失效、要重新同意",
                            "舊雜湊": st["審核版本雜湊"], "舊逐鏡": {s["鏡號"]: s["狀態"] for s in st.get("鏡頭", [])}})
+    if st and 包["狀態"] == "可送":
+        _沿用(庫, st, 新, 包)
+    要送秒 = sum(p["秒數"] for s, p in zip(新["鏡頭"], 包["鏡頭"]) if s["狀態"] == "待核准")
+    新["費用說明"] = 審核包.算費用(要送秒, 匯率)["說明"] + ("" if 要送秒 == 包["片長秒數"] else "（只算這次要送的鏡）")
+    新["要送鏡號"] = [s["鏡號"] for s in 新["鏡頭"] if s["狀態"] == "待核准"]
     if 包["狀態"] != "可送":
         新["階段"], 新["下一步"] = "不可送", "Dot 補件或修正後，n8n 重跑組包：" + "；".join(
             f"{a['鏡號']} {a['說明']}" for a in 新["錯誤"])
@@ -250,6 +319,28 @@ def _組一案(庫: 狀態庫, 夾: Path, 專案: str, 匯率, app) -> dict:
     庫.寫(新)
     app.準備審核(庫, 新, 包)
     return {"專案": 專案, "結果": 新["階段"], "審核版本雜湊": 新["審核版本雜湊"][:12]}
+
+
+def _沿用(庫: 狀態庫, 舊: dict, 新: dict, 包: dict):
+    """改版時：鏡雜湊沒變的鏡沿用原本的影片和確認結果（不重送）；被要求修改的鏡，內容有改才重送。"""
+    舊鏡 = {s["鏡號"]: s for s in 舊.get("鏡頭", [])}
+    學 = 學習紀錄(庫.根.parent)
+    for s, p in zip(新["鏡頭"], 包["鏡頭"]):
+        o = 舊鏡.get(s["鏡號"])
+        if not o:
+            continue
+        s["修改次數"] = o.get("修改次數", 0)
+        for k in ("學習編號", "修改意見"):
+            if o.get(k):
+                s[k] = o[k]
+        if o.get("鏡雜湊") and o["鏡雜湊"] == s["鏡雜湊"] and o["狀態"] in 改版沿用:
+            s.update({k: v for k, v in o.items() if k not in ("鏡雜湊",)})
+            if o["狀態"] == "要修改":
+                s["錯誤"] = "老闆要求修改，但這一鏡的提示詞和素材都沒變"
+            continue
+        if o["狀態"] == "要修改" and o.get("學習編號"):
+            學.更新(o["學習編號"], 修改後提示詞=審核包.內文(Path(包["交接資料夾"]) / p["提示詞檔"]),
+                   修改時間=現在(), 新版本=包["版本"], 結果="已改，待重新確認")
 
 
 # ───────────── 2. 送件（只送俊錡同意的那一版，每鏡一次） ─────────────
@@ -300,7 +391,7 @@ def 送件(根: Path, 服務=None, 來源=None, app=None) -> list[dict]:
                         try:
                             r = 閘.檢查並放行(來源, 事件, st["交接資料夾"], s["鏡號"], 本.根,
                                              送件=lambda 包, 鏡, e=事件: 服務.送件(包, 鏡, 事件=e))
-                            s.update(狀態=r["送件狀態"], 任務=r.get("任務"),
+                            s.update(狀態=r["送件狀態"], 任務=r.get("任務"), 送件雜湊=st["審核版本雜湊"], 同意事件=事件,
                                      錯誤="送件逾時，只能查原任務" if r["送件狀態"] == "送件不明" else None)
                         except 閘.拒絕 as ex:
                             s.update(狀態="未放行", 錯誤=str(ex))
@@ -329,7 +420,7 @@ def 查任務(根: Path, 服務=None, app=None) -> list[dict]:
                 舊階段 = st.get("階段")
                 for s in st["鏡頭"]:
                     if s["狀態"] == "送件不明":
-                        原 = s.get("任務") or 服務.查原任務(專案, st["審核版本雜湊"], s["鏡號"])
+                        原 = s.get("任務") or 服務.查原任務(專案, s.get("送件雜湊") or st["審核版本雜湊"], s["鏡號"])
                         if not 原:
                             s["錯誤"] = "查不到原任務；禁止重送，請 Dot 人工確認"
                             continue
@@ -340,8 +431,10 @@ def 查任務(根: Path, 服務=None, app=None) -> list[dict]:
                     if t["狀態"] == "完成":
                         目的 = 庫.根 / 專案 / "成品" / (s["鏡號"] + ".mp4")
                         目的.parent.mkdir(parents=True, exist_ok=True)
+                        if 目的.exists() and s.get("修改次數"):  # 被要求修改的舊版留著對照
+                            os.replace(目的, 目的.with_name(f"{s['鏡號']}_改前第{s['修改次數']}次.mp4"))
                         shutil.copyfile(t["影片"], 目的)
-                        s.update(狀態="已下載", 影片=str(目的))
+                        s.update(狀態="待確認", 影片=str(目的), 確認事件=None, 錯誤=None)
                     elif t["狀態"] in ("失敗", "查無任務"):
                         s.update(狀態="生成失敗", 錯誤=f"任務 {s['任務']}：{t.get('說明') or t['狀態']}（不自動重送）")
                     else:
@@ -355,6 +448,72 @@ def 查任務(根: Path, 服務=None, app=None) -> list[dict]:
             結果.append({"專案": 專案, "結果": str(ex)})
     庫.寫總覽()
     return 結果
+
+
+# ───────────── 3b. 分鏡確認（每鏡生成完先給俊錡看影片＋提示詞；全部沒問題才剪輯） ─────────────
+def 確認(根: Path, 來源=None, app=None) -> list[dict]:
+    庫 = 狀態庫(根)
+    來源 = 來源 or 閘.MockEventSource(Path(根) / "假事件.json")
+    app = app or 無App()
+    學 = 學習紀錄(根)
+    結果 = []
+    for st in 庫.全部():
+        if not any(s["狀態"] in ("待確認", "已下載") for s in st.get("鏡頭", [])) or st.get("成片路徑"):
+            continue
+        專案 = st["專案"]
+        try:
+            with 庫.鎖(專案):
+                st = 庫.讀(專案)
+                舊階段 = st.get("階段")
+                包 = json.loads((Path(st["交接資料夾"]) / "審核包.json").read_text(encoding="utf-8"))
+                包鏡 = {p["鏡號"]: p for p in 包["鏡頭"]}
+                事件們 = [e for e in 來源.找(專案) if e.get("類型") == "分鏡確認"]
+                for s in st["鏡頭"]:
+                    if s["狀態"] == "已下載":   # 舊版狀態檔：當成待確認
+                        s["狀態"] = "待確認"
+                    if s["狀態"] != "待確認":
+                        continue
+                    if not s.get("確認事件"):
+                        s["確認事件"] = app.送分鏡確認(庫, st, s, 包)
+                        s["更新時間"] = 現在()
+                        庫.寫(st)
+                    決 = [e for e in 事件們 if e.get("鏡號") == s["鏡號"] and e.get("任務") == s.get("任務")
+                         and e.get("決定") in (沒問題, 要修改)]
+                    if not 決:
+                        continue
+                    e = 決[-1]
+                    s.update(確認決定=e["決定"], 確認人=e.get("決定人"), 確認時間=e.get("決定時間") or 現在(), 更新時間=現在())
+                    if e["決定"] == 沒問題:
+                        s["狀態"] = "已確認"
+                        if s.get("學習編號"):
+                            學.更新(s["學習編號"], 結果="改後通過", 通過時間=現在())
+                    else:
+                        s["修改次數"] = s.get("修改次數", 0) + 1
+                        s.update(狀態=要修改, 修改意見=(e.get("備註") or "").strip())
+                        if s.get("學習編號"):
+                            學.更新(s["學習編號"], 結果="改後仍要修改")
+                        p = 包鏡[s["鏡號"]]
+                        s["學習編號"] = 學.新增(
+                            專案=專案, 標題=包.get("標題"), 鏡號=s["鏡號"], 次數=s["修改次數"], 版本=包["版本"],
+                            原提示詞=審核包.內文(Path(st["交接資料夾"]) / p["提示詞檔"]),
+                            圖片=[f"{x['檔']}（{x['用途']}）" for x in p["圖片"]], 影片=s.get("影片"),
+                            意見=s["修改意見"], 決定人=e.get("決定人"))
+                st["階段"], st["下一步"] = 算階段(st)
+                庫.寫(st)
+                app.回報(庫, st, 舊階段)
+                結果.append({"專案": 專案, "階段": st["階段"], "逐鏡": {s["鏡號"]: s["狀態"] for s in st["鏡頭"]}})
+        except RuntimeError as ex:
+            結果.append({"專案": 專案, "結果": str(ex)})
+    庫.寫總覽()
+    return 結果
+
+
+def 記心得(根: Path, 編號: str, 心得: str) -> dict:
+    學 = 學習紀錄(根)
+    if not any(r["編號"] == 編號 for r in 學.全部()):
+        raise SystemExit(f"沒有 {編號} 這筆學習紀錄")
+    學.更新(編號, 心得=心得.strip())
+    return {"編號": 編號, "心得": 心得.strip()}
 
 
 # ───────────── 4. 剪輯交接（這一版用 ffmpeg 直接接起來當模擬剪輯） ─────────────
@@ -406,9 +565,11 @@ def 總覽(根: Path) -> dict:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="交接流程（隔離測試版，只用模擬服務）")
-    ap.add_argument("步驟", choices=["組包", "送件", "查任務", "剪輯", "總覽"])
+    ap.add_argument("步驟", choices=["組包", "送件", "查任務", "確認", "剪輯", "總覽", "記心得"])
     ap.add_argument("--根", required=True)
     ap.add_argument("--匯率", type=float)
+    ap.add_argument("--編號", help="記心得用：學習紀錄編號，例如 L001")
+    ap.add_argument("--心得", help="記心得用：這次學到什麼、下次怎麼避免")
     ap.add_argument("--正式", action="store_true",
                     help="改用正式接線（App 事件＋經 n8n 送 FUN）；只在俊錡同意的正式流程使用")
     a = ap.parse_args()
@@ -419,5 +580,8 @@ if __name__ == "__main__":
         正式 = importlib.import_module("正式接線")
         服務, 來源, app = 正式.FUN服務(根), 正式.App事件來源(), 正式.App()
     r = {"組包": lambda: 組包(根, a.匯率, app), "送件": lambda: 送件(根, 服務, 來源, app),
-         "查任務": lambda: 查任務(根, 服務, app), "剪輯": lambda: 剪輯(根, app), "總覽": lambda: 總覽(根)}[a.步驟]()
+         # 查任務之後順便處理分鏡確認（n8n 流程不用多一步）
+         "查任務": lambda: {"查任務": 查任務(根, 服務, app), "分鏡確認": 確認(根, 來源, app)},
+         "確認": lambda: 確認(根, 來源, app), "剪輯": lambda: 剪輯(根, app), "總覽": lambda: 總覽(根),
+         "記心得": lambda: 記心得(根, a.編號 or "", a.心得 or "")}[a.步驟]()
     print(json.dumps({"步驟": a.步驟, "結果": r}, ensure_ascii=False, indent=1))
