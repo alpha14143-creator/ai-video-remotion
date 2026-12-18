@@ -243,9 +243,6 @@ def 算階段(st: dict) -> tuple[str, str]:
             "（送件不明只能查原任務，禁止重送）"
     if any(x in 送出後 for x in 狀):
         return "生成中", "n8n 下一次執行會再查任務"
-    if any(x in ("待確認", "已下載") for x in 狀):
-        return "待確認分鏡", "等俊錡在 App「分鏡確認」看影片和提示詞：" + "、".join(
-            s["鏡號"] for s in 鏡 if s["狀態"] in ("待確認", "已下載")) + "（也可以跟 Dot 說）"
     改 = [s for s in 鏡 if s["狀態"] == "要修改"]
     if 改:
         return "待修改", "Dot 先讀 學習紀錄.md，再依俊錡意見改提示詞（版本+1，放回同一資料夾），n8n 重跑組包後再送同意：" + \
@@ -253,6 +250,9 @@ def 算階段(st: dict) -> tuple[str, str]:
                      for s in 改)
     if any(x == "待核准" for x in 狀):
         return "待送FUN", f"等俊錡在「待送FUN」同意（{st.get('費用說明')}）"
+    if any(x in ("待確認", "已下載") for x in 狀):
+        return "待確認分鏡", "等俊錡在 App「分鏡確認」看影片和提示詞：" + "、".join(
+            s["鏡號"] for s in 鏡 if s["狀態"] in ("待確認", "已下載")) + "（也可以跟 Dot 說）"
     return "生成中", "n8n 下一次執行會再查任務"
 
 

@@ -377,6 +377,25 @@ class G_分鏡確認與學習紀錄(基礎):
         self.assertEqual(st["階段"], "待修改"); self.assertIn("內容還沒改", st["下一步"])
         self.assertEqual(st["要送鏡號"], [])
 
+    def test_失敗的鏡改版重送_等確認的鏡沿用(self):
+        self.設定服務(失敗鏡=["S02"])
+        流.組包(self.根); 核准(self.根, "dryrun-v2")
+        self.跑一輪(); self.跑一輪()
+        st = self.狀態()
+        self.assertEqual([s["狀態"] for s in st["鏡頭"]], ["待確認", "生成失敗", "待確認"])
+        self.設定服務()
+        改版(self.案, "v2")                                       # 內容不變，只為了重送失敗的 S02
+        流.組包(self.根)
+        st = self.狀態()
+        self.assertEqual([s["狀態"] for s in st["鏡頭"]], ["待確認", "待核准", "待確認"])
+        self.assertEqual(st["階段"], "待送FUN"); self.assertEqual(st["要送鏡號"], ["S02"])
+        核准(self.根, "dryrun-v2")
+        self.跑一輪(); self.跑一輪()
+        self.assertEqual(sorted(t["鏡號"] for t in self.任務們()), ["S01", "S02", "S02", "S03"])
+        self.assertEqual(self.狀態()["階段"], "待確認分鏡")
+        self.全部確認(); self.跑一輪()
+        self.assertEqual(self.狀態()["階段"], "成片完成")
+
     def test_舊任務的確認不算(self):
         self.到待確認()
         事件檔 = self.根 / "假事件.json"
