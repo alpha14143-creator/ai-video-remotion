@@ -207,6 +207,20 @@ class C_送件與防重(基礎):
         self.assertEqual(sorted(t["鏡號"] for t in 任務), ["S01", "S02", "S03"])
         self.assertTrue(all(t["送件次數"] == 1 for t in 任務), 任務)
 
+    def test_多鏡送件會錯開(self):
+        import time as 時
+        class 記時服務(流.模擬服務):
+            送件間隔 = 0.3
+            時間 = []
+            def 送件(self, 包, 鏡號, 事件=None):
+                self.時間.append(時.time())
+                return super().送件(包, 鏡號, 事件=事件)
+        服務 = 記時服務(self.根)
+        流.組包(self.根); 核准(self.根, "dryrun-v2"); 流.送件(self.根, 服務)
+        t = 服務.時間
+        self.assertEqual(len(t), 3)
+        self.assertTrue(all(b - a >= 0.29 for a, b in zip(t, t[1:])), t)
+
     def test_重複核准也不重送(self):
         流.組包(self.根); 核准(self.根, "dryrun-v2"); 流.送件(self.根)
         核准(self.根, "dryrun-v2"); 流.送件(self.根)

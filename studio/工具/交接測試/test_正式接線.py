@@ -58,6 +58,7 @@ class 基礎(unittest.TestCase):
         p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
         self.n8n = 假n8n(self.送件根)
         self.服務 = 正.FUN服務(self.根, 通知=self.n8n, 送件資料夾=self.送件根)
+        self.服務.送件間隔 = 0  # 測試不等
 
     def tearDown(self):
         os.environ.pop("STUDIO_APP_TEST", None)

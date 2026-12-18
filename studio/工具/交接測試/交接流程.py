@@ -380,6 +380,7 @@ def 送件(根: Path, 服務=None, 來源=None, app=None) -> list[dict]:
                 事件 = 對版[-1]["事件"]
                 st["同意事件"] = 事件
                 舊階段 = st.get("階段")
+                已送 = False
                 for s in st["鏡頭"]:
                     if s["狀態"] != "待核准":
                         continue
@@ -388,6 +389,10 @@ def 送件(根: Path, 服務=None, 來源=None, app=None) -> list[dict]:
                         s.update(狀態="送件不明" if 舊.get("狀態") in ("送出中", "已放行") else 舊["狀態"],
                                  任務=舊.get("任務"), 錯誤="接續：帳本已有紀錄，不重送")
                     else:
+                        間隔 = getattr(服務, "送件間隔", 0)
+                        if 已送 and 間隔:  # 多鏡一起送時錯開，避免同時檢查網址逾時（2026-12-18 S02 的情況）
+                            time.sleep(間隔)
+                        已送 = True
                         try:
                             r = 閘.檢查並放行(來源, 事件, st["交接資料夾"], s["鏡號"], 本.根,
                                              送件=lambda 包, 鏡, e=事件: 服務.送件(包, 鏡, 事件=e))

@@ -312,6 +312,8 @@ def _通知n8n(job_id: str):
 
 
 class FUN服務:
+    送件間隔 = 30  # 秒：同一次送件的多鏡之間錯開（俊錡 2026-12-18 同意）
+
     def __init__(self, 根: Path, 通知=None, 送件資料夾: Path | None = None):
         self.索引 = Path(根) / "正式送件索引"
         self.索引.mkdir(parents=True, exist_ok=True)
