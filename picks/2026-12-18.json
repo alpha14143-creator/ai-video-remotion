@@ -1,97 +1,11 @@
 {
  "date": "2026-12-18",
- "generatedAt": "2026-12-18T05:35:15.414Z",
+ "generatedAt": "2026-12-18T05:37:46.517Z",
  "shortBan": true,
  "us": {
-  "available": true,
-  "predGap": 2.48
+  "available": false
  },
  "picks": [
-  {
-   "code": "2891",
-   "name": "中信金",
-   "market": "上市",
-   "kind": "daytrade",
-   "cheap": false,
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 55.10（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 55.1,
-    "stop": 55.9,
-    "t1": 54,
-    "t2": 52.9,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.38
-   },
-   "estOpen": 54,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 4.3%",
-    "20 日均成交 51.6 億",
-    "近 5 日量增 1.7 倍"
-   ],
-   "atr": 2.29
-  },
-  {
-   "code": "2880",
-   "name": "華南金",
-   "market": "上市",
-   "kind": "daytrade",
-   "cheap": false,
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 38.70（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 38.7,
-    "stop": 39.25,
-    "t1": 37.9,
-    "t2": 37.05,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.45
-   },
-   "estOpen": 37.95,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 4.5%",
-    "20 日均成交 10.5 億"
-   ],
-   "atr": 1.71
-  },
-  {
-   "code": "2886",
-   "name": "兆豐金",
-   "market": "上市",
-   "kind": "daytrade",
-   "cheap": false,
-   "plan": {
-    "id": "dt4",
-    "label": "做空・反彈遇壓",
-    "side": "short",
-    "when": "反彈到 46.55（壓力位）過不去、出現黑 K 時先賣",
-    "entry": 46.55,
-    "stop": 47.1,
-    "t1": 45.8,
-    "t2": 44.95,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.36
-   },
-   "estOpen": 45.7,
-   "reasons": [
-    "空頭趨勢，月線向下",
-    "每日波動 3.6%",
-    "20 日均成交 24.4 億"
-   ],
-   "atr": 1.63
-  },
   {
    "code": "2887",
    "name": "台新新光金",
@@ -112,7 +26,7 @@
     "valid": true,
     "rr": 1.5
    },
-   "estOpen": 31.3,
+   "estOpen": null,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.1%",
@@ -140,11 +54,11 @@
     "valid": true,
     "rr": 1.43
    },
-   "estOpen": 28.8,
+   "estOpen": null,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 3.6%",
-    "20 日均成交 13.2 億",
+    "20 日均成交 13.3 億",
     "近 5 日量增 1.3 倍"
    ],
    "atr": 1.03
@@ -169,7 +83,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 409.5,
+   "estOpen": null,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 3.2 倍",
@@ -197,11 +111,11 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 165,
+   "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
-    "RSI 52"
+    "RSI 53"
    ],
    "atr": 16.79
   },
@@ -225,7 +139,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 394,
+   "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
@@ -253,7 +167,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": 87.7,
+   "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.1 個 ATR",
@@ -281,7 +195,7 @@
     "valid": true,
     "rr": 1.88
    },
-   "estOpen": 173,
+   "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.6 個 ATR",
@@ -294,7 +208,7 @@
    "name": "華經",
    "market": "上市",
    "kind": "swing",
-   "cheap": true,
+   "cheap": false,
    "plan": {
     "id": "sw1",
     "label": "做多・拉回買",
@@ -309,13 +223,69 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": 71.9,
+   "estOpen": null,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.0 個 ATR",
     "RSI 56"
    ],
    "atr": 6.9
+  },
+  {
+   "code": "4916",
+   "name": "事欣科",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 108.00 不破時分批買進",
+    "entry": 108,
+    "stop": 99.3,
+    "t1": 125,
+    "t2": 133.5,
+    "valid": true,
+    "rr": 1.95
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.8 個 ATR",
+    "RSI 54"
+   ],
+   "atr": 10.46
+  },
+  {
+   "code": "3293",
+   "name": "鈊象",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 805.00 不破時分批買進",
+    "entry": 805,
+    "stop": 768,
+    "t1": 880,
+    "t2": 917,
+    "valid": true,
+    "rr": 2.03
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.3 個 ATR",
+    "RSI 52"
+   ],
+   "atr": 27.36
   }
  ]
 }
