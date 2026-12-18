@@ -1,6 +1,6 @@
 {
  "date": "2026-12-17",
- "generatedAt": "2026-12-18T05:30:21.381Z",
+ "generatedAt": "2026-12-18T05:32:59.965Z",
  "shortBan": true,
  "us": {
   "available": true,
@@ -290,9 +290,9 @@
    "atr": 17.46
   },
   {
-   "code": "6150",
-   "name": "撼訊",
-   "market": "上櫃",
+   "code": "2453",
+   "name": "凌群",
+   "market": "上市",
    "kind": "swing",
    "cheap": true,
    "plan": {
@@ -301,21 +301,21 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "拉回到 10 日線附近 84.50 不破時分批買進",
-    "entry": 84.5,
-    "stop": 77.7,
-    "t1": 97.9,
-    "t2": 104.5,
+    "when": "拉回到 10 日線附近 63.20 不破時分批買進",
+    "entry": 63.2,
+    "stop": 58.4,
+    "t1": 72.9,
+    "t2": 77.7,
     "valid": true,
-    "rr": 1.97
+    "rr": 2.02
    },
-   "estOpen": 93.7,
+   "estOpen": 66.6,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 +0.8 個 ATR",
-    "RSI 66"
+    "距 10 日線 +0.5 個 ATR",
+    "RSI 64"
    ],
-   "atr": 7.76
+   "atr": 4.53
   },
   {
    "code": "2355",
@@ -344,34 +344,6 @@
     "RSI 54"
    ],
    "atr": 6.42
-  },
-  {
-   "code": "6140",
-   "name": "訊達",
-   "market": "上櫃",
-   "kind": "swing",
-   "cheap": true,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "目前在 10 日線（38.48）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
-    "entry": 37.55,
-    "stop": 34.5,
-    "t1": 43.55,
-    "t2": 46.55,
-    "valid": true,
-    "rr": 1.97
-   },
-   "estOpen": 37.85,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 -0.2 個 ATR",
-    "RSI 62"
-   ],
-   "atr": 4.15
   }
  ]
 }
