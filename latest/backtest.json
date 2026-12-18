@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T05:43:44.839Z",
+ "generatedAt": "2026-12-18T05:50:12.064Z",
  "period": {
   "from": "2025-06-20",
   "to": "2026-12-18",
@@ -54,7 +54,7 @@
     "avgWinR": 1.75,
     "avgLossR": -1.3,
     "expR": 0.126,
-    "expRet": 1.014,
+    "expRet": 1.013,
     "pf": 1.18,
     "hold": 8.7
    }
@@ -91,8 +91,8 @@
     "winRate": 46.7,
     "avgWinR": 1.75,
     "avgLossR": -1.3,
-    "expR": 0.126,
-    "expRet": 0.998,
+    "expR": 0.125,
+    "expRet": 0.997,
     "pf": 1.18,
     "hold": 8.7
    }
@@ -263,9 +263,9 @@
     "winRate": 54.2,
     "avgWinR": 1.3,
     "avgLossR": -0.96,
-    "expR": 0.264,
-    "expRet": 0.361,
-    "pf": 1.6
+    "expR": 0.262,
+    "expRet": 0.357,
+    "pf": 1.59
    },
    "opt": {
     "signals": 143,
@@ -274,9 +274,9 @@
     "winRate": 66.7,
     "avgWinR": 1.16,
     "avgLossR": -0.88,
-    "expR": 0.481,
-    "expRet": 0.627,
-    "pf": 2.65
+    "expR": 0.479,
+    "expRet": 0.623,
+    "pf": 2.64
    },
    "first": {
     "signals": 42,
@@ -294,13 +294,13 @@
     "n": 31,
     "fillRate": 31,
     "winRate": 51.6,
-    "avgWinR": 1.26,
+    "avgWinR": 1.25,
     "avgLossR": -0.99,
-    "expR": 0.171,
-    "expRet": 0.237,
-    "pf": 1.36
+    "expR": 0.167,
+    "expRet": 0.231,
+    "pf": 1.35
    },
-   "probEdge": 92.9,
+   "probEdge": 92.8,
    "probBeat": null
   },
   {
@@ -315,7 +315,7 @@
     "avgWinR": 1.77,
     "avgLossR": -1.3,
     "expR": 0.076,
-    "expRet": 0.634,
+    "expRet": 0.632,
     "pf": 1.11,
     "hold": 8.7
    },
@@ -340,12 +340,12 @@
     "avgWinR": 1.85,
     "avgLossR": -1.31,
     "expR": -0.027,
-    "expRet": -0.165,
-    "pf": 0.97,
+    "expRet": -0.168,
+    "pf": 0.96,
     "hold": 7.8
    },
    "probEdge": 81.3,
-   "probBeat": 34.5
+   "probBeat": 34.4
   },
   {
    "id": "sw2",
@@ -359,7 +359,7 @@
     "avgWinR": 1.74,
     "avgLossR": -1.3,
     "expR": 0.147,
-    "expRet": 1.17,
+    "expRet": 1.169,
     "pf": 1.22,
     "hold": 8.6
    },
@@ -384,7 +384,7 @@
     "avgWinR": 1.77,
     "avgLossR": -1.36,
     "expR": 0.044,
-    "expRet": 0.359,
+    "expRet": 0.358,
     "pf": 1.06,
     "hold": 7.1
    },
@@ -441,15 +441,15 @@
     "p25": -8.6,
     "p50": -0.8,
     "p75": 7.6,
-    "p95": 21
+    "p95": 20.9
    },
    "mdd": {
     "p50": 12.3,
     "p95": 23.2
    },
-   "probLoss": 52.7,
-   "probDD20": 11.3,
-   "probEdge": 50.3,
+   "probLoss": 52.9,
+   "probDD20": 11.4,
+   "probEdge": 50.2,
    "sampleN": 79
   },
   "swing": {
@@ -458,7 +458,7 @@
    "ret": {
     "p5": -14.2,
     "p25": 0,
-    "p50": 11.7,
+    "p50": 11.6,
     "p75": 24.6,
     "p95": 46.2
    },
@@ -466,8 +466,8 @@
     "p50": 12.5,
     "p95": 23.6
    },
-   "probLoss": 24.9,
-   "probDD20": 11.8,
+   "probLoss": 25,
+   "probDD20": 11.9,
    "probEdge": 99.7,
    "sampleN": 1346
   },
@@ -479,10 +479,10 @@
     "p25": -0.5,
     "p50": 10.8,
     "p75": 23.4,
-    "p95": 45.3
+    "p95": 45.2
    },
    "mdd": {
-    "p50": 12.6,
+    "p50": 12.7,
     "p95": 24.1
    },
    "probLoss": 26.2,
@@ -500,7 +500,7 @@
    "avgWinR": 1.75,
    "avgLossR": -1.3,
    "expR": 0.126,
-   "expRet": 1.014,
+   "expRet": 1.013,
    "pf": 1.18,
    "hold": 8.7
   },
@@ -605,11 +605,11 @@
    "sampleN": 1188
   }
  },
- "swingBeat": 68.6,
+ "swingBeat": 68.5,
  "baseline": {
   "hold": 10,
   "longRet": 0.854,
-  "shortRet": -1.619,
+  "shortRet": -1.618,
   "longWin": 47.7,
   "n": 106867
  },
@@ -624,7 +624,7 @@
    "avgWinR": 1.17,
    "avgLossR": -1.08,
    "expR": 0.001,
-   "expRet": 0.025,
+   "expRet": 0.024,
    "pf": 1
   },
   "dailyPess": {
@@ -634,8 +634,8 @@
    "winRate": 29.1,
    "avgWinR": 1.32,
    "avgLossR": -1.16,
-   "expR": -0.436,
-   "expRet": -0.576,
+   "expR": -0.437,
+   "expRet": -0.578,
    "pf": 0.47
   },
   "dailyOpt": {
@@ -643,22 +643,22 @@
    "n": 79,
    "fillRate": 39,
    "winRate": 58.2,
-   "avgWinR": 1.04,
+   "avgWinR": 1.03,
    "avgLossR": -1.13,
-   "expR": 0.13,
-   "expRet": 0.166,
-   "pf": 1.28
+   "expR": 0.129,
+   "expRet": 0.164,
+   "pf": 1.27
   },
-  "exactEdge": 50.3,
+  "exactEdge": 50.2,
   "orb": {
    "signals": 202,
    "n": 179,
    "fillRate": 89,
-   "winRate": 44.1,
+   "winRate": 44.7,
    "avgWinR": 0.56,
    "avgLossR": -0.6,
-   "expR": -0.085,
-   "expRet": -0.157,
+   "expR": -0.084,
+   "expRet": -0.156,
    "pf": 0.75
   },
   "orbEdge": 5.6
