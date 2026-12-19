@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>節點式分鏡工具</title>
-<meta name="claude:search" content="節點式分鏡工具：六張設定卡（風格、角色三視圖、角色鎖定、場景、鏡頭、提示詞）連到 GENERATE 節點，一次送出 1 到 4 版分鏡圖挑選。可拖曳卡片、切換列表模式、管理多個專案、定版與還原每批設定。暖色紙紋水彩繪本風格的節點編輯器，類似 ComfyUI 的卡片連線畫布。">
+<meta name="claude:search" content="節點式分鏡與影片製作工具：六張設定卡（風格、角色三視圖、角色鎖定、場景、鏡頭、提示詞）連到 GENERATE 節點出分鏡圖，定版後接「影片動作」卡到 VIDEO 節點排入送件做影片。可拖曳卡片、切換列表模式、管理多個鏡頭專案、定版與還原每批設定。暖色紙紋水彩繪本風格的節點編輯器，類似 ComfyUI 的卡片連線畫布。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -57,6 +57,17 @@ background:radial-gradient(circle,var(--line) 1.2px,transparent 1.3px) 0 0/22px 
 .gen b{font-size:26px;letter-spacing:.04em;display:block}
 .gen p{margin:6px 0 12px;font-size:14px;opacity:.9}
 .gen button{width:100%;background:#fff;color:var(--acc);border-color:#fff;font-weight:700}
+.gen.vid{background:var(--night);box-shadow:0 10px 26px #2f3e6640}
+.gen.vid button{color:var(--night)}
+#wires path.flow{stroke:var(--night);stroke-width:4}
+.vrow{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.vrow select{min-height:36px}
+.case{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:var(--bg);font-size:14px}
+.case strong{font-size:15px}
+.st-wait{color:var(--warm);font-weight:700}.st-ok{color:var(--acc);font-weight:700}.st-bad{color:var(--bad);font-weight:700}
+.pick{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;max-height:42vh;overflow:auto}
+.pick li{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:6px 8px;font-size:14px}
+.pick input{width:20px;height:20px}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
 .zoom button{min-width:44px;padding:0}
 .refs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
@@ -102,7 +113,7 @@ dialog h2{margin:0 0 10px;font-size:22px}
 </head>
 <body>
 <header>
-  <h1>節點式分鏡工具</h1>
+  <h1>節點式影片製作</h1>
   <select id="proj" aria-label="選擇專案"></select>
   <button id="newp">新專案</button>
   <button id="renp">改名</button>
@@ -141,7 +152,12 @@ dialog h2{margin:0 0 10px;font-size:22px}
       <button id="copy">複製提示詞</button>
     </div>
     <details class="pv"><summary>查看這次會送出的提示詞</summary><pre id="pv"></pre></details>
-    <h2 style="margin-top:18px">生成紀錄</h2>
+    <h2 style="margin-top:22px">送 FUN 做影片</h2>
+    <p class="bal">把定版圖當首幀、加上「影片動作」卡，排成一個送件。排入不花錢；Claude 轉進電腦收件匣後，App 會出現「待送FUN」，你同意才會送 FUN（Seedance 2.0 Mini，約 ¥0.26／秒）。</p>
+    <details class="pv"><summary>這一鏡的影片提示詞</summary><pre id="vpv"></pre></details>
+    <div class="row"><button class="pri" id="fun">排入送 FUN</button></div>
+    <div id="cases"></div>
+    <h2 style="margin-top:22px">生成紀錄</h2>
     <div id="batches"><p class="empty">這個專案還沒有生成過。</p></div>
   </aside>
 </main>
@@ -163,8 +179,13 @@ const CARDS = [
   {k:'scene', t:'場景', x:360, y:30},
   {k:'shot', t:'鏡頭', x:360, y:300},
   {k:'prompt', t:'提示詞', x:360, y:570},
+  {k:'motion', t:'影片動作', x:1040, y:640, to:'video'},
 ];
-const GEN = {x:720, y:380};
+const IMG_CARDS = CARDS.filter(c => !c.to);
+const GEN = {x:720, y:300};
+const VID = {x:720, y:660};
+const CNY_PER_SEC = 0.26;   // FUN Seedance 2.0 Mini 約 ¥0.26／秒
+const FUN_MODEL = 'doubao-seedance-2-0-mini-260615';
 const LABEL = {style:'風格', sheet:'角色外觀（依附上的參考圖）', lock:'角色鎖定（每一鏡都必須一致）', scene:'場景', shot:'鏡頭', prompt:'補充'};
 
 // 新專案範本（使用者可全部修改）
@@ -174,11 +195,12 @@ const TEMPLATE = {
   lock: '小玥：10 歲女孩，約 140cm，棕色捲髮綁丸子頭、紫色髮圈，兔子圖案居家服，粉色格紋長褲，兔子拖鞋。\n小則：約 6 歲男孩，約 115cm，棕色蓬鬆捲髮，恐龍圖案居家服，藍色格紋長褲，赤腳（待定：或綠色恐龍拖鞋）。\n小則身高約到小玥肩膀。',
   scene: '雨夜的兒童臥室：窗外下雨，玻璃上有雨滴，床頭小夜燈發出暖黃光，床上有恐龍布偶和被子，木頭地板。',
   shot: '《小則的恐龍想睡覺了》第一鏡：中景、平視。小則抱著恐龍布偶坐在床上打哈欠，小玥坐在床邊微笑看著他。',
-  prompt: '畫面溫馨安靜，適合兒童睡前故事。畫面中不要文字、不要浮水印，手指正常。'
+  prompt: '畫面溫馨安靜，適合兒童睡前故事。畫面中不要文字、不要浮水印，手指正常。',
+  motion: '小則慢慢打了一個大哈欠、揉揉眼睛，抱緊恐龍布偶；小玥輕輕摸摸他的頭。鏡頭固定，緩慢推近。'
 };
 const newProject = name => ({
   name, created: Date.now(), updated: Date.now(),
-  cards: Object.fromEntries(CARDS.map(c => [c.k, {text: TEMPLATE[c.k], on: true, x: c.x, y: c.y}])),
+  cards: Object.fromEntries(CARDS.map(c => [c.k, {text: TEMPLATE[c.k], on: true, x: c.x, y: c.y, ...(c.to ? {seconds: 5, dialog: ''} : {})}])),
   refs: [], settings: {model: 'auto', count: 4, ratio: '16:9'}
 });
 
@@ -217,7 +239,7 @@ function activeRefs() {
 function buildPrompt(p = proj) {
   if (!p) return '';
   const parts = [];
-  for (const c of CARDS) {
+  for (const c of IMG_CARDS) {
     const card = p.cards[c.k];
     if (!card?.on || !card.text.trim()) continue;
     let s = `【${LABEL[c.k]}】${card.text.trim()}`;
@@ -229,7 +251,28 @@ function buildPrompt(p = proj) {
   }
   return parts.join('\n\n');
 }
-function preview() { $('pv').textContent = buildPrompt() || '（目前沒有連到 GENERATE 的卡片）'; }
+/* 影片提示詞（送 FUN 用）：圖片1＝首幀（定版圖），圖片2 起＝角色參考 */
+function videoPrompt(p = proj) {
+  if (!p) return '';
+  const m = p.cards.motion || {}, c = p.cards;
+  const refs = (p.refs || []).filter(r => r.on !== false && /^https:\/\//.test(r.url || '') && r.id !== p.frame?.job_id).slice(0, 8);
+  const out = [];
+  if (c.style?.on && c.style.text.trim()) out.push(c.style.text.trim());
+  out.push('延續圖片1（首幀）的場景、構圖與畫風，人物外貌、服裝和比例保持跟圖片1一致' + (refs.length ? `；人物外貌另參考${refs.map((r, i) => `圖片${i + 2}（${r.label || '參考圖'}）`).join('、')}` : '') + '。');
+  if (c.lock?.on && c.lock.text.trim()) out.push('角色設定：' + c.lock.text.trim().replace(/\n+/g, ' '));
+  if (m.text?.trim()) out.push(m.text.trim());
+  const d = parseDialog(m.dialog);
+  out.push(d.length ? '台詞：' + d.map(x => `${x.說話人}說「${x.內容}」`).join('；') + '。口型對準說話的人，同一時間只有一人說話。' : '無台詞。');
+  out.push('無字幕、無畫面文字、無背景音樂、無浮水印，手指正常，人物不變形。');
+  return out.join('\n');
+}
+function parseDialog(t) {
+  return String(t || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^([^：:]{1,12})[：:]\s*(.+)$/);
+    return m ? {說話人: m[1].trim(), 內容: m[2].trim()} : {說話人: '未指定', 內容: l};
+  });
+}
+function preview() { $('pv').textContent = buildPrompt() || '（目前沒有連到 GENERATE 的卡片）'; const v = $('vpv'); if (v) v.textContent = videoPrompt(); vidSummary(); }
 
 /* ---------- 畫布 ---------- */
 let view = {x: 0, y: 0, z: 1};
@@ -239,21 +282,29 @@ function applyView() {
 }
 function cardHTML(c) {
   return `<div class="card" id="c-${c.k}" data-k="${c.k}">
-    <h3 data-drag="${c.k}"><span>${c.t}</span><button class="port" data-port="${c.k}" aria-label="連線開關：${c.t}" title="點一下斷開或重接"></button></h3>
+    <h3 data-drag="${c.k}"><span>${c.t}</span>${c.to ? '' : `<button class="port" data-port="${c.k}" aria-label="連線開關：${c.t}" title="點一下斷開或重接"></button>`}</h3>
     <div class="body"><textarea id="t-${c.k}" data-k="${c.k}" aria-label="${c.t}"></textarea>
     ${c.k === 'sheet' ? `<ul class="refs" id="refs-c"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="lib">從 Higgsfield 圖庫加入</button><button class="mini" data-act="addid">貼上 ID 或網址</button></div>` : ''}
+    ${c.to ? motionExtras('c') : ''}
     </div></div>`;
+}
+function motionExtras(sfx) {
+  return `<div class="vrow"><label for="sec-${sfx}">秒數</label><select id="sec-${sfx}" data-vsec>${Array.from({length: 12}, (_, i) => `<option>${i + 4}</option>`).join('')}</select><span id="cny-${sfx}" style="color:var(--soft)"></span></div>
+    <label for="dlg-${sfx}" style="font-size:14px;display:block;margin-top:8px">台詞（一行一句，例如「小則：我還不想睡」；沒有就留空）</label>
+    <textarea id="dlg-${sfx}" data-vdlg rows="2"></textarea>`;
 }
 function buildCanvas() {
   const w = $('world');
   w.insertAdjacentHTML('beforeend', CARDS.map(cardHTML).join('') +
-    `<div class="gen" id="gennode" style="left:${GEN.x}px;top:${GEN.y}px"><b>GENERATE</b><p id="gensum"></p><button id="go2">送出生成</button></div>`);
+    `<div class="gen" id="gennode" style="left:${GEN.x}px;top:${GEN.y}px"><b>GENERATE</b><p id="gensum"></p><button id="go2">送出生成</button></div>
+    <div class="gen vid" id="vidnode" style="left:${VID.x}px;top:${VID.y}px"><b>VIDEO · FUN</b><p id="vidsum"></p><button id="fun2">排入送 FUN</button></div>`);
   $('go2').addEventListener('click', startGenerate);
+  $('fun2').addEventListener('click', () => openCase(pid));
 }
 function buildList() {
-  $('list').innerHTML = CARDS.map(c => `<section><h3>${c.t}<label class="tg"><input type="checkbox" id="l-on-${c.k}" data-on="${c.k}">連到 GENERATE</label></h3>
+  $('list').innerHTML = CARDS.map(c => `<section><h3>${c.t}${c.to ? '<span style="font-size:14px;color:var(--soft)">連到 VIDEO · FUN</span>' : `<label class="tg"><input type="checkbox" id="l-on-${c.k}" data-on="${c.k}">連到 GENERATE</label>`}</h3>
     <textarea id="l-${c.k}" data-k="${c.k}" rows="4" aria-label="${c.t}"></textarea>
-    ${c.k === 'sheet' ? `<ul class="refs" id="refs-l"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="lib">從 Higgsfield 圖庫加入</button><button class="mini" data-act="addid">貼上 ID 或網址</button></div>` : ''}</section>`).join('');
+    ${c.k === 'sheet' ? `<ul class="refs" id="refs-l"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="lib">從 Higgsfield 圖庫加入</button><button class="mini" data-act="addid">貼上 ID 或網址</button></div>` : ''}${c.to ? motionExtras('l') + `<div class="row" style="margin-top:10px"><button class="pri" data-act="fun">排入送 FUN</button></div>` : ''}</section>`).join('');
 }
 function placeCards() {
   for (const c of CARDS) {
@@ -266,25 +317,42 @@ function placeCards() {
 function drawWires() {
   const svg = $('wires'), g = $('gennode');
   const gx = GEN.x, gy = GEN.y + g.offsetHeight / 2;
-  svg.innerHTML = CARDS.map(c => {
+  svg.innerHTML = IMG_CARDS.map(c => {
     const el = $('c-' + c.k), d = proj.cards[c.k];
     const x1 = d.x + el.offsetWidth, y1 = d.y + 22, mx = (x1 + gx) / 2;
     const dd = `M${x1},${y1} C${mx},${y1} ${mx},${gy} ${gx},${gy}`;
     return `<path class="${d.on ? 'on' : 'off'}" d="${dd}"/><path data-wire="${c.k}" class="hit" d="${dd}"><title>${c.t}：點一下${d.on ? '斷開' : '重接'}</title></path>`;
-  }).join('');
+  }).join('') + (() => {
+    const v = $('vidnode'), m = proj.cards.motion, mx0 = GEN.x + 125;
+    const a = `M${mx0},${GEN.y + g.offsetHeight} L${mx0},${VID.y}`;
+    const x2 = VID.x + v.offsetWidth, y2 = VID.y + v.offsetHeight / 2, mm = (x2 + m.x) / 2;
+    const b = `M${m.x},${m.y + 22} C${mm},${m.y + 22} ${mm},${y2} ${x2},${y2}`;
+    return `<path class="flow" d="${a}"><title>定版圖 → 影片首幀</title></path><path class="flow" d="${b}"><title>影片動作 → VIDEO</title></path>`;
+  })();
 }
 function fillFields() {
   for (const c of CARDS) {
     const d = proj.cards[c.k];
     for (const id of ['t-' + c.k, 'l-' + c.k]) { const t = $(id); if (t && document.activeElement !== t && t.value !== d.text) t.value = d.text; }
-    $('l-on-' + c.k).checked = d.on;
+    if (!c.to) $('l-on-' + c.k).checked = d.on;
+  }
+  const m = proj.cards.motion;
+  for (const sfx of ['c', 'l']) {
+    $('sec-' + sfx).value = String(m.seconds || 5);
+    const t = $('dlg-' + sfx); if (document.activeElement !== t && t.value !== (m.dialog || '')) t.value = m.dialog || '';
   }
   renderRefs();
   $('model').value = proj.settings.model; $('count').value = String(proj.settings.count); $('ratio').value = proj.settings.ratio;
   placeCards(); preview(); genSummary();
 }
+function vidSummary() {
+  if (!proj || !$('vidsum')) return;
+  const m = proj.cards.motion || {}, sec = m.seconds || 5, cny = (sec * CNY_PER_SEC).toFixed(2);
+  $('vidsum').textContent = `首幀：${proj.frame?.url ? '已定版' : '尚未定版'} · ${sec} 秒 · 約 ¥${cny}`;
+  for (const sfx of ['c', 'l']) { const e = $('cny-' + sfx); if (e) e.textContent = `約 ¥${cny}（NT$${Math.round(sec * CNY_PER_SEC * 4.5)}）`; }
+}
 function genSummary() {
-  const n = CARDS.filter(c => proj.cards[c.k].on).length;
+  const n = IMG_CARDS.filter(c => proj.cards[c.k].on).length;
   $('gensum').textContent = `${n} 張卡連入 · ${proj.settings.count} 版 · ${proj.settings.ratio} · 參考圖 ${activeRefs().length} 張`;
 }
 function renderRefs() {
@@ -329,8 +397,8 @@ function renderRefs() {
 }
 function fitView() {
   const cv = $('canvas'), w = cv.clientWidth, h = cv.clientHeight;
-  const z = Math.min(1, w / 1000, h / 960);
-  view = {z, x: Math.max(8, (w - 1000 * z) / 2), y: 12}; applyView();
+  const z = Math.min(1, w / 1360, h / 1000);
+  view = {z, x: Math.max(8, (w - 1340 * z) / 2), y: 12}; applyView();
 }
 
 /* 事件：文字、連線、參考圖 */
@@ -342,21 +410,24 @@ document.addEventListener('input', e => {
     const twin = $((t.id.startsWith('t-') ? 'l-' : 't-') + t.dataset.k); if (twin) twin.value = t.value;
     touch();
   } else if (t.dataset.reflabel != null) { proj.refs[+t.dataset.reflabel].label = t.value; touch(); }
+  else if (t.dataset.vdlg != null) { proj.cards.motion.dialog = t.value; const tw = $(t.id === 'dlg-c' ? 'dlg-l' : 'dlg-c'); if (tw) tw.value = t.value; touch(); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (!proj) return;
   if (t.dataset.on) { proj.cards[t.dataset.on].on = t.checked; placeCards(); genSummary(); touch(); }
+  else if (t.dataset.vsec != null) { proj.cards.motion.seconds = +t.value; fillFields(); touch(); }
   else if (t.dataset.refon != null) { proj.refs[+t.dataset.refon].on = t.checked; genSummary(); touch(); renderRefs(); }
   else if (['model', 'count', 'ratio'].includes(t.id)) { proj.settings[t.id] = t.id === 'count' ? +t.value : t.value; genSummary(); touch(); }
 });
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-port],[data-wire],[data-refdel],[data-act]');
   if (!t || !proj) return;
-  if (t.dataset.port || t.dataset.wire) { const k = t.dataset.port || t.dataset.wire; proj.cards[k].on = !proj.cards[k].on; fillFields(); touch(); }
+  if (t.dataset.port || t.dataset.wire) { const k = t.dataset.port || t.dataset.wire; if (k === 'motion') return; proj.cards[k].on = !proj.cards[k].on; fillFields(); touch(); }
   else if (t.dataset.refdel != null) { proj.refs.splice(+t.dataset.refdel, 1); renderRefs(); genSummary(); touch(); }
   else if (t.dataset.act === 'lib') openLibrary();
   else if (t.dataset.act === 'addid') openAddId();
+  else if (t.dataset.act === 'fun') openCase(pid);
 });
 
 /* 顯示方式 */
@@ -386,7 +457,7 @@ function openProject(id) {
   const p = projects.find(x => x.id === id);
   if (!p) return;
   pid = id; proj = JSON.parse(JSON.stringify(p.data));
-  for (const c of CARDS) proj.cards[c.k] ??= {text: '', on: true, x: c.x, y: c.y};
+  for (const c of CARDS) proj.cards[c.k] ??= {text: c.to ? TEMPLATE[c.k] : '', on: true, x: c.x, y: c.y, ...(c.to ? {seconds: 5, dialog: ''} : {})};
   proj.refs ??= []; proj.settings ??= {model: 'auto', count: 4, ratio: '16:9'};
   try { localStorage.setItem('sb-proj', id); } catch {}
   renderProjSelect(); fillFields();
@@ -639,7 +710,15 @@ document.addEventListener('click', async e => {
   if (t.dataset.choose) {
     const [bid, jid] = t.dataset.choose.split('|');
     const b = batches.find(x => x.id === bid); if (!b) return;
-    await db.doc(`projects/${pid}/batches/${bid}`).update({chosen: b.data.chosen === jid ? null : jid}).catch(er => note('定版失敗：' + errMsg(er), true));
+    const un = b.data.chosen === jid, job = b.data.jobs.find(q => q.job_id === jid);
+    await db.doc(`projects/${pid}/batches/${bid}`).update({chosen: un ? null : jid}).catch(er => note('定版失敗：' + errMsg(er), true));
+    if (un) { if (proj.frame?.job_id === jid) proj.frame = null; }
+    else {
+      proj.frame = {job_id: jid, url: job?.url || '', batch: bid, at: Date.now()};
+      for (const o of batches) if (o.id !== bid && o.data.chosen) db.doc(`projects/${pid}/batches/${o.id}`).update({chosen: null}).catch(() => {});
+      if (!job?.url) note('已定版，但還沒拿到原圖網址；送 FUN 前要有原圖網址。', true);
+    }
+    touch(); vidSummary();
   } else if (t.dataset.asref) {
     const [jid, idx, bid] = t.dataset.asref.split('|');
     const b = batches.find(x => x.id === bid); const j = b?.data.jobs.find(q => q.job_id === jid);
@@ -704,6 +783,63 @@ function openAddId() {
   };
 }
 
+/* ---------- 送 FUN ---------- */
+let cases = [];
+const CASE_ST = {'待轉送': 'st-wait', '已入收件匣': 'st-wait', '待送FUN': 'st-wait', '生成中': 'st-wait', '待確認分鏡': 'st-wait', '成片完成': 'st-ok', '不可送': 'st-bad', '需處理': 'st-bad', '已取消': 'st-bad'};
+function frameOf(p) { return p?.frame?.url && /^https:\/\//.test(p.frame.url) ? p.frame : null; }
+async function openCase(pre) {
+  if (!db) { note('沒有登入 claude.ai，無法排入送件。', true); return; }
+  await flush();
+  const list = projects.map(x => x.id === pid ? {id: pid, data: proj} : x);
+  const ratio0 = (list.find(x => x.id === pre)?.data || proj).settings.ratio;
+  openDlg(`<h2>排入送 FUN</h2>
+    <label for="cs-t">送件名稱（會成為收件匣資料夾名稱）</label><input type="text" id="cs-t" style="width:100%" value="${esc((list.find(x => x.id === pre)?.data || proj).name.split('｜')[0])}">
+    <p style="font-size:14px;margin:10px 0 0">勾選要一起送的鏡頭（依專案順序排成 S01、S02…）。每鏡要先在「生成紀錄」定版一張圖。</p>
+    <ul class="pick">${list.map(x => { const f = frameOf(x.data), m = x.data.cards.motion || {};
+      return `<li><input type="checkbox" data-cs="${esc(x.id)}" ${f && x.id === pre ? 'checked' : ''} ${f ? '' : 'disabled'} aria-label="${esc(x.data.name)}">
+      <span style="flex:1">${esc(x.data.name)}<br><small style="color:var(--soft)">${f ? `${m.seconds || 5} 秒 · ${esc(x.data.settings.ratio)}` : '尚未定版，不能送'}</small></span></li>`; }).join('')}</ul>
+    <div id="cs-sum" class="bal"></div><div class="warn" id="cs-e" hidden></div>
+    <p style="font-size:14px;color:var(--soft)">排入只是把資料交給 Claude 轉送，不會扣錢。真正送 FUN 要等你在 App（或跟 Dot 說）同意。</p>
+    <div class="row"><button class="pri" id="cs-ok">排入（不花錢）</button><button data-close>取消</button></div>`);
+  const sel = () => list.filter(x => $('dlgin').querySelector(`[data-cs="${CSS.escape(x.id)}"]`)?.checked);
+  const sum = () => {
+    const ss = sel(), sec = ss.reduce((a, x) => a + (x.data.cards.motion?.seconds || 5), 0), rs = new Set(ss.map(x => x.data.settings.ratio));
+    $('cs-sum').textContent = ss.length ? `${ss.length} 鏡 · 共 ${sec} 秒 · 約 ¥${(sec * CNY_PER_SEC).toFixed(2)}（NT$${Math.round(sec * CNY_PER_SEC * 4.5)}）· 每鏡送一次、不含重試` : '還沒勾選鏡頭';
+    const e = $('cs-e'); e.hidden = rs.size <= 1; e.textContent = '勾選的鏡頭比例不一樣（' + [...rs].join('、') + '），同一個送件只能用一種比例。';
+    $('cs-ok').disabled = !ss.length || rs.size > 1;
+  };
+  $('dlgin').addEventListener('change', sum); sum();
+  $('cs-ok').onclick = async () => {
+    const ss = sel(); if (!ss.length) return;
+    const title = $('cs-t').value.trim().replace(/[\\/:*?"<>|]/g, '').slice(0, 40) || '分鏡工具送件';
+    const shots = ss.map((x, i) => { const d = x.data, m = d.cards.motion || {};
+      return {no: 'S' + String(i + 1).padStart(2, '0'), pid: x.id, name: d.name, seconds: m.seconds || 5, motion: m.text || '',
+        dialog: parseDialog(m.dialog), prompt: videoPrompt(d), frame: {...d.frame},
+        refs: (d.refs || []).filter(r => r.on !== false && /^https:\/\//.test(r.url || '') && r.id !== d.frame?.job_id).slice(0, 8).map(r => ({id: r.id, label: r.label || '參考圖', url: r.url}))}; });
+    const sec = shots.reduce((a, x) => a + x.seconds, 0);
+    const body = {title, ratio: ss[0].data.settings.ratio, model: FUN_MODEL, created: Date.now(), status: '待轉送', note: '等 Claude 轉進電腦收件匣',
+      shots, est: {seconds: sec, cny: +(sec * CNY_PER_SEC).toFixed(2)}};
+    $('cs-ok').disabled = true;
+    try { await db.collection('fun_cases').doc().set(body); closeDlg(); note('已排入送 FUN。請跟 Claude 說「轉送分鏡工具的送件」，或等排程轉送。'); }
+    catch (e) { $('cs-e').hidden = false; $('cs-e').textContent = '排入失敗：' + errMsg(e); $('cs-ok').disabled = false; }
+  };
+}
+function renderCases() {
+  const box = $('cases');
+  box.innerHTML = cases.length ? cases.map(c => { const d = c.data, t = new Date(d.created);
+    return `<div class="case"><div class="row" style="justify-content:space-between"><strong>${esc(d.title)}</strong><span class="${CASE_ST[d.status] || 'st-wait'}">${esc(d.status)}</span></div>
+    <div style="color:var(--soft)">${esc(t.toLocaleDateString('zh-TW'))} ${esc(t.toLocaleTimeString('zh-TW', {hour: '2-digit', minute: '2-digit'}))} · ${(d.shots || []).length} 鏡 · ${esc(d.est?.seconds)} 秒 · 約 ¥${esc(d.est?.cny)} · ${esc(d.ratio)}</div>
+    <div>${(d.shots || []).map(x => esc(x.no + ' ' + x.name)).join('、')}</div>
+    ${d.note ? `<div>${esc(d.note)}</div>` : ''}
+    ${d.status === '待轉送' ? `<div class="row" style="margin-top:6px"><button class="mini" data-cancel="${esc(c.id)}">取消這個送件</button></div>` : ''}</div>`; }).join('')
+    : '<p class="empty">還沒有送件。</p>';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-cancel]'); if (!b || !db) return;
+  await db.doc('fun_cases/' + b.dataset.cancel).update({status: '已取消', note: '你在網頁上取消，不會轉送'}).catch(er => note('取消失敗：' + errMsg(er), true));
+});
+$('fun').onclick = () => openCase(pid);
+
 /* ---------- 其他按鈕 ---------- */
 $('go').onclick = startGenerate;
 $('copy').onclick = async () => {
@@ -726,6 +862,7 @@ proj = newProject('（載入中）'); fillFields(); fitView();
   if (!mcp) note('這個檢視連不到 Higgsfield：可以編輯卡片、複製提示詞，但不能直接生圖。');
   else loadBalance();
   if (!db) { note('沒有登入 claude.ai，專案無法存檔；目前顯示的是範本。', true); return; }
+  db.collection('fun_cases').orderBy('created', 'desc').limit(20).onSnapshot(s => { cases = s.docs.map(d => ({id: d.id, data: d.data()})); renderCases(); }, e => note('讀不到送件：' + errMsg(e), true));
   const timer = setTimeout(() => note('專案資料還讀不到，可能是網路問題，稍後會自動更新。', true), 10000);
   db.collection('projects').orderBy('created', 'asc').onSnapshot(s => {
     projects = s.docs.map(d => ({id: d.id, data: d.data()}));
