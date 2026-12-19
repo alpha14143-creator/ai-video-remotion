@@ -383,6 +383,8 @@ class FUN服務:
             if st == "prepared" and time.time() - p.stat().st_mtime > 600:
                 return {"狀態": "失敗", "說明": "n8n 超過 10 分鐘沒有接手（prepared），請人工確認，勿重送"}
             return {"狀態": "生成中", "說明": st}
+        if st == "download_failed":
+            return {"狀態": "下載失敗", "說明": "影片已生成，下載中斷"}
         return {"狀態": "失敗", "說明": f"{st}：{s.get('message') or ''}"}
 
 

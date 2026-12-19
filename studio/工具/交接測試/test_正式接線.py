@@ -207,6 +207,34 @@ class B_同意後送件到成片(基礎):
             self.assertTrue(c.execute("SELECT count(*) FROM events WHERE kind='問題' AND message LIKE '%submission_unknown%'").fetchone()[0])
 
 
+    def test_下載中斷_重抓後接回_不重新生成(self):
+        self.跑(("組包",)); self.老闆在App按()
+        self.跑(("送件", "查任務"))
+        self.n8n.完成()
+        job = self.n8n.收到[0]
+        p = self.送件根 / job / "status.json"
+        好 = p.read_text(encoding="utf-8")
+        p.write_text(json.dumps({"status": "download_failed", "message": "下載中斷"}), encoding="utf-8")
+        self.跑(("查任務",))
+        s = next(x for x in self.狀態()["鏡頭"] if x["任務"] == job)
+        self.assertEqual(s["狀態"], "生成失敗"); self.assertIn("download_failed", s["錯誤"]); self.assertIn("重試失敗下載", s["錯誤"])
+        p.write_text(好, encoding="utf-8")       # 工作台「重試失敗下載」重抓成功
+        self.跑(("查任務",))
+        s = next(x for x in self.狀態()["鏡頭"] if x["任務"] == job)
+        self.assertEqual(s["狀態"], "待確認"); self.assertIsNone(s["錯誤"])
+        self.assertEqual(len(self.n8n.收到), 3)   # 沒有重新送件
+
+    def test_真的生成失敗_不會被當成下載中斷接回(self):
+        self.跑(("組包",)); self.老闆在App按()
+        self.跑(("送件", "查任務"))
+        job = self.n8n.收到[0]
+        (self.送件根 / job / "status.json").write_text(json.dumps({"status": "generation_failed"}), encoding="utf-8")
+        self.跑(("查任務",)); self.跑(("查任務",))
+        s = next(x for x in self.狀態()["鏡頭"] if x["任務"] == job)
+        self.assertEqual(s["狀態"], "生成失敗"); self.assertNotIn("download_failed", s["錯誤"])
+        self.assertEqual(len(self.n8n.收到), 3)
+
+
 class C_分鏡確認(基礎):
     def 到待確認(self):
         self.跑(("組包",)); self.老闆在App按(); self.跑(("送件",)); self.n8n.完成(); self.跑()

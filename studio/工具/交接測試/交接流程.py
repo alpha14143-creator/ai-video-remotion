@@ -430,6 +430,8 @@ def 查任務(根: Path, 服務=None, app=None) -> list[dict]:
                             s["錯誤"] = "查不到原任務；禁止重送，請 Dot 人工確認"
                             continue
                         s.update(任務=原, 狀態="已送出", 錯誤="逾時後查回原任務")
+                    if s["狀態"] == "生成失敗" and "download_failed" in (s.get("錯誤") or ""):
+                        s["狀態"] = "生成中"  # 影片已生成、只是下載中斷：重抓好就接回來，不重新生成
                     if s["狀態"] not in 送出後:
                         continue
                     t = 服務.查(s["任務"])
@@ -440,6 +442,9 @@ def 查任務(根: Path, 服務=None, app=None) -> list[dict]:
                             os.replace(目的, 目的.with_name(f"{s['鏡號']}_改前第{s['修改次數']}次.mp4"))
                         shutil.copyfile(t["影片"], 目的)
                         s.update(狀態="待確認", 影片=str(目的), 確認事件=None, 錯誤=None)
+                    elif t["狀態"] == "下載失敗":
+                        s.update(狀態="生成失敗", 錯誤=f"任務 {s['任務']}：download_failed：影片已生成，下載中斷；"
+                                 "用工作台「重試失敗下載（不重做）」重抓，下一次執行會自動接回（不重新生成）")
                     elif t["狀態"] in ("失敗", "查無任務"):
                         s.update(狀態="生成失敗", 錯誤=f"任務 {s['任務']}：{t.get('說明') or t['狀態']}（不自動重送）")
                     else:
