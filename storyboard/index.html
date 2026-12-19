@@ -362,11 +362,30 @@ function renderRefs() {
   for (const id of ['refs-c', 'refs-l']) { const u = $(id); if (u && !u.contains(document.activeElement)) u.innerHTML = html; }
 }
 
-/* 拖曳卡片與平移畫布 */
+/* 拖曳卡片、平移畫布、雙指縮放 */
+const ZMIN = .2, ZMAX = 2;
+function zoomAt(z, mx, my) {
+  z = Math.min(ZMAX, Math.max(ZMIN, z));
+  view.x = mx - (mx - view.x) * z / view.z; view.y = my - (my - view.y) * z / view.z; view.z = z; applyView();
+}
 {
-  let drag = null;
+  let drag = null, pinch = null;
+  const pts = new Map();
   const cv = $('canvas');
+  const local = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+  const startPinch = () => {
+    const [a, b] = [...pts.values()];
+    pinch = {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: view.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, vx: view.x, vy: view.y};
+  };
   cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') pts.set(e.pointerId, local(e));
+    if (pts.size === 2) {           // 第二根手指放下：改成雙指縮放（在卡片上也可以）
+      if (drag && !drag.pan) touch();
+      drag = null; startPinch();
+      for (const id of pts.keys()) { try { cv.setPointerCapture(id); } catch {} }
+      document.activeElement?.blur?.(); e.preventDefault(); return;
+    }
+    if (pts.size > 2) return;
     const h = e.target.closest('[data-drag]');
     if (e.target.closest('button,textarea,input,a,select,.gen,[data-wire]')) return;
     if (h) { const d = proj.cards[h.dataset.drag]; drag = {k: h.dataset.drag, sx: e.clientX, sy: e.clientY, ox: d.x, oy: d.y}; }
@@ -374,6 +393,16 @@ function renderRefs() {
     if (drag) { cv.setPointerCapture(e.pointerId); e.preventDefault(); }
   });
   cv.addEventListener('pointermove', e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, local(e));
+    if (pinch && pts.size >= 2) {
+      const [a, b] = [...pts.values()];
+      const z = Math.min(ZMAX, Math.max(ZMIN, pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      view.z = z;
+      view.x = mx - (pinch.mx - pinch.vx) * z / pinch.z;
+      view.y = my - (pinch.my - pinch.vy) * z / pinch.z;
+      applyView(); return;
+    }
     if (!drag) return;
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (drag.pan) { view.x = drag.ox + dx; view.y = drag.oy + dy; applyView(); return; }
@@ -382,22 +411,26 @@ function renderRefs() {
     const el = $('c-' + drag.k); el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
     drawWires();
   });
-  const end = () => { if (drag && !drag.pan) touch(); drag = null; };
+  const end = e => {
+    pts.delete(e.pointerId);
+    if (pinch) { if (pts.size < 2) pinch = null; return; }
+    if (drag && !drag.pan) touch(); drag = null;
+  };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('wheel', e => {
     if (e.target.closest('textarea')) return;
     e.preventDefault();
-    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-    const z = Math.min(2, Math.max(.35, view.z * (e.deltaY < 0 ? 1.1 : 0.9)));
-    view.x = mx - (mx - view.x) * z / view.z; view.y = my - (my - view.y) * z / view.z; view.z = z; applyView();
+    const p = local(e);
+    zoomAt(view.z * (e.deltaY < 0 ? 1.1 : 0.9), p.x, p.y);
   }, {passive: false});
-  $('zi').onclick = () => { view.z = Math.min(2, view.z * 1.15); applyView(); };
-  $('zo').onclick = () => { view.z = Math.max(.35, view.z / 1.15); applyView(); };
+  const mid = () => [cv.clientWidth / 2, cv.clientHeight / 2];
+  $('zi').onclick = () => zoomAt(view.z * 1.2, ...mid());
+  $('zo').onclick = () => zoomAt(view.z / 1.2, ...mid());
   $('zr').onclick = fitView;
 }
 function fitView() {
   const cv = $('canvas'), w = cv.clientWidth, h = cv.clientHeight;
-  const z = Math.min(1, w / 1360, h / 1000);
+  const z = Math.max(ZMIN, Math.min(1, w / 1360, h / 1000));
   view = {z, x: Math.max(8, (w - 1340 * z) / 2), y: 12}; applyView();
 }
 
@@ -435,7 +468,7 @@ function setMode(list) {
   document.body.classList.toggle('listmode', list);
   $('m-canvas').setAttribute('aria-pressed', !list); $('m-list').setAttribute('aria-pressed', list);
   try { localStorage.setItem('sb-mode', list ? 'list' : 'canvas'); } catch {}
-  if (!list && proj) { placeCards(); }
+  if (!list && proj) { placeCards(); fitView(); }
 }
 $('m-canvas').onclick = () => setMode(false);
 $('m-list').onclick = () => setMode(true);
