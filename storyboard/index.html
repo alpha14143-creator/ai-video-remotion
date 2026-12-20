@@ -205,30 +205,43 @@ const CARDS = [
   {k:'sheet', t:'角色三視圖', x:40, y:250},
   {k:'lock', t:'角色鎖定', x:40, y:720},
   {k:'scene', t:'場景', x:360, y:30},
+  {k:'prop', t:'道具', x:40, y:960},
   {k:'shot', t:'鏡頭', x:360, y:470},
   {k:'prompt', t:'提示詞', x:360, y:690},
   {k:'motion', t:'影片動作', x:1040, y:640, to:'video'},
 ];
 const IMG_CARDS = CARDS.filter(c => !c.to);
-const CUSTOM_NAMES = ['道具', '服裝', '光線', '情緒', '構圖', '動物', '天氣', '其他'];
+const CUSTOM_NAMES = ['服裝', '光線', '情緒', '構圖', '動物', '天氣', '其他'];
 const customKeys = (p = proj) => Object.keys(p?.cards || {}).filter(k => k.startsWith('x_'));
 const customCards = (p = proj) => customKeys(p).map(k => ({k, t: p.cards[k].title || '自訂', custom: true}));
 const imgCards = (p = proj) => { const all = [...IMG_CARDS], cs = customCards(p), i = all.findIndex(c => c.k === 'prompt'); all.splice(i, 0, ...cs); return all; };
 const allCards = (p = proj) => [...imgCards(p), ...CARDS.filter(c => c.to)];
 const labelOf = (k, p = proj) => k.startsWith('x_') ? (p.cards[k].title || '自訂') : LABEL[k];
-const roleOf = r => r.role === 'scene' ? 'scene' : 'char';
-/* 送出的參考圖順序：角色（三視圖卡連著才算）→ 場景（場景卡連著才算） */
+/* 參考圖分三類：角色（三視圖卡）、場景（場景卡）、道具（道具卡） */
+const ROLES = {
+  char: {name: '角色', card: 'sheet', pre: 'refs-', where: '角色三視圖卡', folder: '人物區', ph: '名稱，例如 小玥三視圖', def: '參考圖',
+    empty: '還沒有參考圖。人物最容易走樣，建議至少放兩人的三視圖。'},
+  scene: {name: '場景', card: 'scene', pre: 'refs-s', where: '場景卡', folder: '場景區', ph: '名稱，例如 小則臥室', def: '場景圖',
+    empty: '可以放場景照片或場景設定圖（例如臥室、公園），生成時會照它的樣子畫。'},
+  prop: {name: '道具', card: 'prop', pre: 'refs-p', where: '道具卡', folder: '物品區', ph: '名稱，例如 恐龍布偶', def: '道具圖',
+    empty: '可以放道具圖（例如恐龍布偶、遙控器、餅乾罐），生成時會照它的樣子、顏色和大小畫。'},
+};
+const ROLE_KEYS = Object.keys(ROLES);
+const normRole = r => ROLES[r] ? r : 'char';
+const roleOf = r => normRole(r.role);
+const cardRole = k => ROLE_KEYS.find(r => ROLES[r].card === k) || null;
+/* 送出的參考圖順序：角色（三視圖卡連著才算）→ 場景（場景卡連著才算）→ 道具（道具卡連著才算） */
 function useRefs(p = proj) {
   if (!p) return [];
   const ok = r => r.on !== false && r.id;
   const rs = p.refs || [];
-  return [...(p.cards.sheet?.on ? rs.filter(r => ok(r) && roleOf(r) === 'char') : []), ...(p.cards.scene?.on ? rs.filter(r => ok(r) && roleOf(r) === 'scene') : [])];
+  return ROLE_KEYS.flatMap(role => p.cards[ROLES[role].card]?.on ? rs.filter(r => ok(r) && roleOf(r) === role) : []);
 }
 const GEN = {x:720, y:300};
 const VID = {x:720, y:660};
 const CNY_PER_SEC = 0.26;   // FUN Seedance 2.0 Mini 約 ¥0.26／秒
 const FUN_MODEL = 'doubao-seedance-2-0-mini-260615';
-const LABEL = {style:'風格', sheet:'角色外觀（依附上的參考圖）', lock:'角色鎖定（每一鏡都必須一致）', scene:'場景', shot:'鏡頭', prompt:'補充'};
+const LABEL = {style:'風格', sheet:'角色外觀（依附上的參考圖）', lock:'角色鎖定（每一鏡都必須一致）', scene:'場景', prop:'道具', shot:'鏡頭', prompt:'補充'};
 
 // 新專案範本（使用者可全部修改）
 const TEMPLATE = {
@@ -236,6 +249,7 @@ const TEMPLATE = {
   sheet: '請嚴格依照附上的角色參考圖，保持臉型、髮型、髮色、眼睛和身高比例。',
   lock: '小玥：10 歲女孩，約 140cm，棕色捲髮綁丸子頭、紫色髮圈，兔子圖案居家服，粉色格紋長褲，兔子拖鞋。\n小則：約 6 歲男孩，約 115cm，棕色蓬鬆捲髮，恐龍圖案居家服，藍色格紋長褲，赤腳（待定：或綠色恐龍拖鞋）。\n小則身高約到小玥肩膀。',
   scene: '雨夜的兒童臥室：窗外下雨，玻璃上有雨滴，床頭小夜燈發出暖黃光，床上有恐龍布偶和被子，木頭地板。',
+  prop: '',
   shot: '《小則的恐龍想睡覺了》第一鏡：中景、平視。小則抱著恐龍布偶坐在床上打哈欠，小玥坐在床邊微笑看著他。',
   prompt: '畫面溫馨安靜，適合兒童睡前故事。畫面中不要文字、不要浮水印，手指正常。',
   motion: '小則慢慢打了一個大哈欠、揉揉眼睛，抱緊恐龍布偶；小玥輕輕摸摸他的頭。鏡頭固定，緩慢推近。'
@@ -282,26 +296,26 @@ function buildPrompt(p = proj) {
   for (const c of imgCards(p)) {
     const card = p.cards[c.k];
     if (!card?.on) continue;
-    const role = c.k === 'sheet' ? 'char' : c.k === 'scene' ? 'scene' : null;
+    const role = cardRole(c.k);
     const mine = role ? used.map((r, i) => ({r, n: i + 1})).filter(x => roleOf(x.r) === role) : [];
     if (!card.text.trim() && !mine.length) continue;
     let s = `【${labelOf(c.k, p)}】${card.text.trim()}`;
-    if (mine.length) s += (role === 'char' ? '\n角色參考圖：' : '\n場景參考圖（照這個地點的樣子、擺設和光線畫）：') + mine.map(x => `第 ${x.n} 張（${x.r.label || '參考圖'}）`).join('、') + '。';
+    if (mine.length) s += ({char: '\n角色參考圖：', scene: '\n場景參考圖（照這個地點的樣子、擺設和光線畫）：', prop: '\n道具參考圖（照這些物品的樣子、顏色和大小畫）：'})[role] + mine.map(x => `第 ${x.n} 張（${x.r.label || '參考圖'}）`).join('、') + '。';
     parts.push(s);
   }
-  if (used.length) parts.unshift(`附上的參考圖共 ${used.length} 張，依序為：` + used.map((r, i) => `${i + 1}. ${roleOf(r) === 'scene' ? '場景' : '角色'}－${r.label || '參考圖'}`).join('；') + '。');
+  if (used.length) parts.unshift(`附上的參考圖共 ${used.length} 張，依序為：` + used.map((r, i) => `${i + 1}. ${ROLES[roleOf(r)].name}－${r.label || '參考圖'}`).join('；') + '。');
   return parts.join('\n\n');
 }
-/* 影片提示詞（送 FUN 用）：圖片1＝首幀（保留的分鏡圖），圖片2 起＝角色、場景參考；分鏡自己的動作／台詞留空就用「影片動作」卡 */
+/* 影片提示詞（送 FUN 用）：圖片1＝首幀（保留的分鏡圖），圖片2 起＝角色、場景、道具參考；分鏡自己的動作／台詞留空就用「影片動作」卡 */
 function videoPrompt(p = proj, k = null) {
   if (!p) return '';
   const c = p.cards, m0 = c.motion || {};
   const m = {text: k?.motion?.trim() || m0.text, dialog: k?.dialog?.trim() ? k.dialog : m0.dialog};
   const refs = funRefs(p);
-  const ch = refs.map((r, i) => ({r, n: i + 2})).filter(x => roleOf(x.r) === 'char'), sc = refs.map((r, i) => ({r, n: i + 2})).filter(x => roleOf(x.r) === 'scene');
+  const ch = refs.map((r, i) => ({r, n: i + 2})).filter(x => roleOf(x.r) === 'char'), sc = refs.map((r, i) => ({r, n: i + 2})).filter(x => roleOf(x.r) === 'scene'), pr = refs.map((r, i) => ({r, n: i + 2})).filter(x => roleOf(x.r) === 'prop');
   const out = [];
   if (c.style?.on && c.style.text.trim()) out.push(c.style.text.trim());
-  out.push((k?.use === 'detail' ? '參考圖片1（細節參考圖，不必當第一個畫面）的場景、擺設、人物外貌、服裝與畫風，讓影片看起來屬於同一個畫面' : '延續圖片1（首幀）的場景、構圖與畫風，人物外貌、服裝和比例保持跟圖片1一致') + (ch.length ? `；人物外貌另參考${ch.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + (sc.length ? `；場景、擺設另參考${sc.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + '。');
+  out.push((k?.use === 'detail' ? '參考圖片1（細節參考圖，不必當第一個畫面）的場景、擺設、人物外貌、服裝與畫風，讓影片看起來屬於同一個畫面' : '延續圖片1（首幀）的場景、構圖與畫風，人物外貌、服裝和比例保持跟圖片1一致') + (ch.length ? `；人物外貌另參考${ch.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + (sc.length ? `；場景、擺設另參考${sc.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + (pr.length ? `；道具的樣子、顏色和大小參考${pr.map(x => `圖片${x.n}（${x.r.label || '道具圖'}）`).join('、')}` : '') + '。');
   if (c.lock?.on && c.lock.text.trim()) out.push('角色設定：' + c.lock.text.trim().replace(/\n+/g, ' '));
   if (m.text?.trim()) out.push(m.text.trim());
   const d = parseDialog(m.dialog);
@@ -337,13 +351,13 @@ function applyView() {
   $('world').style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`;
   $('zr').textContent = Math.round(view.z * 100) + '%';
 }
-const refBox = (role, sfx) => `<ul class="refs" id="refs-${role === 'scene' ? 's' : ''}${sfx}"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="up" data-role="${role}">從電腦上傳</button><button class="mini" data-act="lib" data-role="${role}">從素材庫加入</button><button class="mini" data-act="addid" data-role="${role}">貼上 ID 或網址</button></div>`;
+const refBox = (role, sfx) => `<ul class="refs" id="${ROLES[role].pre}${sfx}"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="up" data-role="${role}">從電腦上傳</button><button class="mini" data-act="lib" data-role="${role}">從素材庫加入</button><button class="mini" data-act="addid" data-role="${role}">貼上 ID 或網址</button></div>`;
 function cardHTML(c) {
   return `<div class="card${c.custom ? ' custom' : ''}" id="c-${c.k}" data-k="${c.k}">
     <h3 data-drag="${c.k}"><span id="ct-${c.k}">${esc(c.t)}</span>${c.to ? '' : `<button class="port" data-port="${c.k}" aria-label="連線開關：${c.t}" title="點一下斷開或重接"></button>`}</h3>
     <div class="body">
     ${c.custom ? customHead(c, 'c') : ''}<textarea id="t-${c.k}" data-k="${c.k}" aria-label="${esc(c.t)}"></textarea>
-    ${c.k === 'sheet' ? refBox('char', 'c') : c.k === 'scene' ? refBox('scene', 'c') : ''}
+    ${cardRole(c.k) ? refBox(cardRole(c.k), 'c') : ''}
     ${c.to ? motionExtras('c') : ''}
     </div></div>`;
 }
@@ -367,7 +381,7 @@ function buildCanvas() {
 function buildList() {
   $('list').innerHTML = CARDS.map(c => (c.k === 'prompt' ? '<div id="listx"></div>' : '') + `<section><h3>${c.t}${c.to ? '<span style="font-size:14px;color:var(--soft)">連到 VIDEO · FUN</span>' : `<label class="tg"><input type="checkbox" id="l-on-${c.k}" data-on="${c.k}">連到 GENERATE</label>`}</h3>
     <textarea id="l-${c.k}" data-k="${c.k}" rows="4" aria-label="${c.t}"></textarea>
-    ${c.k === 'sheet' ? refBox('char', 'l') : c.k === 'scene' ? refBox('scene', 'l') : ''}${c.to ? motionExtras('l') + `<div class="row" style="margin-top:10px"><button class="pri" data-act="fun">排入送 FUN</button></div>` : ''}</section>`).join('') +
+    ${cardRole(c.k) ? refBox(cardRole(c.k), 'l') : ''}${c.to ? motionExtras('l') + `<div class="row" style="margin-top:10px"><button class="pri" data-act="fun">排入送 FUN</button></div>` : ''}</section>`).join('') +
     `<div class="row" style="margin-top:4px"><button data-act="addcard">＋ 新增卡片</button></div><div id="listk"></div>`;
 }
 /* 自訂卡片：專案換了或卡片增減時才重畫，避免打字時被打斷 */
@@ -481,14 +495,14 @@ function genSummary() {
   $('gensum').textContent = `${proj.settings.engine === 'hf' ? 'Higgsfield' : 'GPT'} · ${n} 張卡連入 · ${proj.settings.count} 版 · ${proj.settings.ratio} · 參考圖 ${activeRefs().length} 張`;
 }
 function renderRefs() {
-  for (const role of ['char', 'scene']) {
+  for (const role of ROLE_KEYS) {
   const mine = (proj.refs || []).map((r, i) => ({r, i})).filter(x => roleOf(x.r) === role);
   const wait = mine.filter(x => !x.r.id).length;
   const html = mine.length ? mine.map(({r, i}) => `<li><input type="checkbox" data-refon="${i}" ${r.on !== false ? 'checked' : ''} aria-label="使用這張參考圖">
     ${r.asset ? `<img class="thumb" src="/_blob/${encodeURIComponent(r.asset)}" alt="">` : ''}
     <span><input type="text" data-reflabel="${i}" value="${esc(r.label)}" aria-label="參考圖名稱" style="width:100%;min-height:36px"><small style="color:var(--soft)">${r.id ? esc(r.id.slice(0, 8)) + '…' : '<b style="color:var(--bad)">待匯入 Higgsfield</b>'}${r.url && /^https:\/\//.test(r.url) ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">看圖</a>` : ''}</small></span>
-    <span class="rbtn"><button class="mini" data-refup="${i}" aria-label="從電腦換一張圖">換圖</button><button class="mini" data-refdel="${i}" aria-label="移除">移除</button></span></li>`).join('') + (wait ? `<li class="hint"><span>有 ${wait} 張剛上傳的圖還沒匯入 Higgsfield，生成和送 FUN 暫時不會用到。請跟 Claude 說「匯入參考圖」。</span></li>` : '') : `<li><span>${role === 'char' ? '還沒有參考圖。人物最容易走樣，建議至少放兩人的三視圖。' : '可以放場景照片或場景設定圖（例如臥室、公園），生成時會照它的樣子畫。'}</span></li>`;
-  const pre = role === 'scene' ? 'refs-s' : 'refs-';
+    <span class="rbtn"><button class="mini" data-refup="${i}" aria-label="從電腦換一張圖">換圖</button><button class="mini" data-refdel="${i}" aria-label="移除">移除</button></span></li>`).join('') + (wait ? `<li class="hint"><span>有 ${wait} 張剛上傳的圖還沒匯入 Higgsfield，生成和送 FUN 暫時不會用到。請跟 Claude 說「匯入參考圖」。</span></li>` : '') : `<li><span>${ROLES[role].empty}</span></li>`;
+  const pre = ROLES[role].pre;
   for (const id of [pre + 'c', pre + 'l']) { const u = $(id); if (u && !u.contains(document.activeElement)) u.innerHTML = html; }
   }
 }
@@ -622,7 +636,7 @@ document.addEventListener('click', e => {
 let upTarget = null;
 function pickUpload(role, idx = null) {
   if (!assets) { note('這個檢視不能上傳圖片（要用你自己的帳號打開網頁）。', true); return; }
-  upTarget = {role: role === 'scene' ? 'scene' : 'char', idx};
+  upTarget = {role: normRole(role), idx};
   const f = $('upf'); f.multiple = idx == null; f.value = ''; f.click();
 }
 $('upf').addEventListener('change', async e => {
@@ -1058,8 +1072,8 @@ document.addEventListener('click', async e => {
 /* 素材庫：電腦細節圖已上傳到 Higgsfield，名稱與縮圖存在 db 的 library */
 let libCache = null;
 async function openLibrary(role = 'char') {
-  role = role === 'scene' ? 'scene' : 'char';
-  const where = role === 'scene' ? '場景卡' : '角色三視圖卡';
+  role = normRole(role);
+  const where = ROLES[role].where;
   if (!db) { openHfLibrary(role); return; }
   openDlg(`<h2>從素材庫加入（${where}）</h2><p>讀取中…</p>`);
   try {
@@ -1067,7 +1081,7 @@ async function openLibrary(role = 'char') {
   } catch (e) { libCache = null; $('dlgin').innerHTML = `<h2>讀不到素材庫</h2><div class="warn">${esc(errMsg(e))}</div><div class="row"><button data-hf>改看 Higgsfield 圖庫</button><button data-close>關閉</button></div>`; $('dlgin').onclick = ev => { if (ev.target.closest('[data-hf]')) openHfLibrary(role); }; return; }
   if (!dlg.open) return;
   const folders = [...new Set(libCache.map(x => x.folder))];
-  let fsel = role === 'scene' && folders.includes('場景區') ? '場景區' : role === 'char' && folders.includes('人物區') ? '人物區' : '全部';
+  let fsel = folders.includes(ROLES[role].folder) ? ROLES[role].folder : '全部';
   $('dlgin').innerHTML = `<h2>從素材庫加入（${where}）</h2>
     <div class="row libtabs">${['全部', ...folders].map(f => `<button class="mini${f === fsel ? ' on' : ''}" data-lf="${esc(f)}">${esc(f)}</button>`).join('')}</div>
     <input type="search" id="lib-q" placeholder="搜尋名稱，例如 客廳、夜晚、小則" style="width:100%;margin:8px 0">
@@ -1096,8 +1110,8 @@ async function openLibrary(role = 'char') {
 }
 async function openHfLibrary(role = 'char') {
   if (!mcp) { note('連不到 Higgsfield，無法讀圖庫。', true); return; }
-  role = role === 'scene' ? 'scene' : 'char';
-  const where = role === 'scene' ? '場景卡' : '角色三視圖卡';
+  role = normRole(role);
+  const where = ROLES[role].where;
   openDlg(`<h2>從 Higgsfield 圖庫加入（${where}）</h2><p>讀取中…</p>`);
   try {
     const r = await mcp.callTool(HF, 'show_medias', {type: 'image', size: 60}, {cache: false});
@@ -1112,26 +1126,26 @@ async function openHfLibrary(role = 'char') {
     $('dlgin').innerHTML = `<h2>從 Higgsfield 圖庫加入（${where}）</h2><p style="font-size:14px;color:var(--soft)">網頁內不能直接顯示外部圖片，請按「看圖」確認是哪一張，再取名加入。</p>
       <ul class="lib">${list.map((m, i) => `<li><code>${esc(m.id.slice(0, 8))}… ${m.at ? esc(new Date(m.at * 1000).toLocaleDateString('zh-TW')) : ''}</code>
       ${/^https:\/\//.test(m.url) ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">看圖</a>` : ''}
-      <input type="text" id="lb-${i}" placeholder="${role === 'scene' ? '名稱，例如 小則臥室' : '名稱，例如 小玥三視圖'}" style="flex:1 1 160px">
+      <input type="text" id="lb-${i}" placeholder="${ROLES[role].ph}" style="flex:1 1 160px">
       <button class="mini" data-libadd="${i}">加入</button></li>`).join('') || '<li>圖庫是空的。</li>'}</ul>
       <div class="row"><button data-close>完成</button></div>`;
     $('dlgin').onclick = e => {
       const b = e.target.closest('[data-libadd]'); if (!b) return;
       const m = list[+b.dataset.libadd];
       if (proj.refs.some(r => r.id === m.id && roleOf(r) === role)) { b.textContent = '已在清單'; return; }
-      proj.refs.push({id: m.id, label: $('lb-' + b.dataset.libadd).value.trim() || (role === 'scene' ? '場景圖' : '參考圖'), on: true, url: m.url, role});
+      proj.refs.push({id: m.id, label: $('lb-' + b.dataset.libadd).value.trim() || ROLES[role].def, on: true, url: m.url, role});
       b.textContent = '已加入'; b.disabled = true; renderRefs(); genSummary(); touch();
     };
   } catch (e) { $('dlgin').innerHTML = `<h2>讀不到圖庫</h2><div class="warn">${esc(errMsg(e))}</div><button data-close>關閉</button>`; }
 }
 function openAddId(role = 'char') {
-  role = role === 'scene' ? 'scene' : 'char';
-  openDlg(`<h2>加入${role === 'scene' ? '場景' : '角色'}參考圖</h2><p style="font-size:14px">貼上 Higgsfield 的圖片 ID、生成工作 ID，或 https 開頭的圖片網址（網址會先匯入 Higgsfield）。</p>
-    <input type="text" id="ai-v" style="width:100%" placeholder="ID 或 https://…"><input type="text" id="ai-l" style="width:100%;margin-top:8px" placeholder="${role === 'scene' ? '名稱，例如 小則臥室' : '名稱，例如 小則三視圖'}">
+  role = normRole(role);
+  openDlg(`<h2>加入${ROLES[role].name}參考圖</h2><p style="font-size:14px">貼上 Higgsfield 的圖片 ID、生成工作 ID，或 https 開頭的圖片網址（網址會先匯入 Higgsfield）。</p>
+    <input type="text" id="ai-v" style="width:100%" placeholder="ID 或 https://…"><input type="text" id="ai-l" style="width:100%;margin-top:8px" placeholder="${ROLES[role].ph}">
     <div class="warn" id="ai-e" hidden></div>
     <div class="row" style="margin-top:12px"><button class="pri" id="ai-ok">加入</button><button data-close>取消</button></div>`);
   $('ai-ok').onclick = async () => {
-    const v = $('ai-v').value.trim(), label = $('ai-l').value.trim() || (role === 'scene' ? '場景圖' : '參考圖'), er = $('ai-e');
+    const v = $('ai-v').value.trim(), label = $('ai-l').value.trim() || ROLES[role].def, er = $('ai-e');
     let id = (v.match(/^[0-9a-f-]{36}$/i) || [])[0], url = '';
     if (!id && /^https:\/\//.test(v)) {
       if (!mcp) { er.hidden = false; er.textContent = '連不到 Higgsfield，無法匯入網址。'; return; }
