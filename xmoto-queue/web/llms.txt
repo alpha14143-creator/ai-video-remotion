@@ -5,7 +5,9 @@
 ## 頁面
 - 即時狀態（首頁）：https://xmotofy.com/
 - 洗車教學：https://xmotofy.com/guide.html
-- 關於我們：https://xmotofy.com/about.html
+- 關於我們（含店內實景照片）：https://xmotofy.com/about.html
+- 機車多久洗一次：https://xmotofy.com/wash-frequency.html
+- 下雨後要不要洗車：https://xmotofy.com/after-rain.html
 
 ## 價格
 - 簡單洗 50 元：柔水噴霧＋高壓風刀
