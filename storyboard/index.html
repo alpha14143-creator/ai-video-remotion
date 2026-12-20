@@ -78,6 +78,7 @@ background:radial-gradient(circle,var(--line) 1.2px,transparent 1.3px) 0 0/22px 
 .card.keep textarea{min-height:60px}
 .kthumb{width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block}
 .gthumb{width:96px;height:64px;object-fit:cover;border-radius:8px}
+.sndc{border-color:var(--night);border-width:2px}
 .resn{width:290px;border-color:var(--acc);border-width:2px}
 .resn h3{cursor:default}
 .resn ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -258,6 +259,7 @@ function useRefs(p = proj) {
 const GEN = {x:720, y:300};
 const VID = {x:720, y:660};
 const RES = {x:1010, y:20};   // 生成結果節點：GENERATE 右邊，顯示最新一批的圖
+const SND = {x:720, y:960};   // 聲音卡：VIDEO 下面，連到 VIDEO
 const CNY_PER_SEC = 0.26;   // FUN Seedance 2.0 Mini 約 ¥0.26／秒
 const FUN_MODEL = 'doubao-seedance-2-0-mini-260615';
 const LABEL = {style:'風格', sheet:'角色外觀（依附上的參考圖）', lock:'角色鎖定（每一鏡都必須一致）', scene:'場景', prop:'道具', shot:'鏡頭', prompt:'補充'};
@@ -337,7 +339,7 @@ function videoPrompt(p = proj, k = null) {
   out.push((k?.use === 'detail' ? '參考圖片1（細節參考圖，不必當第一個畫面）的場景、擺設、人物外貌、服裝與畫風，讓影片看起來屬於同一個畫面' : '延續圖片1（首幀）的場景、構圖與畫風，人物外貌、服裝和比例保持跟圖片1一致') + (ch.length ? `；人物外貌另參考${ch.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + (sc.length ? `；場景、擺設另參考${sc.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + (pr.length ? `；道具的樣子、顏色和大小參考${pr.map(x => `圖片${x.n}（${x.r.label || '道具圖'}）`).join('、')}` : '') + '。');
   if (c.lock?.on && c.lock.text.trim()) out.push('角色設定：' + c.lock.text.trim().replace(/\n+/g, ' '));
   if (m.text?.trim()) out.push(m.text.trim());
-  const sg = k ? sndGen(k).slice(0, 2) : [];
+  const sg = sndGen(k, p).slice(0, 2);
   if (sg.length) out.push('聲音參考：' + sg.map((x, i) => `音訊${i + 1}（${x.name}）${x.use === '對白' ? '是說話的聲音，照這個音色和語氣說台詞' : x.use === '音效' ? '是音效，在適合的時機出現' : '是背景音樂，音量放低墊在底下'}`).join('；') + '。');
   const d = parseDialog(m.dialog);
   out.push(d.length ? '台詞：' + d.map(x => `${x.說話人}說「${x.內容}」`).join('；') + '。口型對準說話的人，同一時間只有一人說話。' : '無台詞。');
@@ -345,7 +347,7 @@ function videoPrompt(p = proj, k = null) {
   return out.join('\n');
 }
 /* 送 FUN 的參考圖：要有 https 原圖網址、不是保留的分鏡圖本身，最多 8 張 */
-function funRefs(p, k = null) { const ks = new Set((p.keeps || []).map(k => k.job_id)); return useRefs(p).filter(r => /^https:\/\//.test(r.url || '') && !ks.has(r.id)).slice(0, 8 - Math.min(2, k ? sndGen(k).length : 0)); }
+function funRefs(p, k = null) { const ks = new Set((p.keeps || []).map(k => k.job_id)); return useRefs(p).filter(r => /^https:\/\//.test(r.url || '') && !ks.has(r.id)).slice(0, 8 - Math.min(2, sndGen(k, p).length)); }
 /* 保留的分鏡：每張都是一個節點，開著的才送 FUN */
 const KX = 1360;
 const keepKey = k => 'k_' + k.job_id;
@@ -372,9 +374,11 @@ function migrateKeeps(p) {
 const kSec = (k, p = proj) => k.seconds || p.cards.motion?.seconds || 5;
 /* 聲音：每個分鏡可以掛聲音。送生成的最多 2 個、合計 15 秒內，會跟圖一起送 FUN；只剪輯的留給剪輯用 */
 const SND_USE = ['對白', '音效', '配樂'];
-const sndGen = k => (k.sounds || []).filter(x => x.gen);
-function sndProblem(k) {
-  const g = sndGen(k), sec = g.reduce((a, x) => a + (x.dur || 0), 0);
+const sndHolder = key => key === 'P' ? proj : keepOf(key);     // P＝「聲音」卡（整個專案）；其他＝某一鏡
+const effSnd = (k, p = proj) => (k?.sounds?.length ? k.sounds : (p?.sounds || []));   // 這一鏡沒加聲音就用「聲音」卡的
+const sndGen = (k, p = proj) => effSnd(k, p).filter(x => x.gen);
+function sndProblem(k, p = proj) {
+  const g = sndGen(k, p), sec = g.reduce((a, x) => a + (x.dur || 0), 0);
   if (g.length > 2) return `送生成的聲音最多 2 個，現在 ${g.length} 個（其他改成只剪輯）`;
   if (sec > 15) return `送生成的聲音合計 ${sec.toFixed(1)} 秒，超過 15 秒（長的改成只剪輯）`;
   return '';
@@ -382,8 +386,9 @@ function sndProblem(k) {
 const fmtSec = d => d ? (d >= 60 ? `${Math.floor(d / 60)}分${Math.round(d % 60)}秒` : `${d.toFixed(1)}秒`) : '';
 function soundsHTML(k, key) {
   const ss = k.sounds || [];
-  if (!ss.length) return '<small style="color:var(--soft)">沒有聲音（影片會照台詞自己配音）。</small>';
-  const pb = sndProblem(k);
+  if (!ss.length) return key === 'P' ? '<small style="color:var(--soft)">還沒有聲音。按「＋ 加聲音」從聲音素材庫選（角色聲音、音效、背景音樂）。這裡的聲音會用在每一鏡；某一鏡自己加了聲音，就用那一鏡的。</small>'
+    : (proj.sounds || []).length ? `<small style="color:var(--soft)">沒有自己的聲音，用「聲音」卡的 ${proj.sounds.length} 個。</small>` : '<small style="color:var(--soft)">沒有聲音（影片會照台詞自己配音）。</small>';
+  const pb = key === 'P' ? sndProblem({sounds: ss}) : sndProblem(k);
   return '<ul class="snd">' + ss.map((x, i) => `<li><div class="row" style="margin:0"><button class="mini" data-splay="${esc(x.asset || '')}" title="試聽"${x.asset ? '' : ' disabled'}>▶</button><b style="flex:1">${esc(x.name)}</b><small style="color:var(--soft)">${fmtSec(x.dur)}</small></div>
     <div class="row"><select data-sf="${key}|${i}|use" aria-label="用途">${SND_USE.map(u => `<option${u === x.use ? ' selected' : ''}>${u}</option>`).join('')}</select>
     <label class="tg" title="${x.dur > 15 ? '超過 15 秒，不能送生成' : '勾＝跟圖一起送 FUN；不勾＝只給剪輯用'}"><input type="checkbox" data-sf="${key}|${i}|gen"${x.gen ? ' checked' : ''}${x.dur > 15 ? ' disabled' : ''}>送生成</label>
@@ -402,7 +407,7 @@ function playSnd(asset, btn) {
   a.play().catch(() => { stop(); note('這個檢視不能播放聲音。', true); });
 }
 async function openSoundLib(key) {
-  const k = keepOf(key); if (!k) return;
+  const k = sndHolder(key); if (!k) return;
   if (!db) { note('沒有登入 claude.ai，讀不到聲音素材庫。', true); return; }
   openDlg('<h2>加聲音</h2><p>讀取中…</p>');
   try { if (!libAll) { const s = await db.collection('library').get(); libAll = s.docs.map(d => d.data()).filter(x => x.id); libCache = libAll.filter(x => x.kind !== 'audio'); } }
@@ -411,7 +416,7 @@ async function openSoundLib(key) {
   const list = libAll.filter(x => x.kind === 'audio').sort((a, b) => (a.folder + a.name).localeCompare(b.folder + b.name, 'zh-Hant'));
   const folders = [...new Set(list.map(x => x.folder))];
   let fsel = folders.includes('聲音檔') ? '聲音檔' : '全部';
-  $('dlgin').innerHTML = `<h2>加聲音（${esc(k.name || '分鏡')}）</h2>
+  $('dlgin').innerHTML = `<h2>加聲音（${key === 'P' ? '聲音卡，每一鏡都用' : esc(k.name || '分鏡')}）</h2>
     <p style="font-size:14px">▶ 試聽，按「加入」掛到這個分鏡。聲音檔（角色說話）預設當「對白」、音效當「音效」，都會送生成；背景音樂預設「只剪輯」（超過 15 秒不能送生成；試聽只放前 40 秒）。</p>
     <div class="row libtabs">${['全部', ...folders].map(f => `<button class="mini${f === fsel ? ' on' : ''}" data-lf="${esc(f)}">${esc(f)}</button>`).join('')}</div>
     <input type="search" id="lib-q" placeholder="搜尋名稱，例如 小玥、晚安、魔法" style="width:100%;margin:8px 0">
@@ -471,6 +476,7 @@ function buildCanvas() {
   w.insertAdjacentHTML('beforeend', CARDS.map(cardHTML).join('') +
     `<div class="gen" id="gennode" style="left:${GEN.x}px;top:${GEN.y}px"><b>GENERATE</b><p id="gensum"></p><button id="go2">送出生成</button></div>
     <div class="card resn" id="resnode" style="left:${RES.x}px;top:${RES.y}px"><h3>生成結果</h3><div class="body" id="resbody"></div></div>
+    <div class="card sndc" id="sndnode" style="left:${SND.x}px;top:${SND.y}px"><h3 style="cursor:default">聲音<button class="mini" data-sadd="P">＋ 加聲音</button></h3><div class="body"><div data-ksnd="P"></div></div></div>
     <div class="gen vid" id="vidnode" style="left:${VID.x}px;top:${VID.y}px"><b>VIDEO · FUN</b><p id="vidsum"></p><button id="lk2" style="margin-bottom:8px">＋ 從素材庫加入分鏡</button><button id="fun2">排入送 FUN</button></div>`);
   $('lk2').addEventListener('click', openLibKeep);
   $('go2').addEventListener('click', startGenerate);
@@ -481,7 +487,8 @@ function buildList() {
   $('list').innerHTML = CARDS.map(c => (c.k === 'prompt' ? '<div id="listx"></div>' : '') + `<section><h3>${c.t}${c.to ? '<span style="font-size:14px;color:var(--soft)">連到 VIDEO · FUN</span>' : `<label class="tg"><input type="checkbox" id="l-on-${c.k}" data-on="${c.k}">連到 GENERATE</label>`}</h3>
     <textarea id="l-${c.k}" data-k="${c.k}" rows="4" aria-label="${c.t}"></textarea>
     ${cardRole(c.k) ? refBox(cardRole(c.k), 'l') : ''}${c.to ? motionExtras('l') + `<div class="row" style="margin-top:10px"><button class="pri" data-act="fun">排入送 FUN</button></div>` : ''}</section>`).join('') +
-    `<div class="row" style="margin-top:4px"><button data-act="addcard">＋ 新增卡片</button></div><div id="listr"></div><div id="listk"></div><div class="row" style="margin-top:8px"><button data-act="libkeep">＋ 從素材庫加入分鏡</button></div>`;
+    `<div class="row" style="margin-top:4px"><button data-act="addcard">＋ 新增卡片</button></div><div id="listr"></div><div id="listk"></div><div class="row" style="margin-top:8px"><button data-act="libkeep">＋ 從素材庫加入分鏡</button></div>
+    <section><h3>聲音<button class="mini" data-sadd="P">＋ 加聲音</button></h3><div data-ksnd="P"></div></section>`;
 }
 /* 自訂卡片：專案換了或卡片增減時才重畫，避免打字時被打斷 */
 let customSig = '';
@@ -528,6 +535,8 @@ function renderKeeps() {
     const sh = soundsHTML(k, key);
     document.querySelectorAll(`[data-ksnd="${CSS.escape(key)}"]`).forEach(e => { if (e.dataset.sig !== sh) { e.innerHTML = sh; e.dataset.sig = sh; } });
   }
+  const ph = soundsHTML(proj, 'P');
+  document.querySelectorAll('[data-ksnd="P"]').forEach(e => { if (e.dataset.sig !== ph) { e.innerHTML = ph; e.dataset.sig = ph; } });
 }
 function placeCards() {
   renderCustom(); renderKeeps();
@@ -561,7 +570,9 @@ function drawWires() {
     }).join('');
     const r = $('resnode'), rx = RES.x, ry = RES.y + 22, m2 = (GEN.x + g.offsetWidth + rx) / 2, gy3 = GEN.y + 40;
     const pr = r ? `<path class="on" d="M${GEN.x + g.offsetWidth},${gy3} C${m2},${gy3} ${m2},${ry} ${rx},${ry}"><title>GENERATE → 生成結果</title></path>` : '';
-    return pr + `<path class="flow" d="${b}"><title>影片動作 → VIDEO</title></path>` + ks;
+    const sn = $('sndnode'), sx = SND.x + (sn?.offsetWidth || 280) / 2, sy = SND.y, vbx = VID.x + v.offsetWidth / 2, vby = VID.y + v.offsetHeight;
+    const ps = sn ? `<path class="flow" d="M${sx},${sy} C${sx},${sy - 40} ${vbx},${vby + 40} ${vbx},${vby}"><title>聲音 → VIDEO</title></path>` : '';
+    return pr + ps + `<path class="flow" d="${b}"><title>影片動作 → VIDEO</title></path>` + ks;
   })();
 }
 function fillFields() {
@@ -680,7 +691,7 @@ function zoomAt(z, mx, my) {
 function fitView() {
   const cv = $('canvas'), w = cv.clientWidth, h = cv.clientHeight;
   const W = proj?.keeps?.length ? Math.max(1360, ...proj.keeps.map(k => (k.x ?? KX) + 320)) : 1360;
-  const H = proj?.keeps?.length ? Math.max(1000, ...proj.keeps.map(k => (k.y ?? 30) + 420)) : 1000;
+  const H = proj?.keeps?.length ? Math.max(1250, ...proj.keeps.map(k => (k.y ?? 30) + 420)) : 1250;
   const z = Math.max(ZMIN, Math.min(1, w / W, h / H));
   view = {z, x: Math.max(8, (w - (W - 20) * z) / 2), y: 60}; applyView();
 }
@@ -1175,12 +1186,12 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-sadd],[data-sdel],[data-splay]'); if (!t || !proj) return;
   if (t.dataset.splay != null) { if (t.dataset.splay) playSnd(t.dataset.splay, t); return; }
   if (t.dataset.sadd) { openSoundLib(t.dataset.sadd); return; }
-  const [key, i] = t.dataset.sdel.split('|'), k = keepOf(key); if (!k) return;
+  const [key, i] = t.dataset.sdel.split('|'), k = sndHolder(key); if (!k) return;
   k.sounds.splice(+i, 1); renderKeeps(); drawWires(); touch(); vidSummary();
 });
 document.addEventListener('change', e => {
   const t = e.target; if (!t.dataset?.sf || !proj) return;
-  const [key, i, fld] = t.dataset.sf.split('|'), x = keepOf(key)?.sounds?.[+i]; if (!x) return;
+  const [key, i, fld] = t.dataset.sf.split('|'), x = sndHolder(key)?.sounds?.[+i]; if (!x) return;
   if (fld === 'gen') x.gen = t.checked; else { x.use = t.value; }
   renderKeeps(); touch(); vidSummary();
 });
@@ -1323,7 +1334,7 @@ async function openCase(pre) {
     <label for="cs-t">送件名稱（會成為收件匣資料夾名稱）</label><input type="text" id="cs-t" style="width:100%" value="${esc((list.find(x => x.id === pre)?.data || proj).name.split('｜')[0])}">
     <p style="font-size:14px;margin:10px 0 0">勾選要一起送的分鏡（依順序排成 S01、S02…）。分鏡要先在「生成結果」按「保留成分鏡」或「從素材庫加入分鏡」；節點開關打開的會預先勾好。</p>
     <ul class="pick">${items.map((it, n) => `<li><input type="checkbox" data-cs="${n}" ${it.pre ? 'checked' : ''} ${it.ok ? '' : 'disabled'} aria-label="${esc(it.label)}">
-      <span style="flex:1">${esc(it.label)}<br><small style="color:var(--soft)">${it.ok ? `${it.sec} 秒 · ${esc(it.d.settings.ratio)}${(it.k.sounds || []).length ? ` · 聲音 ${it.k.sounds.length} 個（送生成 ${sndGen(it.k).length}）` : ''}` : '還沒有原圖網址，不能送'}</small></span></li>`).join('') || '<li>還沒有保留的分鏡。</li>'}</ul>
+      <span style="flex:1">${esc(it.label)}<br><small style="color:var(--soft)">${it.ok ? `${it.sec} 秒 · ${esc(it.d.settings.ratio)}${effSnd(it.k, it.d).length ? ` · 聲音 ${effSnd(it.k, it.d).length} 個（送生成 ${sndGen(it.k, it.d).length}）` : ''}` : '還沒有原圖網址，不能送'}</small></span></li>`).join('') || '<li>還沒有保留的分鏡。</li>'}</ul>
     <div id="cs-sum" class="bal"></div><div class="warn" id="cs-e" hidden></div>
     <p style="font-size:14px;color:var(--soft)">排入只是把資料交給 Claude 轉送，不會扣錢。真正送 FUN 要等你在 App（或跟 Dot 說）同意。</p>
     <div class="row"><button class="pri" id="cs-ok">排入（不花錢）</button><button data-close>取消</button></div>`);
@@ -1332,8 +1343,8 @@ async function openCase(pre) {
     const ss = sel(), sec = ss.reduce((a, it) => a + it.sec, 0), rs = new Set(ss.map(it => it.d.settings.ratio));
     $('cs-sum').textContent = ss.length ? `${ss.length} 鏡 · 共 ${sec} 秒 · 約 ¥${(sec * CNY_PER_SEC).toFixed(2)}（NT$${Math.round(sec * CNY_PER_SEC * 4.5)}）· 每鏡送一次、不含重試` : '還沒勾選鏡頭';
     const e = $('cs-e'); e.hidden = rs.size <= 1; e.textContent = '勾選的鏡頭比例不一樣（' + [...rs].join('、') + '），同一個送件只能用一種比例。';
-    const bad = ss.filter(it => sndProblem(it.k));
-    if (bad.length && rs.size <= 1) { e.hidden = false; e.textContent = bad.map(it => `${it.label}：${sndProblem(it.k)}`).join('；'); }
+    const bad = ss.filter(it => sndProblem(it.k, it.d));
+    if (bad.length && rs.size <= 1) { e.hidden = false; e.textContent = bad.map(it => `${it.label}：${sndProblem(it.k, it.d)}`).join('；'); }
     $('cs-ok').disabled = !ss.length || rs.size > 1 || bad.length > 0;
   };
   $('dlgin').addEventListener('change', sum); sum();
@@ -1344,7 +1355,7 @@ async function openCase(pre) {
       return {no: 'S' + String(i + 1).padStart(2, '0'), pid: it.pid, name: it.label, seconds: it.sec, motion: k.motion?.trim() || m.text || '',
         dialog: parseDialog(k.dialog?.trim() ? k.dialog : m.dialog), prompt: videoPrompt(d, k), frame: {job_id: k.job_id, url: k.url, batch: k.batch, use: k.use === 'detail' ? '細節' : '首幀'},
         refs: funRefs(d, k).map(r => ({id: r.id, label: r.label || '參考圖', url: r.url, role: roleOf(r)})),
-        sounds: (k.sounds || []).map(x => ({id: x.id, label: x.name, url: x.url || '', pc: x.pc || '', use: x.use, gen: !!x.gen && x.dur <= 15, dur: x.dur || 0}))}; });
+        sounds: effSnd(k, d).map(x => ({id: x.id, label: x.name, url: x.url || '', pc: x.pc || '', use: x.use, gen: !!x.gen && x.dur <= 15, dur: x.dur || 0}))}; });
     const sec = shots.reduce((a, x) => a + x.seconds, 0);
     const body = {title, ratio: ss[0].d.settings.ratio, model: FUN_MODEL, created: Date.now(), status: '待轉送', note: '等 Claude 轉進電腦收件匣',
       shots, est: {seconds: sec, cny: +(sec * CNY_PER_SEC).toFixed(2)}};
