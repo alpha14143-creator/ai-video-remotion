@@ -78,6 +78,17 @@ background:radial-gradient(circle,var(--line) 1.2px,transparent 1.3px) 0 0/22px 
 .card.keep textarea{min-height:60px}
 .kthumb{width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block}
 .gthumb{width:96px;height:64px;object-fit:cover;border-radius:8px}
+.resn{width:290px;border-color:var(--acc);border-width:2px}
+.resn h3{cursor:default}
+.resn ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.resn ul.two{grid-template-columns:1fr 1fr}
+.resn ul.two img{max-height:110px}
+.resn li{background:var(--bg);border-radius:12px;padding:8px}
+.resn img{width:100%;max-height:170px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in}
+.resn .rph{height:90px;display:grid;place-items:center;border-radius:10px;border:1.5px dashed var(--line);color:var(--soft);font-size:14px;text-align:center;padding:6px}
+.resn .row{margin-top:6px;gap:6px;flex-wrap:wrap}
+.resn small{color:var(--soft);display:block;margin-top:6px}
+#listr .resn{position:static;width:auto}
 [hidden]{display:none!important}
 section.keep{border-left:4px solid var(--acc)}
 .zoom button{min-width:44px;padding:0}
@@ -181,7 +192,7 @@ dialog h2{margin:0 0 10px;font-size:22px}
     </div>
     <details class="pv"><summary>查看這次會送出的提示詞</summary><pre id="pv"></pre></details>
     <h2 style="margin-top:22px">送 FUN 做影片</h2>
-    <p class="bal">在「生成紀錄」把要的圖按「保留成分鏡」，每張會變成一個分鏡節點（可各自寫動作、秒數、台詞，開關決定送不送），再排成一個送件。排入不花錢；Claude 轉進電腦收件匣後，App 會出現「待送FUN」，你同意才會送 FUN（Seedance 2.0 Mini，約 ¥0.26／秒）。</p>
+    <p class="bal">在「生成結果」節點（或生成紀錄）把要的圖按「保留成分鏡」，每張會變成一個分鏡節點（可各自寫動作、秒數、台詞，開關決定送不送），再排成一個送件。排入不花錢；Claude 轉進電腦收件匣後，App 會出現「待送FUN」，你同意才會送 FUN（Seedance 2.0 Mini，約 ¥0.26／秒）。</p>
     <details class="pv"><summary>影片提示詞（第一個開著的分鏡）</summary><pre id="vpv"></pre></details>
     <div class="row"><button class="pri" id="fun">排入送 FUN</button></div>
     <div id="cases"></div>
@@ -239,6 +250,7 @@ function useRefs(p = proj) {
 }
 const GEN = {x:720, y:300};
 const VID = {x:720, y:660};
+const RES = {x:1010, y:20};   // 生成結果節點：GENERATE 右邊，顯示最新一批的圖
 const CNY_PER_SEC = 0.26;   // FUN Seedance 2.0 Mini 約 ¥0.26／秒
 const FUN_MODEL = 'doubao-seedance-2-0-mini-260615';
 const LABEL = {style:'風格', sheet:'角色外觀（依附上的參考圖）', lock:'角色鎖定（每一鏡都必須一致）', scene:'場景', prop:'道具', shot:'鏡頭', prompt:'補充'};
@@ -373,6 +385,7 @@ function buildCanvas() {
   const w = $('world');
   w.insertAdjacentHTML('beforeend', CARDS.map(cardHTML).join('') +
     `<div class="gen" id="gennode" style="left:${GEN.x}px;top:${GEN.y}px"><b>GENERATE</b><p id="gensum"></p><button id="go2">送出生成</button></div>
+    <div class="card resn" id="resnode" style="left:${RES.x}px;top:${RES.y}px"><h3>生成結果</h3><div class="body" id="resbody"></div></div>
     <div class="gen vid" id="vidnode" style="left:${VID.x}px;top:${VID.y}px"><b>VIDEO · FUN</b><p id="vidsum"></p><button id="fun2">排入送 FUN</button></div>`);
   $('go2').addEventListener('click', startGenerate);
   $('addc').addEventListener('click', openAddCard);
@@ -382,7 +395,7 @@ function buildList() {
   $('list').innerHTML = CARDS.map(c => (c.k === 'prompt' ? '<div id="listx"></div>' : '') + `<section><h3>${c.t}${c.to ? '<span style="font-size:14px;color:var(--soft)">連到 VIDEO · FUN</span>' : `<label class="tg"><input type="checkbox" id="l-on-${c.k}" data-on="${c.k}">連到 GENERATE</label>`}</h3>
     <textarea id="l-${c.k}" data-k="${c.k}" rows="4" aria-label="${c.t}"></textarea>
     ${cardRole(c.k) ? refBox(cardRole(c.k), 'l') : ''}${c.to ? motionExtras('l') + `<div class="row" style="margin-top:10px"><button class="pri" data-act="fun">排入送 FUN</button></div>` : ''}</section>`).join('') +
-    `<div class="row" style="margin-top:4px"><button data-act="addcard">＋ 新增卡片</button></div><div id="listk"></div>`;
+    `<div class="row" style="margin-top:4px"><button data-act="addcard">＋ 新增卡片</button></div><div id="listr"></div><div id="listk"></div>`;
 }
 /* 自訂卡片：專案換了或卡片增減時才重畫，避免打字時被打斷 */
 let customSig = '';
@@ -450,14 +463,16 @@ function drawWires() {
     const b = `M${m.x},${m.y + 22} C${mm},${m.y + 22} ${mm},${y2} ${x2},${y2}`;
     const ks = (proj.keeps || []).map(k => {
       const el = $('c-' + keepKey(k)); if (!el) return '';
-      const kx = k.x ?? KX, ky = (k.y ?? 30) + 22, gx2 = GEN.x + g.offsetWidth, gy2 = GEN.y + 40, m1 = (gx2 + kx) / 2;
+      const kx = k.x ?? KX, ky = (k.y ?? 30) + 22, rn = $('resnode'), gx2 = rn ? RES.x + rn.offsetWidth : GEN.x + g.offsetWidth, gy2 = rn ? RES.y + 22 : GEN.y + 40, m1 = (gx2 + kx) / 2;
       const p1 = `M${gx2},${gy2} C${m1},${gy2} ${m1},${ky} ${kx},${ky}`;
       const kx2 = kx + el.offsetWidth / 2, ky2 = (k.y ?? 30) + el.offsetHeight, vx = VID.x + v.offsetWidth / 2, vy = VID.y;
       const p2 = `M${kx2},${ky2} C${kx2},${ky2 + 120} ${vx},${vy - 120} ${vx},${vy}`;
       const on = k.on !== false;
       return `<path class="flow" d="${p1}" style="opacity:.45"><title>生成結果 → ${esc(k.name || '分鏡')}</title></path><path class="${on ? 'on' : 'off'}" d="${p2}"/><path data-kwire="${keepKey(k)}" class="hit" d="${p2}"><title>${esc(k.name || '分鏡')}：點一下${on ? '不送' : '送'} FUN</title></path>`;
     }).join('');
-    return `<path class="flow" d="${b}"><title>影片動作 → VIDEO</title></path>` + ks;
+    const r = $('resnode'), rx = RES.x, ry = RES.y + 22, m2 = (GEN.x + g.offsetWidth + rx) / 2, gy3 = GEN.y + 40;
+    const pr = r ? `<path class="on" d="M${GEN.x + g.offsetWidth},${gy3} C${m2},${gy3} ${m2},${ry} ${rx},${ry}"><title>GENERATE → 生成結果</title></path>` : '';
+    return pr + `<path class="flow" d="${b}"><title>影片動作 → VIDEO</title></path>` + ks;
   })();
 }
 function fillFields() {
@@ -985,6 +1000,7 @@ function subscribeBatches() {
   for (const [, v] of batchEls) v.handle?.remove?.();
   batchEls.clear(); $('batches').innerHTML = '';
   batches = [];
+  renderResult();
   if (!db) return;
   const id = pid;
   unBatches = db.collection('projects/' + id + '/batches').orderBy('at', 'desc').limit(50).onSnapshot(s => {
@@ -995,7 +1011,32 @@ function subscribeBatches() {
   }, e => note('讀不到生成紀錄：' + errMsg(e), true));
 }
 const STATUS = {gpt_queued: '排隊中（等 Claude 在電腦上畫）', gpt_running: '電腦正在畫…', completed: '完成', failed: '失敗', nsfw: '被判定不適當', ip_detected: '疑似版權問題', queued: '排隊中', pending: '排隊中', in_progress: '生成中', processing: '生成中', canceled: '已取消', cancelled: '已取消'};
+function renderResult() {
+  if (!proj) return;
+  const b = batches[0];
+  let h;
+  if (!b) h = '<p class="empty">還沒有生成過。按 GENERATE 的「送出生成」，畫好的圖會出現在這裡。</p>';
+  else {
+    const d = b.data, gpt = d.engine === 'gpt', kept = new Set((proj.keeps || []).map(k => k.job_id)), jobs = d.jobs || [];
+    const t = new Date(d.at);
+    const stOf = j => STATUS[gpt && ['queued', 'running'].includes(j.status) ? 'gpt_' + j.status : j.status] || j.status || '排隊中';
+    h = `<small style="margin:0 0 8px">第 ${batches.length} 批 · ${t.toLocaleDateString('zh-TW')} ${t.toLocaleTimeString('zh-TW', {hour: '2-digit', minute: '2-digit'})} · ${gpt ? 'GPT' : 'Higgsfield'}</small>`;
+    if (d.error) h += `<p class="warn">沒有生成：${esc(d.error)}</p>`;
+    h += `<ul${jobs.length > 1 ? ' class="two"' : ''}>` + jobs.map(j => {
+      const ok = j.status === 'completed' && j.job_id, u = j.url && /^https:\/\//.test(j.url) ? j.url : '';
+      const pic = j.asset ? `<img src="/_blob/${encodeURIComponent(j.asset)}" alt="第 ${j.index + 1} 版" data-big="${esc(j.asset)}" title="點一下放大">`
+        : `<div class="rph">${ok ? '已畫好，這裡沒有縮圖<br>請按「開啟原圖」看' : esc(stOf(j))}${j.error ? '<br>' + esc(j.error) : ''}</div>`;
+      return `<li>${pic}<div class="row"><b style="font-size:14px">第 ${j.index + 1} 版</b>${ok ? `<button class="mini${kept.has(j.job_id) ? ' pri' : ''}" data-choose="${esc(b.id)}|${esc(j.job_id)}|${j.index}">${kept.has(j.job_id) ? '✓ 已保留' : '保留成分鏡'}</button>` : ''}${u ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="font-size:14px">開啟原圖</a>` : ''}</div></li>`;
+    }).join('') + '</ul>';
+    if (gpt && jobs.some(j => ['queued', 'running'].includes(j.status))) h += '<small>GPT 產圖要請 Claude 在電腦上畫：跟 Claude 說「跑 GPT 產圖」。畫好會自動出現在這裡。</small>';
+    if (jobs.some(j => j.status === 'completed')) h += '<small>按「保留成分鏡」，這張圖會變成右邊的分鏡節點，可以接到 VIDEO 送 FUN。</small>';
+    if (batches.length > 1) h += `<small>較早的 ${batches.length - 1} 批在「生成紀錄」。</small>`;
+  }
+  const rb = $('resbody'); if (rb) rb.innerHTML = h;
+  const lr = $('listr'); if (lr) lr.innerHTML = `<h2 style="margin:6px 0 0">生成結果</h2><section class="resn">${h}</section>`;
+}
 function renderBatches() {
+  renderResult(); if (proj && $('resnode')) drawWires();
   const box = $('batches');
   const ids = new Set(batches.map(b => b.id));
   for (const [id, v] of batchEls) if (!ids.has(id)) { v.handle?.remove?.(); v.el.remove(); batchEls.delete(id); }
@@ -1040,6 +1081,10 @@ function renderBatches() {
     }
   });
 }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-big]'); if (!t) return;
+  openDlg(`<h2>生成結果</h2><img src="/_blob/${encodeURIComponent(t.dataset.big)}" alt="放大" style="width:100%;border-radius:12px;display:block"><div class="row" style="margin-top:10px"><button data-close>關閉</button></div>`);
+});
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-choose],[data-asref],[data-restore]');
   if (!t || !db) return;
