@@ -17,3 +17,9 @@
 6. 縮圖：在雲端 curl 下載 cloudfront 網址 → `upload_asset` 到 artifact，拿 asset id。
 7. 寫回批次：jobs[i] = `{index, job_id: media_id, status: 'completed', url: cloudfront 網址, asset: asset id}`；
    失敗的寫 `status: 'failed', error`；全部處理完 `state: 'done'`。
+
+## 2026-12-20 第一次實測（第一鏡，1 張）
+- codex 產圖 158 秒，帶 2 張三視圖參考，輸出 1672×941 PNG，畫風、服裝、身高比例都對。
+- 上傳：Python urllib 在電腦上 PUT 被拒 403，改用 curl.exe 後 200（程式已改用 curl）。
+- 中文路徑檔名：curl 可直接讀；PowerShell 輸出中文會亂碼，結果以 結果.json 為準。
+- 縮圖：雲端 curl cloudfront → 縮成 640 寬 JPG → upload_asset。

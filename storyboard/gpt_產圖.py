@@ -100,10 +100,13 @@ def 上傳(上傳檔: Path) -> int:
     for x in u["上傳"]:
         p = Path(x["檔"])
         try:
-            req = urllib.request.Request(x["url"], data=p.read_bytes(), method="PUT",
-                                         headers={"Content-Type": x.get("type", "image/png"), "If-None-Match": "*"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                out[str(p)] = r.status
+            # 用 curl（Windows 內建 curl.exe）：2026-12-20 實測 Python urllib 在老闆電腦上會被拒（403），curl 正常
+            r = subprocess.run(["curl.exe" if sys.platform == "win32" else "curl", "-s", "-o", "NUL" if sys.platform == "win32" else "/dev/null",
+                                "-w", "%{http_code}", "-X", "PUT", "-H", f"Content-Type: {x.get('type', 'image/png')}",
+                                "-H", "If-None-Match: *", "--data-binary", f"@{p}", x["url"]],
+                               capture_output=True, text=True, timeout=300)
+            碼 = r.stdout.strip()[-3:]
+            out[str(p)] = int(碼) if 碼.isdigit() and 碼 == "200" else f"失敗：HTTP {碼 or '無回應'} {r.stderr.strip()[:150]}"
         except Exception as e:
             out[str(p)] = f"失敗：{str(e)[:200]}"
         print(p.name, out[str(p)])
