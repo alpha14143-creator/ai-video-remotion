@@ -343,6 +343,18 @@ const keepKey = k => 'k_' + k.job_id;
 const keepOf = (key, p = proj) => (p?.keeps || []).find(k => keepKey(k) === key);
 const keepURL = k => /^https:\/\//.test(k?.url || '') ? k.url : '';
 const sendable = p => (p.keeps || []).filter(k => k.on !== false && keepURL(k));
+/* 新增一個分鏡節點，排在現有分鏡下面 */
+function addKeep(k) {
+  const n = proj.keeps.length, ys = proj.keeps.map(q => (q.y ?? 30) + ($('c-' + keepKey(q))?.offsetHeight || 380) + 30);
+  proj.keeps.push({on: true, motion: '', seconds: null, dialog: '', x: KX, y: n ? Math.max(...ys) : 30, at: Date.now(), ...k});
+}
+/* 素材庫的圖直接變成分鏡節點（不生成），預設當細節參考 */
+function openLibKeep() {
+  openLibrary('scene', {title: '從素材庫加入分鏡', all: true,
+    info: '選一張圖直接變成分鏡節點，不用先生成。預設「當細節參考」（影片只參考它的樣子，不當第一個畫面），可以在節點上改成「當首幀」。',
+    has: x => proj.keeps.some(k => k.job_id === x.id),
+    pick: x => { addKeep({job_id: x.id, url: x.url || '', asset: x.asset || '', batch: '', src: '素材庫：' + x.name, name: x.name, use: 'detail'}); placeCards(); renderBatches(); touch(); vidSummary(); note(`已加入分鏡「${x.name}」，節點畫面右邊多了一個分鏡節點。`); }});
+}
 function migrateKeeps(p) {
   if (p.keeps) return;
   p.keeps = p.frame?.job_id ? [{job_id: p.frame.job_id, url: p.frame.url || '', batch: p.frame.batch || '', name: '分鏡 1', on: true, motion: '', seconds: null, dialog: '', x: KX, y: 30, at: p.frame.at || Date.now()}] : [];
@@ -386,7 +398,8 @@ function buildCanvas() {
   w.insertAdjacentHTML('beforeend', CARDS.map(cardHTML).join('') +
     `<div class="gen" id="gennode" style="left:${GEN.x}px;top:${GEN.y}px"><b>GENERATE</b><p id="gensum"></p><button id="go2">送出生成</button></div>
     <div class="card resn" id="resnode" style="left:${RES.x}px;top:${RES.y}px"><h3>生成結果</h3><div class="body" id="resbody"></div></div>
-    <div class="gen vid" id="vidnode" style="left:${VID.x}px;top:${VID.y}px"><b>VIDEO · FUN</b><p id="vidsum"></p><button id="fun2">排入送 FUN</button></div>`);
+    <div class="gen vid" id="vidnode" style="left:${VID.x}px;top:${VID.y}px"><b>VIDEO · FUN</b><p id="vidsum"></p><button id="lk2" style="margin-bottom:8px">＋ 從素材庫加入分鏡</button><button id="fun2">排入送 FUN</button></div>`);
+  $('lk2').addEventListener('click', openLibKeep);
   $('go2').addEventListener('click', startGenerate);
   $('addc').addEventListener('click', openAddCard);
   $('fun2').addEventListener('click', () => openCase(pid));
@@ -395,7 +408,7 @@ function buildList() {
   $('list').innerHTML = CARDS.map(c => (c.k === 'prompt' ? '<div id="listx"></div>' : '') + `<section><h3>${c.t}${c.to ? '<span style="font-size:14px;color:var(--soft)">連到 VIDEO · FUN</span>' : `<label class="tg"><input type="checkbox" id="l-on-${c.k}" data-on="${c.k}">連到 GENERATE</label>`}</h3>
     <textarea id="l-${c.k}" data-k="${c.k}" rows="4" aria-label="${c.t}"></textarea>
     ${cardRole(c.k) ? refBox(cardRole(c.k), 'l') : ''}${c.to ? motionExtras('l') + `<div class="row" style="margin-top:10px"><button class="pri" data-act="fun">排入送 FUN</button></div>` : ''}</section>`).join('') +
-    `<div class="row" style="margin-top:4px"><button data-act="addcard">＋ 新增卡片</button></div><div id="listr"></div><div id="listk"></div>`;
+    `<div class="row" style="margin-top:4px"><button data-act="addcard">＋ 新增卡片</button></div><div id="listr"></div><div id="listk"></div><div class="row" style="margin-top:8px"><button data-act="libkeep">＋ 從素材庫加入分鏡</button></div>`;
 }
 /* 自訂卡片：專案換了或卡片增減時才重畫，避免打字時被打斷 */
 let customSig = '';
@@ -497,7 +510,7 @@ function vidSummary() {
   if (!proj || !$('vidsum')) return;
   const m = proj.cards.motion || {}, sec = m.seconds || 5, cny = (sec * CNY_PER_SEC).toFixed(2);
   const ss = sendable(proj), tot = ss.reduce((a, k) => a + kSec(k), 0);
-  $('vidsum').textContent = (proj.keeps || []).length ? `保留 ${proj.keeps.length} 張 · 開 ${ss.length} 鏡 · 共 ${tot} 秒 · 約 ¥${(tot * CNY_PER_SEC).toFixed(2)}` : '還沒有保留的分鏡：到「生成紀錄」按「保留」';
+  $('vidsum').textContent = (proj.keeps || []).length ? `保留 ${proj.keeps.length} 張 · 開 ${ss.length} 鏡 · 共 ${tot} 秒 · 約 ¥${(tot * CNY_PER_SEC).toFixed(2)}` : '還沒有分鏡：在「生成結果」按「保留成分鏡」，或從素材庫加入';
   for (const sfx of ['c', 'l']) { const e = $('cny-' + sfx); if (e) e.textContent = `約 ¥${cny}（NT$${Math.round(sec * CNY_PER_SEC * 4.5)}）`; }
 }
 function engineUI() {
@@ -644,6 +657,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.act === 'lib') openLibrary(t.dataset.role);
   else if (t.dataset.act === 'addid') openAddId(t.dataset.role);
   else if (t.dataset.act === 'addcard') openAddCard();
+  else if (t.dataset.act === 'libkeep') openLibKeep();
   else if (t.dataset.act === 'fun') openCase(pid);
 });
 
@@ -1095,8 +1109,7 @@ document.addEventListener('click', async e => {
     if (i >= 0) { proj.keeps.splice(i, 1); note('已取消保留。'); }
     else {
       const n = proj.keeps.length, bn = batches.length - batches.indexOf(b);
-      const ys = proj.keeps.map(k => (k.y ?? 30) + ($('c-' + keepKey(k))?.offsetHeight || 380) + 30);
-      proj.keeps.push({job_id: jid, url: job?.url || '', asset: job?.asset || '', batch: bid, src: `第 ${bn} 批第 ${+ix + 1} 版`, name: `分鏡 ${n + 1}`, on: true, motion: '', seconds: null, dialog: '', x: KX + (n % 2) * 0, y: n ? Math.max(...ys) : 30, at: Date.now()});
+      addKeep({job_id: jid, url: job?.url || '', asset: job?.asset || '', batch: bid, src: `第 ${bn} 批第 ${+ix + 1} 版`, name: `分鏡 ${n + 1}`});
       note(job?.url ? `已保留成「分鏡 ${n + 1}」，節點畫面右邊多了一個分鏡節點。` : '已保留，但還沒拿到原圖網址；送 FUN 前要有原圖網址。', !job?.url);
     }
     placeCards(); renderBatches(); touch(); vidSummary();
@@ -1116,28 +1129,29 @@ document.addEventListener('click', async e => {
 /* ---------- 參考圖：圖庫與貼上 ---------- */
 /* 素材庫：電腦細節圖已上傳到 Higgsfield，名稱與縮圖存在 db 的 library */
 let libCache = null;
-async function openLibrary(role = 'char') {
+async function openLibrary(role = 'char', o = null) {
   role = normRole(role);
-  const where = ROLES[role].where;
+  const where = ROLES[role].where, title = o?.title || `從素材庫加入（${where}）`;
+  const has = o?.has || (x => proj.refs.some(r => r.id === x.id && roleOf(r) === role));
   if (!db) { openHfLibrary(role); return; }
-  openDlg(`<h2>從素材庫加入（${where}）</h2><p>讀取中…</p>`);
+  openDlg(`<h2>${esc(title)}</h2><p>讀取中…</p>`);
   try {
     if (!libCache) { const s = await db.collection('library').get(); libCache = s.docs.map(d => d.data()).filter(x => x.id); libCache.sort((a, b) => (a.folder + a.name).localeCompare(b.folder + b.name, 'zh-Hant')); }
   } catch (e) { libCache = null; $('dlgin').innerHTML = `<h2>讀不到素材庫</h2><div class="warn">${esc(errMsg(e))}</div><div class="row"><button data-hf>改看 Higgsfield 圖庫</button><button data-close>關閉</button></div>`; $('dlgin').onclick = ev => { if (ev.target.closest('[data-hf]')) openHfLibrary(role); }; return; }
   if (!dlg.open) return;
   const folders = [...new Set(libCache.map(x => x.folder))];
-  let fsel = folders.includes(ROLES[role].folder) ? ROLES[role].folder : '全部';
-  $('dlgin').innerHTML = `<h2>從素材庫加入（${where}）</h2>
+  let fsel = !o?.all && folders.includes(ROLES[role].folder) ? ROLES[role].folder : '全部';
+  $('dlgin').innerHTML = `<h2>${esc(title)}</h2>${o?.info ? `<p style="font-size:14px">${esc(o.info)}</p>` : ''}
     <div class="row libtabs">${['全部', ...folders].map(f => `<button class="mini${f === fsel ? ' on' : ''}" data-lf="${esc(f)}">${esc(f)}</button>`).join('')}</div>
     <input type="search" id="lib-q" placeholder="搜尋名稱，例如 客廳、夜晚、小則" style="width:100%;margin:8px 0">
     <ul class="libg" id="lib-g"></ul>
-    <div class="row"><button data-hf>改看 Higgsfield 圖庫（只有 ID）</button><button data-close>完成</button></div>`;
+    <div class="row">${o ? '' : '<button data-hf>改看 Higgsfield 圖庫（只有 ID）</button>'}<button data-close>完成</button></div>`;
   const draw = () => {
     const q = $('lib-q').value.trim();
     const list = libCache.filter(x => (fsel === '全部' || x.folder === fsel) && (!q || x.name.includes(q)));
-    $('lib-g').innerHTML = list.map(x => { const i = libCache.indexOf(x), has = proj.refs.some(r => r.id === x.id && roleOf(r) === role);
+    $('lib-g').innerHTML = list.map(x => { const i = libCache.indexOf(x), on = has(x);
       return `<li>${x.asset ? `<img src="/_blob/${esc(x.asset)}" alt="" loading="lazy">` : '<div class="noimg">無縮圖</div>'}
-      <span>${esc(x.name)}</span><button class="mini" data-libpick="${i}"${has ? ' disabled' : ''}>${has ? '已加入' : '加入'}</button></li>`; }).join('') || '<li>找不到符合的圖。</li>';
+      <span>${esc(x.name)}</span><button class="mini" data-libpick="${i}"${on ? ' disabled' : ''}>${on ? '已加入' : '加入'}</button></li>`; }).join('') || '<li>找不到符合的圖。</li>';
   };
   draw();
   $('lib-q').oninput = draw;
@@ -1148,7 +1162,8 @@ async function openLibrary(role = 'char') {
     if (f) { fsel = f.dataset.lf; $('dlgin').querySelectorAll('[data-lf]').forEach(b => b.classList.toggle('on', b === f)); draw(); return; }
     const b = t.closest('[data-libpick]'); if (!b) return;
     const x = libCache[+b.dataset.libpick];
-    if (proj.refs.some(r => r.id === x.id && roleOf(r) === role)) return;
+    if (has(x)) return;
+    if (o) { o.pick(x); b.textContent = '已加入'; b.disabled = true; return; }
     proj.refs.push({id: x.id, label: x.name, on: true, url: x.url || '', role, ...(x.asset ? {asset: x.asset} : {})});
     b.textContent = '已加入'; b.disabled = true; renderRefs(); genSummary(); touch();
   };
@@ -1217,7 +1232,7 @@ async function openCase(pre) {
   for (const x of list) { migrateKeeps(x.data); for (const k of x.data.keeps) items.push({pid: x.id, d: x.data, k, ok: !!keepURL(k), pre: x.id === pre && k.on !== false && !!keepURL(k), sec: kSec(k, x.data), label: `${x.data.name}｜${k.name || '分鏡'}`}); }
   openDlg(`<h2>排入送 FUN</h2>
     <label for="cs-t">送件名稱（會成為收件匣資料夾名稱）</label><input type="text" id="cs-t" style="width:100%" value="${esc((list.find(x => x.id === pre)?.data || proj).name.split('｜')[0])}">
-    <p style="font-size:14px;margin:10px 0 0">勾選要一起送的分鏡（依順序排成 S01、S02…）。分鏡要先在「生成紀錄」按「保留成分鏡」；節點開關打開的會預先勾好。</p>
+    <p style="font-size:14px;margin:10px 0 0">勾選要一起送的分鏡（依順序排成 S01、S02…）。分鏡要先在「生成結果」按「保留成分鏡」或「從素材庫加入分鏡」；節點開關打開的會預先勾好。</p>
     <ul class="pick">${items.map((it, n) => `<li><input type="checkbox" data-cs="${n}" ${it.pre ? 'checked' : ''} ${it.ok ? '' : 'disabled'} aria-label="${esc(it.label)}">
       <span style="flex:1">${esc(it.label)}<br><small style="color:var(--soft)">${it.ok ? `${it.sec} 秒 · ${esc(it.d.settings.ratio)}` : '還沒有原圖網址，不能送'}</small></span></li>`).join('') || '<li>還沒有保留的分鏡。</li>'}</ul>
     <div id="cs-sum" class="bal"></div><div class="warn" id="cs-e" hidden></div>
