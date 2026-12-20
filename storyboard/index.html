@@ -120,6 +120,12 @@ dialog .in{padding:18px}
 dialog h2{margin:0 0 10px;font-size:22px}
 .big{font-size:40px;font-weight:700;color:var(--acc);font-family:"Zen Maru Gothic",sans-serif;line-height:1.1}
 .warn{background:light-dark(#fdeaea,#4a2626);color:var(--bad);border-radius:10px;padding:10px;font-size:14px;margin:10px 0}
+.libg{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:55vh;overflow:auto}
+.libg li{display:flex;flex-direction:column;gap:4px;background:var(--bg);border-radius:10px;padding:6px;font-size:13px}
+.libg img,.libg .noimg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#0001}
+.libg .noimg{display:grid;place-items:center;font-size:12px;color:var(--soft)}
+.libg span{flex:1;word-break:break-all}
+.libtabs .on{background:var(--acc);border-color:var(--acc);color:#fff}
 .lib{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;max-height:50vh;overflow:auto}
 .lib li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;background:var(--bg);border-radius:10px;padding:6px 8px}
 .lib li code{flex:1;font-size:12px}
@@ -331,7 +337,7 @@ function applyView() {
   $('world').style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`;
   $('zr').textContent = Math.round(view.z * 100) + '%';
 }
-const refBox = (role, sfx) => `<ul class="refs" id="refs-${role === 'scene' ? 's' : ''}${sfx}"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="up" data-role="${role}">從電腦上傳</button><button class="mini" data-act="lib" data-role="${role}">從 Higgsfield 圖庫加入</button><button class="mini" data-act="addid" data-role="${role}">貼上 ID 或網址</button></div>`;
+const refBox = (role, sfx) => `<ul class="refs" id="refs-${role === 'scene' ? 's' : ''}${sfx}"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="up" data-role="${role}">從電腦上傳</button><button class="mini" data-act="lib" data-role="${role}">從素材庫加入</button><button class="mini" data-act="addid" data-role="${role}">貼上 ID 或網址</button></div>`;
 function cardHTML(c) {
   return `<div class="card${c.custom ? ' custom' : ''}" id="c-${c.k}" data-k="${c.k}">
     <h3 data-drag="${c.k}"><span id="ct-${c.k}">${esc(c.t)}</span>${c.to ? '' : `<button class="port" data-port="${c.k}" aria-label="連線開關：${c.t}" title="點一下斷開或重接"></button>`}</h3>
@@ -1049,7 +1055,46 @@ document.addEventListener('click', async e => {
 });
 
 /* ---------- 參考圖：圖庫與貼上 ---------- */
+/* 素材庫：電腦細節圖已上傳到 Higgsfield，名稱與縮圖存在 db 的 library */
+let libCache = null;
 async function openLibrary(role = 'char') {
+  role = role === 'scene' ? 'scene' : 'char';
+  const where = role === 'scene' ? '場景卡' : '角色三視圖卡';
+  if (!db) { openHfLibrary(role); return; }
+  openDlg(`<h2>從素材庫加入（${where}）</h2><p>讀取中…</p>`);
+  try {
+    if (!libCache) { const s = await db.collection('library').get(); libCache = s.docs.map(d => d.data()).filter(x => x.id); libCache.sort((a, b) => (a.folder + a.name).localeCompare(b.folder + b.name, 'zh-Hant')); }
+  } catch (e) { libCache = null; $('dlgin').innerHTML = `<h2>讀不到素材庫</h2><div class="warn">${esc(errMsg(e))}</div><div class="row"><button data-hf>改看 Higgsfield 圖庫</button><button data-close>關閉</button></div>`; $('dlgin').onclick = ev => { if (ev.target.closest('[data-hf]')) openHfLibrary(role); }; return; }
+  if (!dlg.open) return;
+  const folders = [...new Set(libCache.map(x => x.folder))];
+  let fsel = role === 'scene' && folders.includes('場景區') ? '場景區' : role === 'char' && folders.includes('人物區') ? '人物區' : '全部';
+  $('dlgin').innerHTML = `<h2>從素材庫加入（${where}）</h2>
+    <div class="row libtabs">${['全部', ...folders].map(f => `<button class="mini${f === fsel ? ' on' : ''}" data-lf="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+    <input type="search" id="lib-q" placeholder="搜尋名稱，例如 客廳、夜晚、小則" style="width:100%;margin:8px 0">
+    <ul class="libg" id="lib-g"></ul>
+    <div class="row"><button data-hf>改看 Higgsfield 圖庫（只有 ID）</button><button data-close>完成</button></div>`;
+  const draw = () => {
+    const q = $('lib-q').value.trim();
+    const list = libCache.filter(x => (fsel === '全部' || x.folder === fsel) && (!q || x.name.includes(q)));
+    $('lib-g').innerHTML = list.map(x => { const i = libCache.indexOf(x), has = proj.refs.some(r => r.id === x.id && roleOf(r) === role);
+      return `<li>${x.asset ? `<img src="/_blob/${esc(x.asset)}" alt="" loading="lazy">` : '<div class="noimg">無縮圖</div>'}
+      <span>${esc(x.name)}</span><button class="mini" data-libpick="${i}"${has ? ' disabled' : ''}>${has ? '已加入' : '加入'}</button></li>`; }).join('') || '<li>找不到符合的圖。</li>';
+  };
+  draw();
+  $('lib-q').oninput = draw;
+  $('dlgin').onclick = ev => {
+    const t = ev.target;
+    if (t.closest('[data-hf]')) { openHfLibrary(role); return; }
+    const f = t.closest('[data-lf]');
+    if (f) { fsel = f.dataset.lf; $('dlgin').querySelectorAll('[data-lf]').forEach(b => b.classList.toggle('on', b === f)); draw(); return; }
+    const b = t.closest('[data-libpick]'); if (!b) return;
+    const x = libCache[+b.dataset.libpick];
+    if (proj.refs.some(r => r.id === x.id && roleOf(r) === role)) return;
+    proj.refs.push({id: x.id, label: x.name, on: true, url: x.url || '', role, ...(x.asset ? {asset: x.asset} : {})});
+    b.textContent = '已加入'; b.disabled = true; renderRefs(); genSummary(); touch();
+  };
+}
+async function openHfLibrary(role = 'char') {
   if (!mcp) { note('連不到 Higgsfield，無法讀圖庫。', true); return; }
   role = role === 'scene' ? 'scene' : 'char';
   const where = role === 'scene' ? '場景卡' : '角色三視圖卡';
