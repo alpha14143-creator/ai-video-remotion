@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parent.parent
 web = root / "web"
 p = root / "n8n" / "upload-web-to-r2.json"
 MIME = {".html": "text/html", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml"}
-files = [web / "preview.html", web / "index.html"] + [web / n for n in ("robots.txt", "sitemap.xml", "llms.txt") if (web / n).exists()] + sorted(f for f in web.iterdir() if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
+files = [web / "preview.html", web / "index.html"] + [web / n for n in ("about.html", "guide.html", "robots.txt", "sitemap.xml", "llms.txt") if (web / n).exists()] + sorted(f for f in web.iterdir() if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
 items = ",\n".join(
     "  { name: %s, mime: %s, b64: %s }" % (json.dumps(f.name), json.dumps(MIME[f.suffix.lower()]),
                                          json.dumps(base64.b64encode(f.read_bytes()).decode()))
