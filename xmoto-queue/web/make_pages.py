@@ -5,6 +5,9 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 MAP = "https://maps.app.goo.gl/Ca9HYDL9frR83vJr5"
 LINE = "https://lin.ee/APSNC55"
+FB = "https://www.facebook.com/profile.php?id=61579044714066"
+IG = "https://www.instagram.com/xmoto77/"
+TH = "https://www.threads.com/@xmoto77"
 STORE = {"@id": "https://xmotofy.com/#store"}
 UPDATED = "2026-12-20"
 
@@ -100,6 +103,7 @@ page("about.html", "關於我們｜Xmoto 豐原-中正店（XMOTO 全自動洗�
 <section><h2>聯絡我們</h2>
 <p>機器有問題或需要協助，24 小時都可以聯絡。</p>
 <a class="btn line" href="{LINE}" target="_blank" rel="noopener">加入 LINE 客服</a><a class="btn" href="tel:+886980181151">0980-181-151</a>
+<p style="margin-top:12px">追蹤我們：<a href="{FB}" target="_blank" rel="noopener">Facebook</a>　<a href="{IG}" target="_blank" rel="noopener">Instagram</a>　<a href="{TH}" target="_blank" rel="noopener">Threads</a></p>
 <p style="margin-top:12px">覺得好用嗎？歡迎到 <a href="{MAP}" target="_blank" rel="noopener">Google 地圖</a> 留下評論。</p></section>
 """)
 
