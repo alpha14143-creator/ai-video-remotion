@@ -29,10 +29,14 @@
  "@context": "https://schema.org",
  "@graph": [
   {
-   "@type": "AutoWash",
+   "@type": [
+    "AutoWash",
+    "LocalBusiness"
+   ],
    "@id": "https://xmotofy.com/#store",
    "name": "Xmoto 豐原-中正店",
    "alternateName": [
+    "XMOTO 全自動洗機車 (豐原中正店)",
     "XMOTO 豐原中正店",
     "XMOTO 機車自動洗車 豐原店"
    ],
@@ -46,7 +50,7 @@
    "paymentAccepted": "現金, LINE Pay",
    "address": {
     "@type": "PostalAddress",
-    "streetAddress": "中正路 524 之 1 號",
+    "streetAddress": "社皮里中正路 524 之 1 號",
     "addressLocality": "豐原區",
     "addressRegion": "臺中市",
     "postalCode": "420",
@@ -101,6 +105,16 @@
      "name": "XMOTO 水蠟美容",
      "price": "150",
      "priceCurrency": "TWD"
+    }
+   ],
+   "foundingDate": "2025-07-29",
+   "areaServed": {
+    "@type": "City",
+    "name": "臺中市豐原區"
+   },
+   "subjectOf": [
+    {
+     "@id": "https://xmotofy.com/guide.html#article"
     }
    ]
   },
@@ -354,6 +368,8 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 .faq h3{margin:0;font-size:16px;line-height:22px}
 .faq details p{margin:8px 0 0 32px;color:#d3ddd8;font-size:15px;line-height:1.8}
 .addrlink{color:var(--ink);text-decoration:underline;text-decoration-color:#f2c23088;text-underline-offset:4px}
+.trust{margin:14px 0 0;font-size:14px;color:var(--mute)}.trust a{color:var(--ink);text-decoration:none}.trust b{color:var(--amber);font-family:var(--mono)}
+.more{margin:10px 0 0;font-size:15px}.more a{color:var(--amber);margin-right:14px}
 .about{margin:0 0 6px;color:var(--mute);font-size:14px;line-height:1.8}
 </style></head>
 <body>
@@ -416,6 +432,8 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
     <p class="about">XMOTO 豐原中正店是 24 小時無人機車自動洗車，從噴水、泡沫到高壓風刀吹乾全程自動，不用自己動手；也能選停機自助洗刷，細節自己顧。</p>
     <p class="addr"><a class="addrlink" href="https://maps.app.goo.gl/Ca9HYDL9frR83vJr5" target="_blank" rel="noopener">臺中市豐原區中正路 524 之 1 號 <span aria-hidden="true">↗</span></a><br><span class="open24">24 小時營業</span></p>
     <a class="btn map" href="https://maps.app.goo.gl/Ca9HYDL9frR83vJr5" target="_blank" rel="noopener">📍 Google 地圖導航</a>
+    <p class="trust"><a href="https://maps.app.goo.gl/Ca9HYDL9frR83vJr5" target="_blank" rel="noopener">Google 評論 <b>4.6</b> ★</a>　·　2025 年 7 月開幕</p>
+    <p class="more"><a href="guide.html">第一次來？洗車教學 →</a>　<a href="about.html">關於我們 →</a></p>
     
   </div>
 </section>
