@@ -30,6 +30,9 @@ header h1{font-size:24px;line-height:1.05;margin:0 12px 0 0}
 header select,header button{background:#ffffff1a;border-color:#ffffff55;color:#fff}
 header select option{color:#000}
 header .sp{flex:1}
+@media(max-width:600px){header{gap:6px;padding:8px 10px}header h1{font-size:18px;flex:1 0 100%;margin:0}
+header button,header select{min-height:38px;padding:0 10px;font-size:15px}header .sp{display:none}
+#canvas{height:calc(100dvh - 150px);min-height:420px}}
 .seg{display:flex;border:1.5px solid #ffffff55;border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:transparent;color:#fff}
 .seg button[aria-pressed=true]{background:#fff;color:var(--night);font-weight:700}
@@ -68,8 +71,8 @@ background:radial-gradient(circle,var(--line) 1.2px,transparent 1.3px) 0 0/22px 
 .pick{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;max-height:42vh;overflow:auto}
 .pick li{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:6px 8px;font-size:14px}
 .pick input{width:20px;height:20px}
-.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
-.addc{position:absolute;left:12px;bottom:12px;box-shadow:0 4px 12px #3a2e2820}
+.zoom{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:5}
+.addc{position:absolute;left:12px;top:12px;z-index:5;box-shadow:0 4px 12px #3a2e2820}
 .card.custom{border-style:dashed}
 .card.keep{border-color:var(--acc);border-width:2px}
 .card.keep textarea{min-height:60px}
@@ -555,7 +558,7 @@ function fitView() {
   const W = proj?.keeps?.length ? Math.max(1360, ...proj.keeps.map(k => (k.x ?? KX) + 320)) : 1360;
   const H = proj?.keeps?.length ? Math.max(1000, ...proj.keeps.map(k => (k.y ?? 30) + 420)) : 1000;
   const z = Math.max(ZMIN, Math.min(1, w / W, h / H));
-  view = {z, x: Math.max(8, (w - (W - 20) * z) / 2), y: 12}; applyView();
+  view = {z, x: Math.max(8, (w - (W - 20) * z) / 2), y: 60}; applyView();
 }
 
 /* 事件：文字、連線、參考圖 */
