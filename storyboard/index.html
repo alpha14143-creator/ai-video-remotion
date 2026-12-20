@@ -73,6 +73,9 @@ background:radial-gradient(circle,var(--line) 1.2px,transparent 1.3px) 0 0/22px 
 .card.custom{border-style:dashed}
 .card.keep{border-color:var(--acc);border-width:2px}
 .card.keep textarea{min-height:60px}
+.kthumb{width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block}
+.gthumb{width:96px;height:64px;object-fit:cover;border-radius:8px}
+[hidden]{display:none!important}
 section.keep{border-left:4px solid var(--acc)}
 .zoom button{min-width:44px;padding:0}
 .refs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
@@ -146,9 +149,12 @@ dialog h2{margin:0 0 10px;font-size:22px}
   <aside>
     <h2>GENERATE</h2>
     <p class="bal" id="bal">Higgsfield 點數：讀取中</p>
+    <p class="bal gptonly">GPT 產圖：按「送出生成」只是排進佇列（不花錢）。再跟 Claude 說「<b>跑 GPT 產圖</b>」，Claude 會在你的電腦上一張一張畫（每張約 1～2 分鐘），畫好會出現在生成紀錄。</p>
     <div class="set">
-      <span>模型</span>
-      <select id="model">
+      <span>用誰畫</span>
+      <select id="engine"><option value="gpt">GPT（你的訂閱，電腦產圖，不扣點）</option><option value="hf">Higgsfield（扣點，網頁直接出圖）</option></select>
+      <span class="hfonly">模型</span>
+      <select id="model" class="hfonly">
         <option value="auto">自動（Higgsfield 挑）</option>
         <option value="nano_banana_2">Nano Banana 2</option>
         <option value="nano_banana_pro">Nano Banana Pro</option>
@@ -228,7 +234,7 @@ const TEMPLATE = {
 const newProject = name => ({
   name, created: Date.now(), updated: Date.now(),
   cards: Object.fromEntries(CARDS.map(c => [c.k, {text: TEMPLATE[c.k], on: true, x: c.x, y: c.y, ...(c.to ? {seconds: 5, dialog: ''} : {})}])),
-  refs: [], settings: {model: 'auto', count: 4, ratio: '16:9'}
+  refs: [], settings: {engine: 'gpt', model: 'auto', count: 1, ratio: '16:9'}
 });
 
 let db = null, mcp = null, embed = null, assets = null;
@@ -286,7 +292,7 @@ function videoPrompt(p = proj, k = null) {
   const ch = refs.map((r, i) => ({r, n: i + 2})).filter(x => roleOf(x.r) === 'char'), sc = refs.map((r, i) => ({r, n: i + 2})).filter(x => roleOf(x.r) === 'scene');
   const out = [];
   if (c.style?.on && c.style.text.trim()) out.push(c.style.text.trim());
-  out.push('延續圖片1（首幀）的場景、構圖與畫風，人物外貌、服裝和比例保持跟圖片1一致' + (ch.length ? `；人物外貌另參考${ch.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + (sc.length ? `；場景、擺設另參考${sc.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + '。');
+  out.push((k?.use === 'detail' ? '參考圖片1（細節參考圖，不必當第一個畫面）的場景、擺設、人物外貌、服裝與畫風，讓影片看起來屬於同一個畫面' : '延續圖片1（首幀）的場景、構圖與畫風，人物外貌、服裝和比例保持跟圖片1一致') + (ch.length ? `；人物外貌另參考${ch.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + (sc.length ? `；場景、擺設另參考${sc.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + '。');
   if (c.lock?.on && c.lock.text.trim()) out.push('角色設定：' + c.lock.text.trim().replace(/\n+/g, ' '));
   if (m.text?.trim()) out.push(m.text.trim());
   const d = parseDialog(m.dialog);
@@ -368,8 +374,9 @@ function renderCustom() {
 }
 function keepHTML(k, i, sfx) {
   const key = keepKey(k), u = keepURL(k);
-  const body = `<input type="text" data-kf="${key}|name" value="${esc(k.name || '')}" aria-label="分鏡名稱" style="width:100%;min-height:36px">
+  const body = `${k.asset ? `<img class="kthumb" src="/_blob/${encodeURIComponent(k.asset)}" alt="">` : ''}<input type="text" data-kf="${key}|name" value="${esc(k.name || '')}" aria-label="分鏡名稱" style="width:100%;min-height:36px">
     <small style="color:var(--soft);display:block;margin:4px 0">${esc(k.src || '')}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">看圖</a>` : ' · <b style="color:var(--bad)">還沒有原圖網址，不能送</b>'}</small>
+    <div class="vrow"><label>這張圖</label><select data-kf="${key}|use" style="flex:1"><option value="frame">當首幀（影片從這張開始）</option><option value="detail">當細節參考（只參考樣子）</option></select></div>
     <textarea data-kf="${key}|motion" rows="3" placeholder="這一鏡的動作（留空＝用「影片動作」卡）" aria-label="這一鏡的動作"></textarea>
     <div class="vrow"><label>秒數</label><select data-kf="${key}|seconds"><option value="">同影片動作卡</option>${Array.from({length: 12}, (_, j) => `<option>${j + 4}</option>`).join('')}</select></div>
     <textarea data-kf="${key}|dialog" rows="2" placeholder="台詞（留空＝用影片動作卡的台詞）" aria-label="這一鏡的台詞" style="margin-top:6px"></textarea>
@@ -391,7 +398,7 @@ function renderKeeps() {
     if (el) { el.style.left = (k.x ?? KX) + 'px'; el.style.top = (k.y ?? 30) + 'px'; el.classList.toggle('off', k.on === false); }
     document.querySelectorAll(`[data-kf^="${CSS.escape(key)}|"]`).forEach(f => {
       if (document.activeElement === f) return;
-      const fld = f.dataset.kf.split('|')[1], v = fld === 'seconds' ? (k.seconds ? String(k.seconds) : '') : (k[fld] || '');
+      const fld = f.dataset.kf.split('|')[1], v = fld === 'seconds' ? (k.seconds ? String(k.seconds) : '') : fld === 'use' ? (k.use || 'frame') : (k[fld] || '');
       if (f.value !== v) f.value = v;
     });
     const cb = document.querySelector(`[data-kon="${CSS.escape(key)}"]`); if (cb) cb.checked = k.on !== false;
@@ -444,6 +451,7 @@ function fillFields() {
     const t = $('dlg-' + sfx); if (document.activeElement !== t && t.value !== (m.dialog || '')) t.value = m.dialog || '';
   }
   renderRefs();
+  proj.settings.engine ??= 'gpt'; $('engine').value = proj.settings.engine; engineUI();
   $('model').value = proj.settings.model; $('count').value = String(proj.settings.count); $('ratio').value = proj.settings.ratio;
   placeCards(); preview(); genSummary();
 }
@@ -454,9 +462,14 @@ function vidSummary() {
   $('vidsum').textContent = (proj.keeps || []).length ? `保留 ${proj.keeps.length} 張 · 開 ${ss.length} 鏡 · 共 ${tot} 秒 · 約 ¥${(tot * CNY_PER_SEC).toFixed(2)}` : '還沒有保留的分鏡：到「生成紀錄」按「保留」';
   for (const sfx of ['c', 'l']) { const e = $('cny-' + sfx); if (e) e.textContent = `約 ¥${cny}（NT$${Math.round(sec * CNY_PER_SEC * 4.5)}）`; }
 }
+function engineUI() {
+  const g = (proj?.settings.engine || 'gpt') === 'gpt';
+  document.querySelectorAll('.hfonly').forEach(e => { e.hidden = g; });
+  document.querySelectorAll('.gptonly').forEach(e => { e.hidden = !g; });
+}
 function genSummary() {
   const n = imgCards().filter(c => proj.cards[c.k].on).length;
-  $('gensum').textContent = `${n} 張卡連入 · ${proj.settings.count} 版 · ${proj.settings.ratio} · 參考圖 ${activeRefs().length} 張`;
+  $('gensum').textContent = `${proj.settings.engine === 'hf' ? 'Higgsfield' : 'GPT'} · ${n} 張卡連入 · ${proj.settings.count} 版 · ${proj.settings.ratio} · 參考圖 ${activeRefs().length} 張`;
 }
 function renderRefs() {
   for (const role of ['char', 'scene']) {
@@ -575,9 +588,10 @@ document.addEventListener('change', e => {
   if (t.dataset.on) { proj.cards[t.dataset.on].on = t.checked; placeCards(); genSummary(); touch(); }
   else if (t.dataset.vsec != null) { proj.cards.motion.seconds = +t.value; fillFields(); touch(); }
   else if (t.dataset.kon) { const k = keepOf(t.dataset.kon); if (k) { k.on = t.checked; renderKeeps(); drawWires(); vidSummary(); touch(); } }
+  else if (t.dataset.kf?.endsWith('|use')) { const k = keepOf(t.dataset.kf.split('|')[0]); if (k) { k.use = t.value; renderKeeps(); preview(); touch(); } }
   else if (t.dataset.kf?.endsWith('|seconds')) { const k = keepOf(t.dataset.kf.split('|')[0]); if (k) { k.seconds = t.value ? +t.value : null; renderKeeps(); vidSummary(); touch(); } }
   else if (t.dataset.refon != null) { proj.refs[+t.dataset.refon].on = t.checked; genSummary(); touch(); renderRefs(); }
-  else if (['model', 'count', 'ratio'].includes(t.id)) { proj.settings[t.id] = t.id === 'count' ? +t.value : t.value; genSummary(); touch(); }
+  else if (['engine', 'model', 'count', 'ratio'].includes(t.id)) { proj.settings[t.id] = t.id === 'count' ? +t.value : t.value; if (t.id === 'engine') engineUI(); genSummary(); touch(); }
 });
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-port],[data-wire],[data-refdel],[data-refup],[data-act],[data-cdel],[data-kport],[data-kwire],[data-kdel]');
@@ -795,6 +809,7 @@ async function startGenerate() {
   if (!proj) return;
   const prompt = buildPrompt();
   if (!prompt) { note('沒有任何卡片連到 GENERATE，無法送出。', true); return; }
+  if ((proj.settings.engine || 'gpt') === 'gpt') return queueGPT(prompt);
   if (!mcp) { note('這個檢視連不到 Higgsfield，請在 claude.ai 登入後開啟；也可以先按「複製提示詞」。', true); return; }
   await flush();
   const n = proj.settings.count, params = genParams();
@@ -821,6 +836,33 @@ async function startGenerate() {
   $('ok').onclick = () => {
     if (done && !$('again').checked) { $('again').focus(); return; }
     closeDlg(); submit(params, n);
+  };
+}
+
+const RATIO_TXT = {'16:9': '16:9 橫式', '9:16': '9:16 直式', '1:1': '1:1 正方形', '4:3': '4:3 橫式', '3:4': '3:4 直式'};
+async function queueGPT(prompt) {
+  if (!db) { note('沒有登入 claude.ai，無法排入 GPT 產圖。', true); return; }
+  await flush();
+  const n = proj.settings.count, done = batches.length, refs = activeRefs().filter(r => /^https:\/\//.test(r.url || ''));
+  const waiting = (proj.refs || []).filter(r => !r.id && r.asset && r.on !== false).length;
+  const noUrl = activeRefs().length - refs.length;
+  openDlg(`<h2>排入 GPT 產圖</h2>
+    <div class="big">${n} 張 · 不扣點</div>
+    <p style="margin:4px 0 10px">${esc(proj.settings.ratio)} · 參考圖 ${refs.length} 張 · 用你的 ChatGPT 訂閱額度，每張約 1～2 分鐘</p>
+    ${waiting ? `<div class="warn">有 ${waiting} 張上傳的參考圖還沒匯入，這次不會用到。要用的話先跟 Claude 說「匯入參考圖」。</div>` : ''}
+    ${noUrl ? `<div class="warn">有 ${noUrl} 張參考圖沒有原圖網址，GPT 拿不到，這次不會用到。</div>` : ''}
+    ${done ? `<div class="warn">這一鏡已經生成過 ${done} 次。依製作規則，每一鏡只授權生成一次，請確認已經得到批准再送。
+      <label class="tg" style="color:inherit;margin-top:6px"><input type="checkbox" id="again">已批准，再生成一次</label></div>` : ''}
+    <p style="font-size:14px;color:var(--soft)">排入後跟 Claude 說「跑 GPT 產圖」才會真的開始畫。</p>
+    <div class="row"><button class="pri" id="ok">排入</button><button data-close>取消</button></div>`);
+  $('ok').onclick = async () => {
+    if (done && !$('again').checked) { $('again').focus(); return; }
+    $('ok').disabled = true;
+    const full = prompt + `\n\n【畫面比例】${RATIO_TXT[proj.settings.ratio] || proj.settings.ratio}。只畫一張完整畫面，不要分格、不要文字。`;
+    const batch = {at: Date.now(), engine: 'gpt', prompt: full, settings: {...proj.settings}, cards: JSON.parse(JSON.stringify(proj.cards)),
+      refs: JSON.parse(JSON.stringify(refs)), jobs: Array.from({length: n}, (_, i) => ({index: i, job_id: '', status: 'queued', url: ''})), state: 'queued'};
+    try { await db.collection('projects/' + pid + '/batches').doc().set(batch); closeDlg(); note(`已排入 GPT 產圖 ${n} 張。請跟 Claude 說「跑 GPT 產圖」。`); }
+    catch (e) { $('ok').disabled = false; note('排入失敗：' + errMsg(e), true); }
   };
 }
 
@@ -929,7 +971,7 @@ function subscribeBatches() {
     if (!s.metadata.fromCache) for (const b of batches) if (b.data.state === 'running') poll(b.id, b.data);
   }, e => note('讀不到生成紀錄：' + errMsg(e), true));
 }
-const STATUS = {completed: '完成', failed: '失敗', nsfw: '被判定不適當', ip_detected: '疑似版權問題', queued: '排隊中', pending: '排隊中', in_progress: '生成中', processing: '生成中', canceled: '已取消', cancelled: '已取消'};
+const STATUS = {gpt_queued: '排隊中（等 Claude 在電腦上畫）', gpt_running: '電腦正在畫…', completed: '完成', failed: '失敗', nsfw: '被判定不適當', ip_detected: '疑似版權問題', queued: '排隊中', pending: '排隊中', in_progress: '生成中', processing: '生成中', canceled: '已取消', cancelled: '已取消'};
 function renderBatches() {
   const box = $('batches');
   const ids = new Set(batches.map(b => b.id));
@@ -951,18 +993,19 @@ function renderBatches() {
     const d = b.data, el = v.el;
     const t = new Date(d.at);
     el.querySelector('.ttl').textContent = `第 ${batches.length - i} 批 · ${t.toLocaleDateString('zh-TW')} ${t.toLocaleTimeString('zh-TW', {hour: '2-digit', minute: '2-digit'})}`;
-    el.querySelector('.meta').textContent = `${d.jobs?.length || 0} 版 · ${d.settings?.ratio || ''} · 模型 ${d.settings?.model || ''} · 參考圖 ${d.refs?.length || 0} 張`;
+    const gpt = d.engine === 'gpt';
+    el.querySelector('.meta').textContent = `${gpt ? 'GPT 產圖' : 'Higgsfield · 模型 ' + (d.settings?.model || '')} · ${d.jobs?.length || 0} 版 · ${d.settings?.ratio || ''} · 參考圖 ${d.refs?.length || 0} 張`;
     el.querySelector('.pp').textContent = d.prompt || '';
     const er = el.querySelector('.err'); er.hidden = !d.error; er.textContent = d.error ? '沒有生成：' + d.error : '';
     const kept = new Set((proj?.keeps || []).filter(k => k.batch === b.id).map(k => k.job_id));
     el.classList.toggle('chosen', kept.size > 0); el.querySelector('.badge').hidden = !kept.size; el.querySelector('.badge').textContent = `保留 ${kept.size} 張`;
-    el.querySelector('.jobs').innerHTML = (d.jobs || []).map(j => `<li><span class="st">第 ${j.index + 1} 版：${esc(STATUS[j.status] || j.status)}${j.error ? '（' + esc(j.error) + '）' : ''}</span>
+    el.querySelector('.jobs').innerHTML = (d.jobs || []).map(j => `<li>${j.asset ? `<img class="gthumb" src="/_blob/${encodeURIComponent(j.asset)}" alt="第 ${j.index + 1} 版">` : ''}<span class="st">第 ${j.index + 1} 版：${esc(STATUS[gpt && ['queued', 'running'].includes(j.status) ? 'gpt_' + j.status : j.status] || j.status)}${j.error ? '（' + esc(j.error) + '）' : ''}</span>
       ${j.url && /^https:\/\//.test(j.url) ? `<a href="${esc(j.url)}" target="_blank" rel="noopener">開啟原圖／下載</a>` : ''}
-      ${j.status === 'completed' ? `<button class="mini${kept.has(j.job_id) ? ' pri' : ''}" title="${kept.has(j.job_id) ? '再按一下取消保留' : '把這張變成一個分鏡節點'}" data-choose="${esc(b.id)}|${esc(j.job_id)}|${j.index}">${kept.has(j.job_id) ? '✓ 已保留' : '保留成分鏡'}</button>
+      ${j.status === 'completed' && j.job_id ? `<button class="mini${kept.has(j.job_id) ? ' pri' : ''}" title="${kept.has(j.job_id) ? '再按一下取消保留' : '把這張變成一個分鏡節點'}" data-choose="${esc(b.id)}|${esc(j.job_id)}|${j.index}">${kept.has(j.job_id) ? '✓ 已保留' : '保留成分鏡'}</button>
       <button class="mini" data-asref="${esc(j.job_id)}|${j.index}|${esc(b.id)}">當參考圖</button>` : ''}</li>`).join('');
     const done = (d.jobs || []).filter(j => j.status === 'completed');
     const key = done.map(j => j.job_id).join(',');
-    if (embed && key && key !== v.key) {
+    if (embed && !gpt && key && key !== v.key) {
       v.key = key;
       const host = el.querySelector('.emb');
       const call = {server: HF, tool: 'show_generation_by_ids', input: {jobs: done.map(j => ({index: j.index, job_id: j.job_id}))}};
@@ -985,7 +1028,7 @@ document.addEventListener('click', async e => {
     else {
       const n = proj.keeps.length, bn = batches.length - batches.indexOf(b);
       const ys = proj.keeps.map(k => (k.y ?? 30) + ($('c-' + keepKey(k))?.offsetHeight || 380) + 30);
-      proj.keeps.push({job_id: jid, url: job?.url || '', batch: bid, src: `第 ${bn} 批第 ${+ix + 1} 版`, name: `分鏡 ${n + 1}`, on: true, motion: '', seconds: null, dialog: '', x: KX + (n % 2) * 0, y: n ? Math.max(...ys) : 30, at: Date.now()});
+      proj.keeps.push({job_id: jid, url: job?.url || '', asset: job?.asset || '', batch: bid, src: `第 ${bn} 批第 ${+ix + 1} 版`, name: `分鏡 ${n + 1}`, on: true, motion: '', seconds: null, dialog: '', x: KX + (n % 2) * 0, y: n ? Math.max(...ys) : 30, at: Date.now()});
       note(job?.url ? `已保留成「分鏡 ${n + 1}」，節點畫面右邊多了一個分鏡節點。` : '已保留，但還沒拿到原圖網址；送 FUN 前要有原圖網址。', !job?.url);
     }
     placeCards(); renderBatches(); touch(); vidSummary();
@@ -1086,7 +1129,7 @@ async function openCase(pre) {
     const title = $('cs-t').value.trim().replace(/[\\/:*?"<>|]/g, '').slice(0, 40) || '分鏡工具送件';
     const shots = ss.map((it, i) => { const d = it.d, k = it.k, m = d.cards.motion || {};
       return {no: 'S' + String(i + 1).padStart(2, '0'), pid: it.pid, name: it.label, seconds: it.sec, motion: k.motion?.trim() || m.text || '',
-        dialog: parseDialog(k.dialog?.trim() ? k.dialog : m.dialog), prompt: videoPrompt(d, k), frame: {job_id: k.job_id, url: k.url, batch: k.batch},
+        dialog: parseDialog(k.dialog?.trim() ? k.dialog : m.dialog), prompt: videoPrompt(d, k), frame: {job_id: k.job_id, url: k.url, batch: k.batch, use: k.use === 'detail' ? '細節' : '首幀'},
         refs: funRefs(d).map(r => ({id: r.id, label: r.label || '參考圖', url: r.url, role: roleOf(r)}))}; });
     const sec = shots.reduce((a, x) => a + x.seconds, 0);
     const body = {title, ratio: ss[0].d.settings.ratio, model: FUN_MODEL, created: Date.now(), status: '待轉送', note: '等 Claude 轉進電腦收件匣',
