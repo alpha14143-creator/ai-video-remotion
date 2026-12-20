@@ -69,10 +69,16 @@ background:radial-gradient(circle,var(--line) 1.2px,transparent 1.3px) 0 0/22px 
 .pick li{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:6px 8px;font-size:14px}
 .pick input{width:20px;height:20px}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.addc{position:absolute;left:12px;bottom:12px;box-shadow:0 4px 12px #3a2e2820}
+.card.custom{border-style:dashed}
 .zoom button{min-width:44px;padding:0}
 .refs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .refs li{display:flex;gap:6px;align-items:center;font-size:14px;background:var(--bg);border-radius:10px;padding:4px 8px}
 .refs li span{flex:1;overflow-wrap:anywhere}
+.refs li .rbtn{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
+.refs li.hint{background:light-dark(#fff4dc,#4a3a1e)}
+.card .refs{max-height:190px;overflow:auto}
+.refs .thumb{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:0 0 auto}
 .refs input[type=checkbox]{width:20px;height:20px}
 .mini{min-height:36px;padding:0 10px;font-size:14px;border-radius:9px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -127,6 +133,8 @@ dialog h2{margin:0 0 10px;font-size:22px}
 <main>
   <div id="canvas">
     <div id="world"><svg id="wires" width="1600" height="1200"></svg></div>
+    <input type="file" id="upf" accept="image/png,image/jpeg,image/webp" hidden>
+    <button id="addc" class="addc">＋ 新增卡片</button>
     <div class="zoom"><button id="zo" aria-label="縮小">−</button><button id="zr">100%</button><button id="zi" aria-label="放大">＋</button></div>
   </div>
   <div id="list"></div>
@@ -175,13 +183,27 @@ const TERMINAL = ['completed','failed','nsfw','ip_detected','canceled','cancelle
 const CARDS = [
   {k:'style', t:'風格', x:40, y:30},
   {k:'sheet', t:'角色三視圖', x:40, y:250},
-  {k:'lock', t:'角色鎖定', x:40, y:660},
+  {k:'lock', t:'角色鎖定', x:40, y:720},
   {k:'scene', t:'場景', x:360, y:30},
-  {k:'shot', t:'鏡頭', x:360, y:300},
-  {k:'prompt', t:'提示詞', x:360, y:570},
+  {k:'shot', t:'鏡頭', x:360, y:470},
+  {k:'prompt', t:'提示詞', x:360, y:690},
   {k:'motion', t:'影片動作', x:1040, y:640, to:'video'},
 ];
 const IMG_CARDS = CARDS.filter(c => !c.to);
+const CUSTOM_NAMES = ['道具', '服裝', '光線', '情緒', '構圖', '動物', '天氣', '其他'];
+const customKeys = (p = proj) => Object.keys(p?.cards || {}).filter(k => k.startsWith('x_'));
+const customCards = (p = proj) => customKeys(p).map(k => ({k, t: p.cards[k].title || '自訂', custom: true}));
+const imgCards = (p = proj) => { const all = [...IMG_CARDS], cs = customCards(p), i = all.findIndex(c => c.k === 'prompt'); all.splice(i, 0, ...cs); return all; };
+const allCards = (p = proj) => [...imgCards(p), ...CARDS.filter(c => c.to)];
+const labelOf = (k, p = proj) => k.startsWith('x_') ? (p.cards[k].title || '自訂') : LABEL[k];
+const roleOf = r => r.role === 'scene' ? 'scene' : 'char';
+/* 送出的參考圖順序：角色（三視圖卡連著才算）→ 場景（場景卡連著才算） */
+function useRefs(p = proj) {
+  if (!p) return [];
+  const ok = r => r.on !== false && r.id;
+  const rs = p.refs || [];
+  return [...(p.cards.sheet?.on ? rs.filter(r => ok(r) && roleOf(r) === 'char') : []), ...(p.cards.scene?.on ? rs.filter(r => ok(r) && roleOf(r) === 'scene') : [])];
+}
 const GEN = {x:720, y:300};
 const VID = {x:720, y:660};
 const CNY_PER_SEC = 0.26;   // FUN Seedance 2.0 Mini 約 ¥0.26／秒
@@ -204,7 +226,7 @@ const newProject = name => ({
   refs: [], settings: {model: 'auto', count: 4, ratio: '16:9'}
 });
 
-let db = null, mcp = null, embed = null;
+let db = null, mcp = null, embed = null, assets = null;
 let projects = [];            // [{id, data}]
 let pid = null, proj = null;  // 目前專案（本地可編輯的副本）
 let batches = [];             // [{id, data}]
@@ -232,33 +254,33 @@ function flush() {
 }
 
 /* ---------- 提示詞 ---------- */
-function activeRefs() {
-  if (!proj?.cards.sheet.on) return [];
-  return (proj.refs || []).filter(r => r.on !== false && r.id);
-}
+function activeRefs() { return useRefs(proj); }
 function buildPrompt(p = proj) {
   if (!p) return '';
   const parts = [];
-  for (const c of IMG_CARDS) {
+  const used = useRefs(p);
+  for (const c of imgCards(p)) {
     const card = p.cards[c.k];
-    if (!card?.on || !card.text.trim()) continue;
-    let s = `【${LABEL[c.k]}】${card.text.trim()}`;
-    if (c.k === 'sheet') {
-      const rs = (p.refs || []).filter(r => r.on !== false && r.id);
-      if (rs.length) s += '\n附上的參考圖依序為：' + rs.map((r, i) => `${i + 1}. ${r.label || '參考圖'}`).join('；') + '。';
-    }
+    if (!card?.on) continue;
+    const role = c.k === 'sheet' ? 'char' : c.k === 'scene' ? 'scene' : null;
+    const mine = role ? used.map((r, i) => ({r, n: i + 1})).filter(x => roleOf(x.r) === role) : [];
+    if (!card.text.trim() && !mine.length) continue;
+    let s = `【${labelOf(c.k, p)}】${card.text.trim()}`;
+    if (mine.length) s += (role === 'char' ? '\n角色參考圖：' : '\n場景參考圖（照這個地點的樣子、擺設和光線畫）：') + mine.map(x => `第 ${x.n} 張（${x.r.label || '參考圖'}）`).join('、') + '。';
     parts.push(s);
   }
+  if (used.length) parts.unshift(`附上的參考圖共 ${used.length} 張，依序為：` + used.map((r, i) => `${i + 1}. ${roleOf(r) === 'scene' ? '場景' : '角色'}－${r.label || '參考圖'}`).join('；') + '。');
   return parts.join('\n\n');
 }
 /* 影片提示詞（送 FUN 用）：圖片1＝首幀（定版圖），圖片2 起＝角色參考 */
 function videoPrompt(p = proj) {
   if (!p) return '';
   const m = p.cards.motion || {}, c = p.cards;
-  const refs = (p.refs || []).filter(r => r.on !== false && /^https:\/\//.test(r.url || '') && r.id !== p.frame?.job_id).slice(0, 8);
+  const refs = funRefs(p);
+  const ch = refs.map((r, i) => ({r, n: i + 2})).filter(x => roleOf(x.r) === 'char'), sc = refs.map((r, i) => ({r, n: i + 2})).filter(x => roleOf(x.r) === 'scene');
   const out = [];
   if (c.style?.on && c.style.text.trim()) out.push(c.style.text.trim());
-  out.push('延續圖片1（首幀）的場景、構圖與畫風，人物外貌、服裝和比例保持跟圖片1一致' + (refs.length ? `；人物外貌另參考${refs.map((r, i) => `圖片${i + 2}（${r.label || '參考圖'}）`).join('、')}` : '') + '。');
+  out.push('延續圖片1（首幀）的場景、構圖與畫風，人物外貌、服裝和比例保持跟圖片1一致' + (ch.length ? `；人物外貌另參考${ch.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + (sc.length ? `；場景、擺設另參考${sc.map(x => `圖片${x.n}（${x.r.label || '參考圖'}）`).join('、')}` : '') + '。');
   if (c.lock?.on && c.lock.text.trim()) out.push('角色設定：' + c.lock.text.trim().replace(/\n+/g, ' '));
   if (m.text?.trim()) out.push(m.text.trim());
   const d = parseDialog(m.dialog);
@@ -266,6 +288,8 @@ function videoPrompt(p = proj) {
   out.push('無字幕、無畫面文字、無背景音樂、無浮水印，手指正常，人物不變形。');
   return out.join('\n');
 }
+/* 送 FUN 的參考圖：要有 https 原圖網址、不是首幀本身，最多 8 張 */
+function funRefs(p) { return useRefs(p).filter(r => /^https:\/\//.test(r.url || '') && r.id !== p.frame?.job_id).slice(0, 8); }
 function parseDialog(t) {
   return String(t || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
     const m = l.match(/^([^：:]{1,12})[：:]\s*(.+)$/);
@@ -280,13 +304,18 @@ function applyView() {
   $('world').style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`;
   $('zr').textContent = Math.round(view.z * 100) + '%';
 }
+const refBox = (role, sfx) => `<ul class="refs" id="refs-${role === 'scene' ? 's' : ''}${sfx}"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="up" data-role="${role}">從電腦上傳</button><button class="mini" data-act="lib" data-role="${role}">從 Higgsfield 圖庫加入</button><button class="mini" data-act="addid" data-role="${role}">貼上 ID 或網址</button></div>`;
 function cardHTML(c) {
-  return `<div class="card" id="c-${c.k}" data-k="${c.k}">
-    <h3 data-drag="${c.k}"><span>${c.t}</span>${c.to ? '' : `<button class="port" data-port="${c.k}" aria-label="連線開關：${c.t}" title="點一下斷開或重接"></button>`}</h3>
-    <div class="body"><textarea id="t-${c.k}" data-k="${c.k}" aria-label="${c.t}"></textarea>
-    ${c.k === 'sheet' ? `<ul class="refs" id="refs-c"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="lib">從 Higgsfield 圖庫加入</button><button class="mini" data-act="addid">貼上 ID 或網址</button></div>` : ''}
+  return `<div class="card${c.custom ? ' custom' : ''}" id="c-${c.k}" data-k="${c.k}">
+    <h3 data-drag="${c.k}"><span id="ct-${c.k}">${esc(c.t)}</span>${c.to ? '' : `<button class="port" data-port="${c.k}" aria-label="連線開關：${c.t}" title="點一下斷開或重接"></button>`}</h3>
+    <div class="body">
+    ${c.custom ? customHead(c, 'c') : ''}<textarea id="t-${c.k}" data-k="${c.k}" aria-label="${esc(c.t)}"></textarea>
+    ${c.k === 'sheet' ? refBox('char', 'c') : c.k === 'scene' ? refBox('scene', 'c') : ''}
     ${c.to ? motionExtras('c') : ''}
     </div></div>`;
+}
+function customHead(c, sfx) {
+  return `<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><input type="text" id="cn-${sfx}-${c.k}" data-ctitle="${c.k}" value="${esc(c.t)}" aria-label="卡片名稱" style="flex:1;min-width:0;min-height:36px"><button class="mini" data-cdel="${c.k}" aria-label="刪除這張卡片">刪除</button></div>`;
 }
 function motionExtras(sfx) {
   return `<div class="vrow"><label for="sec-${sfx}">秒數</label><select id="sec-${sfx}" data-vsec>${Array.from({length: 12}, (_, i) => `<option>${i + 4}</option>`).join('')}</select><span id="cny-${sfx}" style="color:var(--soft)"></span></div>
@@ -299,15 +328,29 @@ function buildCanvas() {
     `<div class="gen" id="gennode" style="left:${GEN.x}px;top:${GEN.y}px"><b>GENERATE</b><p id="gensum"></p><button id="go2">送出生成</button></div>
     <div class="gen vid" id="vidnode" style="left:${VID.x}px;top:${VID.y}px"><b>VIDEO · FUN</b><p id="vidsum"></p><button id="fun2">排入送 FUN</button></div>`);
   $('go2').addEventListener('click', startGenerate);
+  $('addc').addEventListener('click', openAddCard);
   $('fun2').addEventListener('click', () => openCase(pid));
 }
 function buildList() {
-  $('list').innerHTML = CARDS.map(c => `<section><h3>${c.t}${c.to ? '<span style="font-size:14px;color:var(--soft)">連到 VIDEO · FUN</span>' : `<label class="tg"><input type="checkbox" id="l-on-${c.k}" data-on="${c.k}">連到 GENERATE</label>`}</h3>
+  $('list').innerHTML = CARDS.map(c => (c.k === 'prompt' ? '<div id="listx"></div>' : '') + `<section><h3>${c.t}${c.to ? '<span style="font-size:14px;color:var(--soft)">連到 VIDEO · FUN</span>' : `<label class="tg"><input type="checkbox" id="l-on-${c.k}" data-on="${c.k}">連到 GENERATE</label>`}</h3>
     <textarea id="l-${c.k}" data-k="${c.k}" rows="4" aria-label="${c.t}"></textarea>
-    ${c.k === 'sheet' ? `<ul class="refs" id="refs-l"></ul><div class="row" style="margin-top:8px"><button class="mini" data-act="lib">從 Higgsfield 圖庫加入</button><button class="mini" data-act="addid">貼上 ID 或網址</button></div>` : ''}${c.to ? motionExtras('l') + `<div class="row" style="margin-top:10px"><button class="pri" data-act="fun">排入送 FUN</button></div>` : ''}</section>`).join('');
+    ${c.k === 'sheet' ? refBox('char', 'l') : c.k === 'scene' ? refBox('scene', 'l') : ''}${c.to ? motionExtras('l') + `<div class="row" style="margin-top:10px"><button class="pri" data-act="fun">排入送 FUN</button></div>` : ''}</section>`).join('') +
+    `<div class="row" style="margin-top:4px"><button data-act="addcard">＋ 新增卡片</button></div>`;
+}
+/* 自訂卡片：專案換了或卡片增減時才重畫，避免打字時被打斷 */
+let customSig = '';
+function renderCustom() {
+  const cs = customCards(), sig = cs.map(c => c.k).join(',');
+  if (sig === customSig) return;
+  customSig = sig;
+  document.querySelectorAll('#world .card.custom, #listx section').forEach(e => e.remove());
+  $('world').insertAdjacentHTML('beforeend', cs.map(cardHTML).join(''));
+  $('listx').innerHTML = cs.map(c => `<section class="custom"><h3><span id="lt-${c.k}">${esc(c.t)}</span><label class="tg"><input type="checkbox" id="l-on-${c.k}" data-on="${c.k}">連到 GENERATE</label></h3>
+    ${customHead(c, 'l')}<textarea id="l-${c.k}" data-k="${c.k}" rows="4" aria-label="${esc(c.t)}"></textarea></section>`).join('');
 }
 function placeCards() {
-  for (const c of CARDS) {
+  renderCustom();
+  for (const c of allCards()) {
     const el = $('c-' + c.k), d = proj.cards[c.k];
     el.style.left = d.x + 'px'; el.style.top = d.y + 'px';
     el.classList.toggle('off', !d.on);
@@ -317,7 +360,7 @@ function placeCards() {
 function drawWires() {
   const svg = $('wires'), g = $('gennode');
   const gx = GEN.x, gy = GEN.y + g.offsetHeight / 2;
-  svg.innerHTML = IMG_CARDS.map(c => {
+  svg.innerHTML = imgCards().map(c => {
     const el = $('c-' + c.k), d = proj.cards[c.k];
     const x1 = d.x + el.offsetWidth, y1 = d.y + 22, mx = (x1 + gx) / 2;
     const dd = `M${x1},${y1} C${mx},${y1} ${mx},${gy} ${gx},${gy}`;
@@ -331,10 +374,12 @@ function drawWires() {
   })();
 }
 function fillFields() {
-  for (const c of CARDS) {
+  renderCustom();
+  for (const c of allCards()) {
     const d = proj.cards[c.k];
     for (const id of ['t-' + c.k, 'l-' + c.k]) { const t = $(id); if (t && document.activeElement !== t && t.value !== d.text) t.value = d.text; }
     if (!c.to) $('l-on-' + c.k).checked = d.on;
+    if (c.custom) for (const id of ['cn-c-' + c.k, 'cn-l-' + c.k]) { const t = $(id); if (t && document.activeElement !== t) t.value = d.title || ''; }
   }
   const m = proj.cards.motion;
   for (const sfx of ['c', 'l']) {
@@ -352,14 +397,20 @@ function vidSummary() {
   for (const sfx of ['c', 'l']) { const e = $('cny-' + sfx); if (e) e.textContent = `約 ¥${cny}（NT$${Math.round(sec * CNY_PER_SEC * 4.5)}）`; }
 }
 function genSummary() {
-  const n = IMG_CARDS.filter(c => proj.cards[c.k].on).length;
+  const n = imgCards().filter(c => proj.cards[c.k].on).length;
   $('gensum').textContent = `${n} 張卡連入 · ${proj.settings.count} 版 · ${proj.settings.ratio} · 參考圖 ${activeRefs().length} 張`;
 }
 function renderRefs() {
-  const html = (proj.refs || []).length ? proj.refs.map((r, i) => `<li><input type="checkbox" data-refon="${i}" ${r.on !== false ? 'checked' : ''} aria-label="使用這張參考圖">
-    <span><input type="text" data-reflabel="${i}" value="${esc(r.label)}" aria-label="參考圖名稱" style="width:100%;min-height:36px"><small style="color:var(--soft)">${esc(r.id.slice(0, 8))}…${r.url && /^https:\/\//.test(r.url) ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">看圖</a>` : ''}</small></span>
-    <button class="mini" data-refdel="${i}" aria-label="移除">移除</button></li>`).join('') : '<li><span>還沒有參考圖。人物最容易走樣，建議至少放兩人的三視圖。</span></li>';
-  for (const id of ['refs-c', 'refs-l']) { const u = $(id); if (u && !u.contains(document.activeElement)) u.innerHTML = html; }
+  for (const role of ['char', 'scene']) {
+  const mine = (proj.refs || []).map((r, i) => ({r, i})).filter(x => roleOf(x.r) === role);
+  const wait = mine.filter(x => !x.r.id).length;
+  const html = mine.length ? mine.map(({r, i}) => `<li><input type="checkbox" data-refon="${i}" ${r.on !== false ? 'checked' : ''} aria-label="使用這張參考圖">
+    ${r.asset ? `<img class="thumb" src="/_blob/${encodeURIComponent(r.asset)}" alt="">` : ''}
+    <span><input type="text" data-reflabel="${i}" value="${esc(r.label)}" aria-label="參考圖名稱" style="width:100%;min-height:36px"><small style="color:var(--soft)">${r.id ? esc(r.id.slice(0, 8)) + '…' : '<b style="color:var(--bad)">待匯入 Higgsfield</b>'}${r.url && /^https:\/\//.test(r.url) ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">看圖</a>` : ''}</small></span>
+    <span class="rbtn"><button class="mini" data-refup="${i}" aria-label="從電腦換一張圖">換圖</button><button class="mini" data-refdel="${i}" aria-label="移除">移除</button></span></li>`).join('') + (wait ? `<li class="hint"><span>有 ${wait} 張剛上傳的圖還沒匯入 Higgsfield，生成和送 FUN 暫時不會用到。請跟 Claude 說「匯入參考圖」。</span></li>` : '') : `<li><span>${role === 'char' ? '還沒有參考圖。人物最容易走樣，建議至少放兩人的三視圖。' : '可以放場景照片或場景設定圖（例如臥室、公園），生成時會照它的樣子畫。'}</span></li>`;
+  const pre = role === 'scene' ? 'refs-s' : 'refs-';
+  for (const id of [pre + 'c', pre + 'l']) { const u = $(id); if (u && !u.contains(document.activeElement)) u.innerHTML = html; }
+  }
 }
 
 /* 拖曳卡片、平移畫布、雙指縮放 */
@@ -443,6 +494,12 @@ document.addEventListener('input', e => {
     const twin = $((t.id.startsWith('t-') ? 'l-' : 't-') + t.dataset.k); if (twin) twin.value = t.value;
     touch();
   } else if (t.dataset.reflabel != null) { proj.refs[+t.dataset.reflabel].label = t.value; touch(); }
+  else if (t.dataset.ctitle) {
+    const k = t.dataset.ctitle; proj.cards[k].title = t.value;
+    for (const id of ['ct-' + k, 'lt-' + k]) { const e = $(id); if (e) e.textContent = t.value || '自訂'; }
+    const tw = $((t.id.startsWith('cn-c-') ? 'cn-l-' : 'cn-c-') + k); if (tw) tw.value = t.value;
+    touch();
+  }
   else if (t.dataset.vdlg != null) { proj.cards.motion.dialog = t.value; const tw = $(t.id === 'dlg-c' ? 'dlg-l' : 'dlg-c'); if (tw) tw.value = t.value; touch(); }
 });
 document.addEventListener('change', e => {
@@ -454,14 +511,72 @@ document.addEventListener('change', e => {
   else if (['model', 'count', 'ratio'].includes(t.id)) { proj.settings[t.id] = t.id === 'count' ? +t.value : t.value; genSummary(); touch(); }
 });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-port],[data-wire],[data-refdel],[data-act]');
+  const t = e.target.closest('[data-port],[data-wire],[data-refdel],[data-refup],[data-act],[data-cdel]');
   if (!t || !proj) return;
   if (t.dataset.port || t.dataset.wire) { const k = t.dataset.port || t.dataset.wire; if (k === 'motion') return; proj.cards[k].on = !proj.cards[k].on; fillFields(); touch(); }
   else if (t.dataset.refdel != null) { proj.refs.splice(+t.dataset.refdel, 1); renderRefs(); genSummary(); touch(); }
-  else if (t.dataset.act === 'lib') openLibrary();
-  else if (t.dataset.act === 'addid') openAddId();
+  else if (t.dataset.cdel) delCard(t.dataset.cdel);
+  else if (t.dataset.refup != null) pickUpload(proj.refs[+t.dataset.refup]?.role || 'char', +t.dataset.refup);
+  else if (t.dataset.act === 'up') pickUpload(t.dataset.role);
+  else if (t.dataset.act === 'lib') openLibrary(t.dataset.role);
+  else if (t.dataset.act === 'addid') openAddId(t.dataset.role);
+  else if (t.dataset.act === 'addcard') openAddCard();
   else if (t.dataset.act === 'fun') openCase(pid);
 });
+
+/* 從電腦上傳參考圖（存在這個網頁裡；要由 Claude 匯入 Higgsfield 後才會用在生成和送 FUN） */
+let upTarget = null;
+function pickUpload(role, idx = null) {
+  if (!assets) { note('這個檢視不能上傳圖片（要用你自己的帳號打開網頁）。', true); return; }
+  upTarget = {role: role === 'scene' ? 'scene' : 'char', idx};
+  const f = $('upf'); f.multiple = idx == null; f.value = ''; f.click();
+}
+$('upf').addEventListener('change', async e => {
+  const files = [...e.target.files], tg = upTarget; upTarget = null;
+  if (!files.length || !tg || !proj) return;
+  let ok = 0;
+  for (const f of files) {
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { note(`「${f.name}」不是 PNG、JPG 或 WEBP 圖片。`, true); continue; }
+    if (f.size > 20 * 1024 * 1024) { note(`「${f.name}」超過 20 MB，請先縮小。`, true); continue; }
+    note(`上傳中：${f.name}…`);
+    try {
+      const a = await assets.upload(f);
+      if (tg.idx != null && proj.refs[tg.idx]) Object.assign(proj.refs[tg.idx], {asset: a.id, id: '', url: '', at: Date.now()});
+      else proj.refs.push({id: '', asset: a.id, url: '', label: f.name.replace(/\.[^.]+$/, '').slice(0, 30) || '參考圖', on: true, role: tg.role, at: Date.now()});
+      ok++;
+    } catch (er) { note(`上傳失敗：${f.name}（${errMsg(er)}）`, true); }
+  }
+  if (ok) { renderRefs(); genSummary(); touch(); note(`已上傳 ${ok} 張。請跟 Claude 說「匯入參考圖」，匯入 Higgsfield 後就會用在生成和送 FUN。`); }
+});
+
+/* 新增、刪除自訂卡片 */
+function openAddCard() {
+  if (!proj) return;
+  openDlg(`<h2>新增卡片</h2><p style="font-size:14px">選一個名稱或自己打。新卡片會連到 GENERATE，內容會用「【名稱】」寫進圖片提示詞。</p>
+    <div class="row">${CUSTOM_NAMES.map(n => `<button class="mini" data-cname="${n}">${n}</button>`).join('')}</div>
+    <input type="text" id="ac-n" style="width:100%;margin-top:10px" placeholder="卡片名稱，例如 道具">
+    <textarea id="ac-t" rows="3" style="margin-top:8px" placeholder="內容，例如：床頭有一盞星星造型小夜燈，地上散落兩本繪本。"></textarea>
+    <div class="row" style="margin-top:12px"><button class="pri" id="ac-ok">新增</button><button data-close>取消</button></div>`);
+  $('dlgin').onclick = e => { const b = e.target.closest('[data-cname]'); if (b) { $('ac-n').value = b.dataset.cname; $('ac-t').focus(); } };
+  $('ac-ok').onclick = () => {
+    const title = $('ac-n').value.trim().slice(0, 20) || '自訂';
+    const k = 'x_' + Date.now().toString(36);
+    const cv = $('canvas'), n = customKeys().length;
+    let x = 40 + (n % 3) * 320, y = 900 + Math.floor(n / 3) * 260;
+    if (!document.body.classList.contains('listmode') && cv.clientWidth) {
+      x = Math.round((cv.clientWidth / 2 - view.x) / view.z - 140 + (n % 4) * 24); y = Math.round((cv.clientHeight / 2 - view.y) / view.z - 120 + (n % 4) * 24);
+    }
+    proj.cards[k] = {title, text: $('ac-t').value.trim(), on: true, x, y};
+    closeDlg(); fillFields(); touch(); genSummary();
+    note(`已新增「${title}」卡片，拖標題列可以移動位置。`);
+  };
+}
+function delCard(k) {
+  const c = proj.cards[k]; if (!c) return;
+  openDlg(`<h2>刪除「${esc(c.title || '自訂')}」卡片？</h2><p>卡片裡的文字會一起刪掉，之後的生成不會再用到它。（已送出的生成紀錄不受影響。）</p>
+    <div class="row"><button class="pri" id="cd-ok">刪除</button><button data-close>取消</button></div>`);
+  $('cd-ok').onclick = () => { delete proj.cards[k]; closeDlg(); fillFields(); touch(); genSummary(); };
+}
 
 /* 顯示方式 */
 function setMode(list) {
@@ -492,6 +607,11 @@ function openProject(id) {
   pid = id; proj = JSON.parse(JSON.stringify(p.data));
   for (const c of CARDS) proj.cards[c.k] ??= {text: c.to ? TEMPLATE[c.k] : '', on: true, x: c.x, y: c.y, ...(c.to ? {seconds: 5, dialog: ''} : {})};
   proj.refs ??= []; proj.settings ??= {model: 'auto', count: 4, ratio: '16:9'};
+  // 舊版預設位置：場景卡多了參考圖會變高，沒被移動過的卡片換到新位置，避免重疊
+  for (const [k, ox, oy] of [['lock', 40, 660], ['shot', 360, 300], ['prompt', 360, 570]]) {
+    const c = proj.cards[k], d = CARDS.find(x => x.k === k);
+    if (c.x === ox && c.y === oy) { c.x = d.x; c.y = d.y; }
+  }
   try { localStorage.setItem('sb-proj', id); } catch {}
   renderProjSelect(); fillFields();
   subscribeBatches();
@@ -499,7 +619,7 @@ function openProject(id) {
 $('proj').onchange = e => openProject(e.target.value);
 $('newp').onclick = () => {
   openDlg(`<h2>新專案</h2><p>名稱（例如集數或鏡號）</p><input type="text" id="np-name" style="width:100%" value="新的一鏡">
-  <label class="tg" style="margin-top:10px"><input type="checkbox" id="np-copy" ${proj ? 'checked' : ''}>沿用目前專案的風格、角色鎖定和參考圖</label>
+  <label class="tg" style="margin-top:10px"><input type="checkbox" id="np-copy" ${proj ? 'checked' : ''}>沿用目前專案的風格、角色鎖定、角色參考圖和自訂卡片</label>
   <div class="row" style="margin-top:14px"><button class="pri" id="np-ok">建立</button><button data-close>取消</button></div>`);
   $('np-ok').onclick = async () => {
     if (!db) return;
@@ -507,7 +627,8 @@ $('newp').onclick = () => {
     const body = newProject(name);
     if ($('np-copy').checked && proj) {
       for (const k of ['style', 'sheet', 'lock', 'prompt']) body.cards[k] = JSON.parse(JSON.stringify(proj.cards[k]));
-      body.refs = JSON.parse(JSON.stringify(proj.refs)); body.settings = {...proj.settings};
+      for (const k of customKeys()) body.cards[k] = JSON.parse(JSON.stringify(proj.cards[k]));
+      body.refs = JSON.parse(JSON.stringify(proj.refs.filter(r => roleOf(r) === 'char'))); body.settings = {...proj.settings};
     }
     const ref = db.collection('projects').doc();
     closeDlg();
@@ -756,7 +877,7 @@ document.addEventListener('click', async e => {
     const [jid, idx, bid] = t.dataset.asref.split('|');
     const b = batches.find(x => x.id === bid); const j = b?.data.jobs.find(q => q.job_id === jid);
     if (proj.refs.some(r => r.id === jid)) { note('這張已經在參考圖裡。'); return; }
-    proj.refs.push({id: jid, label: `定版圖（${proj.name} 第 ${+idx + 1} 版）`, on: true, url: j?.url || ''});
+    proj.refs.push({id: jid, label: `定版圖（${proj.name} 第 ${+idx + 1} 版）`, on: true, url: j?.url || '', role: 'char'});
     renderRefs(); genSummary(); touch(); note('已加入角色三視圖卡的參考圖，下一次生成會一起送出。');
   } else if (t.dataset.restore) {
     const b = batches.find(x => x.id === t.dataset.restore); if (!b) return;
@@ -766,9 +887,11 @@ document.addEventListener('click', async e => {
 });
 
 /* ---------- 參考圖：圖庫與貼上 ---------- */
-async function openLibrary() {
+async function openLibrary(role = 'char') {
   if (!mcp) { note('連不到 Higgsfield，無法讀圖庫。', true); return; }
-  openDlg(`<h2>從 Higgsfield 圖庫加入</h2><p>讀取中…</p>`);
+  role = role === 'scene' ? 'scene' : 'char';
+  const where = role === 'scene' ? '場景卡' : '角色三視圖卡';
+  openDlg(`<h2>從 Higgsfield 圖庫加入（${where}）</h2><p>讀取中…</p>`);
   try {
     const r = await mcp.callTool(HF, 'show_medias', {type: 'image', size: 60}, {cache: false});
     const items = new Map();
@@ -779,28 +902,29 @@ async function openLibrary() {
     }
     const list = [...items.values()];
     if (!dlg.open) return;
-    $('dlgin').innerHTML = `<h2>從 Higgsfield 圖庫加入</h2><p style="font-size:14px;color:var(--soft)">網頁內不能直接顯示外部圖片，請按「看圖」確認是哪一張，再取名加入。</p>
+    $('dlgin').innerHTML = `<h2>從 Higgsfield 圖庫加入（${where}）</h2><p style="font-size:14px;color:var(--soft)">網頁內不能直接顯示外部圖片，請按「看圖」確認是哪一張，再取名加入。</p>
       <ul class="lib">${list.map((m, i) => `<li><code>${esc(m.id.slice(0, 8))}… ${m.at ? esc(new Date(m.at * 1000).toLocaleDateString('zh-TW')) : ''}</code>
       ${/^https:\/\//.test(m.url) ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">看圖</a>` : ''}
-      <input type="text" id="lb-${i}" placeholder="名稱，例如 小玥三視圖" style="flex:1 1 160px">
+      <input type="text" id="lb-${i}" placeholder="${role === 'scene' ? '名稱，例如 小則臥室' : '名稱，例如 小玥三視圖'}" style="flex:1 1 160px">
       <button class="mini" data-libadd="${i}">加入</button></li>`).join('') || '<li>圖庫是空的。</li>'}</ul>
       <div class="row"><button data-close>完成</button></div>`;
     $('dlgin').onclick = e => {
       const b = e.target.closest('[data-libadd]'); if (!b) return;
       const m = list[+b.dataset.libadd];
-      if (proj.refs.some(r => r.id === m.id)) { b.textContent = '已在清單'; return; }
-      proj.refs.push({id: m.id, label: $('lb-' + b.dataset.libadd).value.trim() || '參考圖', on: true, url: m.url});
+      if (proj.refs.some(r => r.id === m.id && roleOf(r) === role)) { b.textContent = '已在清單'; return; }
+      proj.refs.push({id: m.id, label: $('lb-' + b.dataset.libadd).value.trim() || (role === 'scene' ? '場景圖' : '參考圖'), on: true, url: m.url, role});
       b.textContent = '已加入'; b.disabled = true; renderRefs(); genSummary(); touch();
     };
   } catch (e) { $('dlgin').innerHTML = `<h2>讀不到圖庫</h2><div class="warn">${esc(errMsg(e))}</div><button data-close>關閉</button>`; }
 }
-function openAddId() {
-  openDlg(`<h2>加入參考圖</h2><p style="font-size:14px">貼上 Higgsfield 的圖片 ID、生成工作 ID，或 https 開頭的圖片網址（網址會先匯入 Higgsfield）。</p>
-    <input type="text" id="ai-v" style="width:100%" placeholder="ID 或 https://…"><input type="text" id="ai-l" style="width:100%;margin-top:8px" placeholder="名稱，例如 小則三視圖">
+function openAddId(role = 'char') {
+  role = role === 'scene' ? 'scene' : 'char';
+  openDlg(`<h2>加入${role === 'scene' ? '場景' : '角色'}參考圖</h2><p style="font-size:14px">貼上 Higgsfield 的圖片 ID、生成工作 ID，或 https 開頭的圖片網址（網址會先匯入 Higgsfield）。</p>
+    <input type="text" id="ai-v" style="width:100%" placeholder="ID 或 https://…"><input type="text" id="ai-l" style="width:100%;margin-top:8px" placeholder="${role === 'scene' ? '名稱，例如 小則臥室' : '名稱，例如 小則三視圖'}">
     <div class="warn" id="ai-e" hidden></div>
     <div class="row" style="margin-top:12px"><button class="pri" id="ai-ok">加入</button><button data-close>取消</button></div>`);
   $('ai-ok').onclick = async () => {
-    const v = $('ai-v').value.trim(), label = $('ai-l').value.trim() || '參考圖', er = $('ai-e');
+    const v = $('ai-v').value.trim(), label = $('ai-l').value.trim() || (role === 'scene' ? '場景圖' : '參考圖'), er = $('ai-e');
     let id = (v.match(/^[0-9a-f-]{36}$/i) || [])[0], url = '';
     if (!id && /^https:\/\//.test(v)) {
       if (!mcp) { er.hidden = false; er.textContent = '連不到 Higgsfield，無法匯入網址。'; return; }
@@ -812,7 +936,7 @@ function openAddId() {
       } catch (e) { er.hidden = false; er.textContent = '匯入失敗：' + errMsg(e); $('ai-ok').disabled = false; $('ai-ok').textContent = '加入'; return; }
     }
     if (!id) { er.hidden = false; er.textContent = '看不出是 ID 或 https 網址。'; return; }
-    proj.refs.push({id, label, on: true, url}); renderRefs(); genSummary(); touch(); closeDlg();
+    proj.refs.push({id, label, on: true, url, role}); renderRefs(); genSummary(); touch(); closeDlg();
   };
 }
 
@@ -848,7 +972,7 @@ async function openCase(pre) {
     const shots = ss.map((x, i) => { const d = x.data, m = d.cards.motion || {};
       return {no: 'S' + String(i + 1).padStart(2, '0'), pid: x.id, name: d.name, seconds: m.seconds || 5, motion: m.text || '',
         dialog: parseDialog(m.dialog), prompt: videoPrompt(d), frame: {...d.frame},
-        refs: (d.refs || []).filter(r => r.on !== false && /^https:\/\//.test(r.url || '') && r.id !== d.frame?.job_id).slice(0, 8).map(r => ({id: r.id, label: r.label || '參考圖', url: r.url}))}; });
+        refs: funRefs(d).map(r => ({id: r.id, label: r.label || '參考圖', url: r.url, role: roleOf(r)}))}; });
     const sec = shots.reduce((a, x) => a + x.seconds, 0);
     const body = {title, ratio: ss[0].data.settings.ratio, model: FUN_MODEL, created: Date.now(), status: '待轉送', note: '等 Claude 轉進電腦收件匣',
       shots, est: {seconds: sec, cny: +(sec * CNY_PER_SEC).toFixed(2)}};
@@ -891,7 +1015,7 @@ proj = newProject('（載入中）'); fillFields(); fitView();
 
 (async () => {
   const use = n => self.claude?.use ? self.claude.use(n).catch(() => null) : Promise.resolve(null);
-  [db, mcp, embed] = await Promise.all([use('db'), use('mcp'), use('embed')]);
+  [db, mcp, embed, assets] = await Promise.all([use('db'), use('mcp'), use('embed'), use('assets')]);
   if (!mcp) note('這個檢視連不到 Higgsfield：可以編輯卡片、複製提示詞，但不能直接生圖。');
   else loadBalance();
   if (!db) { note('沒有登入 claude.ai，專案無法存檔；目前顯示的是範本。', true); return; }
