@@ -123,6 +123,8 @@ dialog h2{margin:0 0 10px;font-size:22px}
   <select id="proj" aria-label="選擇專案"></select>
   <button id="newp">新專案</button>
   <button id="renp">改名</button>
+  <button id="dupp">複製</button>
+  <button id="delp">刪除</button>
   <span class="sp"></span>
   <div class="seg" role="group" aria-label="顯示方式">
     <button id="m-canvas" aria-pressed="true">節點</button>
@@ -641,6 +643,49 @@ $('renp').onclick = () => {
   openDlg(`<h2>專案改名</h2><input type="text" id="rn" style="width:100%" value="${esc(proj.name)}">
   <div class="row" style="margin-top:14px"><button class="pri" id="rn-ok">儲存</button><button data-close>取消</button></div>`);
   $('rn-ok').onclick = () => { proj.name = $('rn').value.trim() || '未命名'; const p = projects.find(x => x.id === pid); if (p) p.data = {...p.data, name: proj.name}; renderProjSelect(); touch(); closeDlg(); };
+};
+
+$('dupp').onclick = () => {
+  if (!proj || !db) return;
+  openDlg(`<h2>複製專案</h2><p>會複製所有卡片（含自訂卡片）、參考圖和生成設定。生成紀錄不會複製。</p>
+    <label for="dp-n">新專案名稱</label><input type="text" id="dp-n" style="width:100%" value="${esc(proj.name + '（複製）')}">
+    <label class="tg" style="margin-top:10px"><input type="checkbox" id="dp-f" ${proj.frame?.url ? '' : 'disabled'}>也複製定版圖（首幀）${proj.frame?.url ? '' : '（這個專案還沒有定版）'}</label>
+    <div class="row" style="margin-top:14px"><button class="pri" id="dp-ok">複製</button><button data-close>取消</button></div>`);
+  $('dp-ok').onclick = async () => {
+    await flush();
+    const body = JSON.parse(JSON.stringify(proj));
+    body.name = $('dp-n').value.trim() || '未命名'; body.created = body.updated = Date.now();
+    if (!$('dp-f').checked) delete body.frame;
+    const ref = db.collection('projects').doc();
+    $('dp-ok').disabled = true;
+    try { await ref.set(body); closeDlg(); projects.push({id: ref.id, data: body}); openProject(ref.id); note(`已複製成「${body.name}」，現在開的是新的這份。`); }
+    catch (e) { $('dp-ok').disabled = false; note('複製失敗：' + errMsg(e), true); }
+  };
+};
+$('delp').onclick = () => {
+  if (!proj || !db) return;
+  const id = pid, name = proj.name;
+  openDlg(`<h2>刪除「${esc(name)}」？</h2><p>這個專案的卡片、參考圖清單和生成紀錄都會刪掉，<b>不能復原</b>。</p>
+    <p style="font-size:14px;color:var(--soft)">已經生成在 Higgsfield 的圖片不會被刪（還在 Higgsfield 圖庫）；已排入送 FUN 的送件也不受影響。想保留一份可以先按「複製」。</p>
+    <div class="warn" id="dl-e" hidden></div>
+    <div class="row" style="margin-top:14px"><button class="pri" id="dl-ok" style="background:var(--bad);border-color:var(--bad)">確定刪除</button><button data-close>取消</button></div>`);
+  $('dl-ok').onclick = async () => {
+    $('dl-ok').disabled = true; $('dl-ok').textContent = '刪除中…';
+    try {
+      clearTimeout(saveTimer); dirty = false; await saving;
+      const bs = await db.collection('projects/' + id + '/batches').get();
+      for (const d of bs.docs) await db.doc(`projects/${id}/batches/${d.id}`).delete();
+      unBatches?.(); unBatches = null;
+      await db.doc('projects/' + id).delete();
+      projects = projects.filter(x => x.id !== id);
+      pid = null; proj = null;
+      try { localStorage.removeItem('sb-proj'); } catch {}
+      closeDlg();
+      if (projects.length) openProject(projects[0].id);
+      else { renderProjSelect(); batchEls.clear(); $('batches').innerHTML = ''; }
+      note(`已刪除「${name}」。`);
+    } catch (e) { const er = $('dl-e'); er.hidden = false; er.textContent = '刪除失敗：' + errMsg(e); $('dl-ok').disabled = false; $('dl-ok').textContent = '確定刪除'; }
+  };
 };
 
 /* ---------- Higgsfield 呼叫 ---------- */
