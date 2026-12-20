@@ -1,4 +1,4 @@
-# Xmoto 網頁上傳（在家裡電腦執行）
+﻿# Xmoto 網頁上傳（在家裡電腦執行）
 # 用法：先把 webtxt.b64（檔案打包）和 webtxt.sha256（核對碼）放到 C:\xmoto-queue，再執行：
 #   powershell -ExecutionPolicy Bypass -File C:\xmoto-queue\deploy-web.ps1
 # 流程：解開 → 逐一核對 SHA256 → 用桌面的 upload-web-to-r2.json 當樣板做成 n8n 流程 → 上傳到 R2
@@ -12,6 +12,8 @@ New-Item -ItemType Directory $d | Out-Null
 [IO.File]::WriteAllBytes("$d\p.tar.xz", [Convert]::FromBase64String((Get-Content "$root\webtxt.b64" -Raw).Trim()))
 tar -xJf "$d\p.tar.xz" -C $d
 Remove-Item "$d\p.tar.xz"
+# 圖片等大檔可事先放在 C:\xmoto-queue\web-extra（例如 web-extra\img\xxx.jpg），一樣會逐一核對 SHA256
+if (Test-Path "$root\web-extra") { Copy-Item "$root\web-extra\*" $d -Recurse -Force }
 $names = @()
 foreach ($line in Get-Content "$root\webtxt.sha256") {
   if (-not $line.Trim()) { continue }
