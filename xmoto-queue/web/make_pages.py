@@ -9,7 +9,7 @@ FB = "https://www.facebook.com/profile.php?id=61579044714066"
 IG = "https://www.instagram.com/xmoto77/"
 TH = "https://www.threads.com/@xmoto77"
 STORE = {"@id": "https://xmotofy.com/#store"}
-UPDATED = "2026-12-20"
+UPDATED = "2026-12-21"
 
 CSS = """
 :root{--bg:#15191b;--panel:#1d2326;--panel2:#111517;--line:#2c3438;--ink:#e8eeea;--mute:#93a69d;--green:#175e4c;--amber:#f2c230;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace}
@@ -42,10 +42,15 @@ figcaption{color:var(--mute);font-size:14px;margin-top:6px}
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .gallery figure{margin:0}
 .related a{display:block;margin:4px 0}
+.sitefoot{text-align:center;color:var(--mute);font-size:14px;margin-top:22px}
+.sitefoot p{margin:0}
 @media(max-width:600px){body{border-left-width:4px}section{padding:18px}h1{font-size:23px}}
 """
 
 def page(name, title, desc, ld, body, image="https://xmotofy.com/og-image.jpg"):
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Xmoto 豐原-中正店", "item": "https://xmotofy.com/"},
+        {"@type": "ListItem", "position": 2, "name": title.split("｜")[0], "item": f"https://xmotofy.com/{name}"}]}
     html = f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -62,10 +67,15 @@ def page(name, title, desc, ld, body, image="https://xmotofy.com/og-image.jpg"):
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1)}
 </script>
+<script type="application/ld+json">
+{json.dumps(crumb, ensure_ascii=False)}
+</script>
 <style>{CSS}</style></head>
 <body><div class="wrap">
 <nav class="top" aria-label="網站導覽"><a href="./">← 洗車機即時狀態</a><a href="guide.html">洗車教學</a><a href="wash-frequency.html">多久洗一次</a><a href="after-rain.html">雨後洗車</a><a href="about.html">關於我們</a></nav>
 {body}
+<footer class="sitefoot"><p>本網站由 <a href="about.html">Xmoto 豐原-中正店</a> 店長維護・更新於 {UPDATED}</p>
+<p>臺中市豐原區中正路 524 之 1 號・<a href="tel:+886980181151">0980-181-151</a>・<a href="privacy.html">隱私權說明</a></p></footer>
 </div></body></html>
 """
     (here / name).write_text(html, encoding="utf-8")
@@ -251,5 +261,27 @@ qa_article("after-rain.html",
     [("還在下雨，可以去洗車嗎？", "可以，店內有屋頂、24 小時營業。不過洗完騎出去馬上又會髒，等雨停再洗比較划算。"),
      ("淋雨後車廂進水怎麼辦？", "先把車廂裡的東西拿出來，打開車廂讓它通風晾乾。")],
     "store-inside.jpg")
+
+# ---------- 隱私權說明 ----------
+page("privacy.html", "隱私權說明｜Xmoto 豐原-中正店",
+     "Xmoto 豐原-中正店網站與門市的隱私權說明：網站不使用追蹤 Cookie、不公開監視器影像，只顯示洗車機使用狀態。",
+     {"@context": "https://schema.org", "@type": "WebPage", "@id": "https://xmotofy.com/privacy.html#page",
+      "url": "https://xmotofy.com/privacy.html", "name": "隱私權說明｜Xmoto 豐原-中正店", "inLanguage": "zh-Hant-TW",
+      "dateModified": UPDATED, "publisher": STORE},
+     f"""<h1>隱私權說明</h1>
+<p class="meta">Xmoto 豐原-中正店・更新於 {UPDATED}</p>
+<section><h2>網站會收集什麼</h2>
+<ul>
+<li>網站不需要登入，也不會請你填寫任何個人資料</li>
+<li>我們使用 Cloudflare Web Analytics 統計瀏覽次數，這個服務不使用 Cookie，也不會辨識個人身分</li>
+</ul></section>
+<section><h2>洗車機狀態怎麼來的</h2>
+<p>店內設有監視器，用於門市安全，以及判斷洗車機是否使用中、現場有幾台在等。網站上只顯示「使用中／空閒」和等待台數，<strong>不會公開任何監視器影像</strong>。</p></section>
+<section><h2>聯絡我們時</h2>
+<p>你透過 LINE 或電話聯絡我們時提供的資訊，只用來處理你的問題，不會提供給其他人。</p></section>
+<section><h2>有問題？</h2>
+<p>對隱私有任何疑問，歡迎聯絡店長：</p>
+<a class="btn line" href="{LINE}" target="_blank" rel="noopener">LINE 客服</a><a class="btn" href="tel:+886980181151">0980-181-151</a></section>
+""")
 
 print("about.html, guide.html, wash-frequency.html, after-rain.html updated")
