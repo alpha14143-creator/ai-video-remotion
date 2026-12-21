@@ -1,9 +1,10 @@
 {
  "date": "2026-12-18",
- "generatedAt": "2026-12-18T06:01:16.352Z",
+ "generatedAt": "2026-12-21T02:04:12.993Z",
  "shortBan": true,
  "us": {
-  "available": false
+  "available": true,
+  "predGap": 0.67
  },
  "picks": [
   {
@@ -26,7 +27,7 @@
     "valid": true,
     "rr": 1.43
    },
-   "estOpen": null,
+   "estOpen": 28.2,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 3.7%",
@@ -55,7 +56,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": null,
+   "estOpen": 400,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 3.2 倍",
@@ -83,7 +84,7 @@
     "valid": true,
     "rr": 1.85
    },
-   "estOpen": null,
+   "estOpen": 162,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.4 個 ATR",
@@ -111,7 +112,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": null,
+   "estOpen": 391.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.1 個 ATR",
@@ -139,7 +140,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": null,
+   "estOpen": 85.7,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.1 個 ATR",
@@ -148,9 +149,9 @@
    "atr": 8.33
   },
   {
-   "code": "7717",
-   "name": "萊德光電-KY",
-   "market": "上櫃",
+   "code": "2480",
+   "name": "敦陽科",
+   "market": "上市",
    "kind": "swing",
    "cheap": false,
    "plan": {
@@ -159,21 +160,21 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "拉回到 10 日線附近 720.00 不破時分批買進",
-    "entry": 720,
-    "stop": 662,
-    "t1": 835,
-    "t2": 893,
+    "when": "拉回到 10 日線附近 188.50 不破時分批買進",
+    "entry": 188.5,
+    "stop": 175.5,
+    "t1": 214.5,
+    "t2": 227.5,
     "valid": true,
-    "rr": 1.98
+    "rr": 2
    },
-   "estOpen": null,
+   "estOpen": 197,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 +0.7 個 ATR",
-    "RSI 68"
+    "距 10 日線 +0.6 個 ATR",
+    "RSI 59"
    ],
-   "atr": 66.86
+   "atr": 13
   },
   {
    "code": "2468",
@@ -195,7 +196,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": null,
+   "estOpen": 71.2,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.1 個 ATR",
@@ -223,13 +224,41 @@
     "valid": true,
     "rr": 1.93
    },
-   "estOpen": null,
+   "estOpen": 116.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.7 個 ATR",
     "RSI 54"
    ],
    "atr": 10.46
+  },
+  {
+   "code": "4533",
+   "name": "協易機",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 31.55 不破時分批買進",
+    "entry": 31.55,
+    "stop": 29,
+    "t1": 36.6,
+    "t2": 39.1,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": 34.3,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.8 個 ATR",
+    "RSI 62"
+   ],
+   "atr": 3.09
   },
   {
    "code": "2412",
@@ -251,41 +280,13 @@
     "valid": true,
     "rr": 1.94
    },
-   "estOpen": null,
+   "estOpen": 173,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.8 個 ATR",
     "RSI 64"
    ],
    "atr": 3.82
-  },
-  {
-   "code": "3293",
-   "name": "鈊象",
-   "market": "上櫃",
-   "kind": "swing",
-   "cheap": false,
-   "plan": {
-    "id": "sw1",
-    "label": "做多・拉回買",
-    "side": "long",
-    "type": "swing",
-    "rec": "good",
-    "when": "拉回到 10 日線附近 806.00 不破時分批買進",
-    "entry": 806,
-    "stop": 768,
-    "t1": 881,
-    "t2": 918,
-    "valid": true,
-    "rr": 1.97
-   },
-   "estOpen": null,
-   "reasons": [
-    "多頭趨勢中拉回",
-    "距 10 日線 +0.4 個 ATR",
-    "RSI 53"
-   ],
-   "atr": 27.36
   }
  ]
 }
