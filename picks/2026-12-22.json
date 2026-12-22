@@ -1,0 +1,431 @@
+{
+ "date": "2026-12-22",
+ "generatedAt": "2026-12-22T06:46:44.815Z",
+ "shortBan": true,
+ "us": {
+  "available": false
+ },
+ "picks": [
+  {
+   "code": "2884",
+   "name": "玉山金",
+   "market": "上市",
+   "kind": "daytrade",
+   "cheap": false,
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 38.50（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 38.5,
+    "stop": 38.9,
+    "t1": 37.95,
+    "t2": 37.35,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.37
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 3.1%",
+    "20 日均成交 13.9 億",
+    "近 5 日量增 1.2 倍"
+   ],
+   "atr": 1.19
+  },
+  {
+   "code": "2887",
+   "name": "台新新光金",
+   "market": "上市",
+   "kind": "daytrade",
+   "cheap": false,
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 31.65（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 31.65,
+    "stop": 32.05,
+    "t1": 31.05,
+    "t2": 30.4,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.5
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 4.0%",
+    "20 日均成交 24.2 億"
+   ],
+   "atr": 1.25
+  },
+  {
+   "code": "3481",
+   "name": "群創",
+   "market": "上市",
+   "kind": "daytrade",
+   "cheap": false,
+   "plan": {
+    "id": "dt4",
+    "label": "做空・反彈遇壓",
+    "side": "short",
+    "when": "反彈到 32.65（壓力位）過不去、出現黑 K 時先賣",
+    "entry": 32.65,
+    "stop": 33.35,
+    "t1": 31.55,
+    "t2": 30.45,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.57
+   },
+   "estOpen": null,
+   "reasons": [
+    "空頭趨勢，月線向下",
+    "每日波動 7.0%",
+    "20 日均成交 29.8 億"
+   ],
+   "atr": 2.24
+  },
+  {
+   "code": "3227",
+   "name": "原相",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 213.00 時買進",
+    "entry": 213.5,
+    "stop": 196,
+    "t1": 247.5,
+    "t2": 264.5,
+    "valid": true,
+    "rr": 1.94
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 3.0 倍",
+    "RSI 68"
+   ],
+   "atr": 7.71
+  },
+  {
+   "code": "6690",
+   "name": "安碁資訊",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 390.50 時買進",
+    "entry": 391,
+    "stop": 359.5,
+    "t1": 453.5,
+    "t2": 484.5,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 2.6 倍",
+    "RSI 74"
+   ],
+   "atr": 33.96
+  },
+  {
+   "code": "4576",
+   "name": "大銀微系統",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw2",
+    "label": "做多・突破買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "收盤站上 20 日高點 321.00 時買進",
+    "entry": 321.5,
+    "stop": 295.5,
+    "t1": 372.5,
+    "t2": 398.5,
+    "valid": true,
+    "rr": 1.96
+   },
+   "estOpen": null,
+   "reasons": [
+    "帶量突破 20 日高點",
+    "成交量為均量 2.3 倍",
+    "RSI 74"
+   ],
+   "atr": 24.43
+  },
+  {
+   "code": "6919",
+   "name": "康霈*",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 80.80 不破時分批買進",
+    "entry": 80.8,
+    "stop": 74.3,
+    "t1": 93.7,
+    "t2": 100,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.3 個 ATR",
+    "RSI 66"
+   ],
+   "atr": 6.22
+  },
+  {
+   "code": "4916",
+   "name": "事欣科",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 109.00 不破時分批買進",
+    "entry": 109,
+    "stop": 100,
+    "t1": 126.5,
+    "t2": 135,
+    "valid": true,
+    "rr": 1.94
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.3 個 ATR",
+    "RSI 53"
+   ],
+   "atr": 9.96
+  },
+  {
+   "code": "6811",
+   "name": "宏碁資訊",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 266.00 不破時分批買進",
+    "entry": 266,
+    "stop": 244.5,
+    "t1": 308,
+    "t2": 329.5,
+    "valid": true,
+    "rr": 1.95
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.4 個 ATR",
+    "RSI 61"
+   ],
+   "atr": 22.86
+  },
+  {
+   "code": "1476",
+   "name": "儒鴻",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": false,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 390.50 不破時分批買進",
+    "entry": 390.5,
+    "stop": 374,
+    "t1": 423,
+    "t2": 439,
+    "valid": true,
+    "rr": 1.97
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.4 個 ATR",
+    "RSI 55"
+   ],
+   "atr": 15.86
+  },
+  {
+   "code": "2453",
+   "name": "凌群",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 63.90 不破時分批買進",
+    "entry": 63.9,
+    "stop": 59.6,
+    "t1": 72.5,
+    "t2": 76.7,
+    "valid": true,
+    "rr": 2
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.5 個 ATR",
+    "RSI 57"
+   ],
+   "atr": 4.29
+  },
+  {
+   "code": "6221",
+   "name": "晉泰",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "目前在 10 日線（45.02）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "entry": 44.15,
+    "stop": 40.6,
+    "t1": 51.2,
+    "t2": 54.7,
+    "valid": true,
+    "rr": 1.99
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 -0.2 個 ATR",
+    "RSI 60"
+   ],
+   "atr": 4.2
+  },
+  {
+   "code": "7767",
+   "name": "仁大資訊",
+   "market": "上櫃",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 83.00 不破時分批買進",
+    "entry": 83,
+    "stop": 76.3,
+    "t1": 96.2,
+    "t2": 102.5,
+    "valid": true,
+    "rr": 1.97
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +1.0 個 ATR",
+    "RSI 66"
+   ],
+   "atr": 8.71
+  },
+  {
+   "code": "9933",
+   "name": "中鼎",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 57.00 不破時分批買進",
+    "entry": 57,
+    "stop": 52.3,
+    "t1": 66,
+    "t2": 70.6,
+    "valid": true,
+    "rr": 1.91
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.5 個 ATR",
+    "RSI 50"
+   ],
+   "atr": 3.4
+  },
+  {
+   "code": "2468",
+   "name": "華經",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "目前在 10 日線（71.83）下方，等收盤站回 10 日線再買；價格是用現價算的參考",
+    "entry": 70.7,
+    "stop": 65,
+    "t1": 82,
+    "t2": 87.6,
+    "valid": true,
+    "rr": 1.98
+   },
+   "estOpen": null,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 -0.2 個 ATR",
+    "RSI 53"
+   ],
+   "atr": 6.54
+  }
+ ]
+}
