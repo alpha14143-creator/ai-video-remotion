@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-21T23:43:14.093Z",
+ "generatedAt": "2026-12-22T04:01:00.155Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -16,9 +16,9 @@
   "riskAmt": 1500
  },
  "money": {
-  "realized": -1213,
+  "realized": -1113,
   "unrealized": 3750,
-  "equity": 102537,
+  "equity": 102637,
   "skipped": 46,
   "holding": 5,
   "cashUsed": 95112
@@ -96,17 +96,17 @@
       "stop": 27.950000762939453,
       "exits": [
        {
-        "px": 28.9,
+        "px": 29,
         "w": 1
        }
       ],
-      "R": -0.16,
+      "R": -0.06,
       "reason": "close",
       "H": 29,
       "L": 27.95,
       "entryIdx": 6,
       "qty": 1000,
-      "pnl": -165,
+      "pnl": -65,
       "skip": null
      },
      "qty": null,
