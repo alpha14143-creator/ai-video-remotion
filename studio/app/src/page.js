@@ -41,6 +41,9 @@ a{color:var(--amber)}.back{display:inline-block;margin-bottom:8px}[hidden]{displ
 .link{background:none;border:0;color:var(--amber);font:600 14px inherit;padding:6px 0;margin-top:4px}.tag.nan{background:#2b2418;color:#e6c08a}
 .tabs{display:flex;gap:6px;margin:0 0 6px}.tabs button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#111517;color:var(--mute);font:700 15px inherit;padding:0 4px}.tabs button[aria-selected=true]{border-color:var(--amber);color:var(--amber);background:#2a2410}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts button{flex:1 1 40%;min-height:48px;border-radius:12px;border:1px solid #3a4448;background:#111517;color:var(--ink);font:700 15px inherit}.acts button.bad{border-color:#6b2a26;color:#ff8a82}.acts button.sure{background:var(--bad);border-color:var(--bad);color:#fff}.acts .ask{flex:1 1 100%;font-size:14px;white-space:pre-line}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:8px}.phead h2{margin:0}.phead button{min-height:44px;padding:0 12px;margin:-6px -8px 0 0;background:none;border:0;color:var(--amber);font:700 15px inherit}
+.item.pick{display:flex;gap:12px;align-items:flex-start;margin:0;font-size:16px;color:var(--ink);cursor:pointer}.item.pick input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:var(--amber)}.item.pick>div{flex:1;min-width:0}
+#bar{position:fixed;left:0;right:0;bottom:calc(49px + env(safe-area-inset-bottom));z-index:40;background:#101416;border-top:1px solid var(--line);padding:4px 14px 10px}#bar .in{width:min(100%,640px);margin:0 auto}#bar .acts{margin-top:8px}#bar .acts button:disabled{opacity:.45}body.picking main{padding-bottom:230px}
 .badge{background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;margin-left:4px}
 </style></head><body><main>
 <header><h1>AI 影片工作室</h1><span class="who">__EMAIL__</span></header>
@@ -76,32 +79,50 @@ const TRASHED='已刪除';const TABS=[['run','進行中'],['done','已完成'],[
 const tabOf=s=>s===TRASHED?'trash':s==='完成'||s==='取消'?'done':'run';
 const EMPTY={run:'目前沒有進行中的專案，按下方「交付工作」開始。',done:'還沒有完成的專案。',trash:'回收桶是空的。'};
 function projItem(p){return '<a class="item" href="#/p/'+encodeURIComponent(p.id)+'">'+seriesTag(p.series)+typeTag(p.type)+statusTag(p.status)+'<b>'+esc(p.title)+'</b>'+(tabOf(p.status)==='run'?steps(p.stage):'')+'<span class="mute">更新：'+fmt(p.updated_at)+(p.credits?'　花費：'+esc(p.credits):'')+'</span></a>';}
-function showTab(list){const by={run:[],done:[],trash:[]};list.forEach(p=>by[tabOf(p.status)].push(p));$('tabs').innerHTML=TABS.map(([k,n])=>'<button type="button" role="tab" data-tab="'+k+'" aria-selected="'+(k===tab)+'">'+n+' '+by[k].length+'</button>').join('');
-$('plist').innerHTML=by[tab].map(projItem).join('')||'<p class="mute">'+EMPTY[tab]+'</p>';$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;showTab(list);});}
+let picking=false;const picked=new Set();
+function endPick(){picking=false;picked.clear();document.body.classList.remove('picking');const b=$('bar');if(b)b.remove();}
+function showTab(list){const by={run:[],done:[],trash:[]};list.forEach(p=>by[tabOf(p.status)].push(p));const cur=by[tab];
+$('tabs').innerHTML=TABS.map(([k,n])=>'<button type="button" role="tab" data-tab="'+k+'" aria-selected="'+(k===tab)+'">'+n+' '+by[k].length+'</button>').join('');
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{endPick();tab=b.dataset.tab;showTab(list);});
+const pb=$('pickbtn');pb.hidden=!cur.length;pb.textContent=picking?'取消':'選取';pb.onclick=()=>{if(picking)endPick();else picking=true;showTab(list);};
+$('plist').innerHTML=(picking?cur.map(p=>'<label class="item pick"><input type="checkbox" data-pick="'+esc(p.id)+'"'+(picked.has(p.id)?' checked':'')+'><div>'+seriesTag(p.series)+typeTag(p.type)+statusTag(p.status)+'<b>'+esc(p.title)+'</b><span class="mute">更新：'+fmt(p.updated_at)+'</span></div></label>'):cur.map(projItem)).join('')||'<p class="mute">'+EMPTY[tab]+'</p>';
+if(picking)pickBar(cur);}
+// 批量操作列：固定在畫面下方，不用滑到底；一個一個送出，失敗的會列出來
+function pickBar(cur){document.body.classList.add('picking');let bar=$('bar');if(!bar){bar=document.createElement('div');bar.id='bar';document.body.appendChild(bar);}
+bar.innerHTML='<div class="in"><div class="acts" id="bacts"></div><div class="out" id="bout" role="status"></div></div>';const box=$('bacts'),out=$('bout');const boxes=[...$('plist').querySelectorAll('[data-pick]')];
+const menu=()=>{const n=picked.size,all=n===cur.length;box.innerHTML='<button type="button" id="ball">'+(all?'取消全選':'全選')+'</button>'+(tab==='trash'?['restore','purge']:['trash']).map(a=>'<button type="button" data-bact="'+a+'"'+(a==='restore'?'':' class="bad"')+(n?'':' disabled')+'>'+ACT[a][0]+'（'+n+'）</button>').join('');
+$('ball').onclick=()=>{picked.clear();if(!all)cur.forEach(p=>picked.add(p.id));boxes.forEach(b=>b.checked=!all);menu();};box.querySelectorAll('[data-bact]').forEach(b=>b.onclick=()=>ask(b.dataset.bact));};
+boxes.forEach(b=>b.onchange=()=>{if(b.checked)picked.add(b.dataset.pick);else picked.delete(b.dataset.pick);out.textContent='';menu();});
+const ask=a=>{const ids=cur.filter(p=>picked.has(p.id));const n=ids.length;const lock=v=>boxes.forEach(b=>b.disabled=v);lock(true);out.textContent='';
+const text={trash:'要刪除這 '+n+' 個專案嗎？\\n會先移到回收桶，可以還原。進行中的會停止，還沒決定的事項會作廢。',restore:'要還原這 '+n+' 個專案嗎？\\n還沒完成的會先停在「暫停」。',purge:'要永久刪除這 '+n+' 個專案嗎？無法還原！\\nApp 裡的紀錄、圖片、影片都會刪掉。電腦資料夾裡的檔案不會動。'}[a];
+box.innerHTML='<div class="ask">'+esc(text)+'</div><button type="button" id="bno">先不要</button><button type="button" id="byes"'+(a==='restore'?'':' class="sure"')+'>確定'+{trash:'刪除',restore:'還原',purge:'永久刪除'}[a]+' '+n+' 個</button>';
+$('bno').onclick=()=>{lock(false);menu();};
+$('byes').onclick=async()=>{box.querySelectorAll('button').forEach(b=>b.disabled=true);const bad=[];out.className='out';for(let i=0;i<n;i++){out.textContent='處理中 '+(i+1)+'／'+n+'…';try{await post('/api/projects/'+encodeURIComponent(ids[i].id)+'/action',{action:a});}catch(e){bad.push(ids[i].title+'：'+e.message);}}
+endPick();if((location.hash||'#/')!=='#/')return;await home();const m=$('pmsg');if(m){m.className='out '+(bad.length?'err':'ok');m.style.whiteSpace='pre-line';m.textContent=(bad.length?'完成 '+(n-bad.length)+' 個，失敗 '+bad.length+' 個：\\n'+bad.join('\\n'):'✅ 已'+{trash:'移到回收桶',restore:'還原',purge:'永久刪除'}[a]+' '+n+' 個');}};};menu();}
 // 專案操作：第一下顯示說明，第二下才真的執行
 const ACT={stop:['⏹ 停止專案','確定要停止嗎？\\n還沒決定、或同意了但還沒開始的事項會作廢。已經送出去生成的無法收回。'],resume:['▶️ 繼續專案','確定要繼續嗎？\\n總監會重新接手，要花錢的項目會再問你一次。'],trash:['🗑 刪除','確定要刪除嗎？\\n會先移到回收桶，之後可以還原。'],restore:['↩️ 還原','確定要還原嗎？\\n還沒完成的專案會先停在「暫停」。'],purge:['❌ 永久刪除','永久刪除後無法還原！\\nApp 裡的紀錄、圖片、影片都會刪掉。電腦資料夾裡的檔案不會動。']};
 function actsOf(s){return s===TRASHED?['restore','purge']:s==='暫停'?['resume','trash']:s==='完成'||s==='取消'?['trash']:['stop','trash'];}
-function actBox(){return '<div class="card"><h2>專案操作</h2><div class="acts" id="acts"></div><div class="out" id="actout"></div></div>';}
-function bindActs(p){const box=$('acts'),out=$('actout');const bad=a=>a==='trash'||a==='purge'?' class="bad"':'';
+function actBox(){return '<div class="acts" id="acts"></div><div class="out" id="actout"></div>';}
+function bindActs(p){const here=location.hash;const box=$('acts'),out=$('actout');const bad=a=>a==='trash'||a==='purge'?' class="bad"':'';
 const menu=()=>{box.innerHTML=actsOf(p.status).map(a=>'<button type="button" data-act="'+a+'"'+bad(a)+'>'+ACT[a][0]+'</button>').join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>ask(b.dataset.act));};
 const ask=a=>{out.textContent='';box.innerHTML='<div class="ask">'+esc(ACT[a][1])+'</div><button type="button" id="actno">先不要</button><button type="button" id="actyes" class="'+(bad(a)?'sure':'')+'">確定'+esc(ACT[a][0].replace(/^[^\u4e00-\u9fff]+/,''))+'</button>';$('actno').onclick=menu;
-$('actyes').onclick=async()=>{box.querySelectorAll('button').forEach(b=>b.disabled=true);out.className='out';out.textContent='處理中…';try{await post('/api/projects/'+encodeURIComponent(p.id)+'/action',{action:a});if(a==='trash'||a==='purge'){tab=a==='purge'?'trash':tabOf(p.status);location.hash='#/';}else project(p.id);}catch(e){out.className='out err';out.textContent='❌ '+e.message;menu();}};};menu();}
-async function home(){setNav('home');view.innerHTML='<div class="card mute">讀取中…</div>';
-try{const d=await api('/api/overview');STAGES=d.stages;
+$('actyes').onclick=async()=>{box.querySelectorAll('button').forEach(b=>b.disabled=true);out.className='out';out.textContent='處理中…';try{await post('/api/projects/'+encodeURIComponent(p.id)+'/action',{action:a});if(location.hash!==here)return;if(a==='trash'||a==='purge'){tab=a==='purge'?'trash':tabOf(p.status);location.hash='#/';}else project(p.id);}catch(e){out.className='out err';out.textContent='❌ '+e.message;menu();}};};menu();}
+async function home(){const here=location.hash;setNav('home');view.innerHTML='<div class="card mute">讀取中…</div>';
+try{const d=await api('/api/overview');if(location.hash!==here)return;STAGES=d.stages;
 const pend=d.pending.length?d.pending.map(e=>'<a class="item" href="#/p/'+encodeURIComponent(e.project_id)+'"><span class="tag wait">'+esc(e.kind)+'</span><b>'+esc(e.title)+'</b><span class="mute">'+esc(e.message.slice(0,60))+'</span></a>').join(''):'<p class="mute">目前沒有需要你處理的事 👍</p>';
 const waiting=d.projects.some(p=>p.status==='等總監處理');
-view.innerHTML=(waiting?wakeBox():'')+'<div class="card"><h2>待你處理'+(d.pending.length?'<span class="badge">'+d.pending.length+'</span>':'')+'</h2>'+pend+'</div><div class="card"><h2>專案</h2><div class="tabs" id="tabs" role="tablist"></div><div id="plist"></div></div><div class="card"><h2>通知</h2><div class="mute">有「等你決定」的事項時，會寄 Email 給你。</div><button class="go" id="ntest">寄測試通知信</button><div class="out" id="nout"></div></div>';document.getElementById('ntest').onclick=notifyTest;showTab(d.projects);bindWake();}
+view.innerHTML=(waiting?wakeBox():'')+'<div class="card"><h2>待你處理'+(d.pending.length?'<span class="badge">'+d.pending.length+'</span>':'')+'</h2>'+pend+'</div><div class="card"><div class="phead"><h2>專案</h2><button type="button" id="pickbtn" hidden>選取</button></div><div class="out" id="pmsg" role="status"></div><div class="tabs" id="tabs" role="tablist"></div><div id="plist"></div></div><div class="card"><h2>通知</h2><div class="mute">有「等你決定」的事項時，會寄 Email 給你。</div><button class="go" id="ntest">寄測試通知信</button><div class="out" id="nout"></div></div>';document.getElementById('ntest').onclick=notifyTest;showTab(d.projects);bindWake();}
 catch(e){view.innerHTML='<div class="card err-box">讀取失敗：'+esc(e.message)+'</div>';}}
 
-async function project(id){setNav('');view.innerHTML='<div class="card mute">讀取中…</div>';
-try{const d=await api('/api/projects/'+encodeURIComponent(id));STAGES=d.stages;const p=d.project;let req={};try{req=JSON.parse(p.request_json||'{}');}catch{}
+async function project(id){const here=location.hash;setNav('');view.innerHTML='<div class="card mute">讀取中…</div>';
+try{const d=await api('/api/projects/'+encodeURIComponent(id));if(location.hash!==here)return;STAGES=d.stages;const p=d.project;let req={};try{req=JSON.parse(p.request_json||'{}');}catch{}
 if(req.followRef)req.followText='是（格局照平面圖）';const xa=(req.assets||[]).filter(a=>!/^格局/.test(a.role));
 const reqHtml=['type:類型','bgm:背景音樂','vocal:誰來唱','space:空間','people:人物','spaces:要拍的空間','followText:照參考圖','style:風格','time:時段','kelvin:燈光色溫','camera:運鏡','opening:開場','transition:轉場','ending:片尾提問','ratio:比例','topic:主題／方向','length:長度','must:一定要有','avoid:不要出現','budget:預算','deadline:截止'].map(x=>{const[k,l]=x.split(':');const v=Array.isArray(req[k])?req[k].join('、'):req[k];return v?'<div style="white-space:pre-line"><span class="mute">'+l+'：</span>'+esc(v)+'</div>':'';}).join('')+(req.layouts||[]).map(L=>'<div class="lay"><h3>格局 '+esc(L.label)+(L.name?'｜'+esc(L.name):'')+'</h3><div style="white-space:pre-line"><span class="mute">人物動作：</span>'+esc(L.action)+'</div>'+media(L.images)+'</div>').join('')+(xa.length?'<div><span class="mute">附圖：</span>'+esc(xa.map(a=>a.role+(a.note?'（'+a.note+'）':'')).join('、'))+'</div>'+media(xa.map(a=>a.key)):'');
 const evs=d.events.map(e=>{const need=e.needs_decision&&!e.decision;const opts=parse(e.options_json);
 let dec='';if(need){dec='<div class="opts" data-ev="'+e.id+'">'+(opts.length?opts:['好','不好']).map(o=>'<button type="button" data-opt="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><label>補充說明（例：退回第 3 鏡太暗）</label><textarea data-note="'+e.id+'" maxlength="500"></textarea><button class="go" data-send="'+e.id+'">送出決定</button><p class="out" data-out="'+e.id+'"></p>';}
 else if(e.needs_decision){dec='<div class="mute">✅ 已決定：'+esc(e.decision)+(e.decision_note?'（'+esc(e.decision_note)+'）':'')+'　'+fmt(e.decided_at)+'</div>';}
 return '<div class="ev'+(need?' need':'')+'"><div class="meta">'+fmt(e.at)+'　'+esc(e.actor)+'　<span class="tag'+(need?' wait':'')+'">'+esc(e.kind)+'</span></div><div class="msg">'+esc(e.message)+'</div>'+media(parse(e.media_json))+dec+'</div>';}).join('');
-view.innerHTML='<a class="back" href="#/">← 回首頁</a><div class="card">'+seriesTag(p.series)+typeTag(req.type)+statusTag(p.status)+'<h2 style="margin-top:6px">'+esc(p.title)+'</h2>'+steps(p.stage)+(p.credits?'<div class="mute">花費：'+esc(p.credits)+'</div>':'')+(reqHtml?'<details style="margin-top:8px"><summary class="mute">需求單</summary>'+reqHtml+'</details>':'')+'</div>'+(p.status==='等總監處理'?wakeBox():'')+'<div class="card"><h2>工作紀錄</h2>'+(evs||'<p class="mute">還沒有紀錄</p>')+'</div>'+actBox();bindWake();bindActs(p);
+view.innerHTML='<a class="back" href="#/">← 回首頁</a><div class="card">'+seriesTag(p.series)+typeTag(req.type)+statusTag(p.status)+'<h2 style="margin-top:6px">'+esc(p.title)+'</h2>'+steps(p.stage)+(p.credits?'<div class="mute">花費：'+esc(p.credits)+'</div>':'')+actBox()+(reqHtml?'<details style="margin-top:8px"><summary class="mute">需求單</summary>'+reqHtml+'</details>':'')+'</div>'+(p.status==='等總監處理'?wakeBox():'')+'<div class="card"><h2>工作紀錄</h2>'+(evs||'<p class="mute">還沒有紀錄</p>')+'</div>';bindWake();bindActs(p);
 view.querySelectorAll('.opts').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));g.dataset.pick=b.dataset.opt;const o=view.querySelector('[data-out="'+g.dataset.ev+'"]');if(o.classList.contains('err'))o.textContent='';})));
 view.querySelectorAll('[data-send]').forEach(btn=>btn.addEventListener('click',async()=>{const ev=btn.dataset.send;const g=view.querySelector('.opts[data-ev="'+ev+'"]');const out=view.querySelector('[data-out="'+ev+'"]');
 if(!g.dataset.pick){out.className='out err';out.textContent='👆 請先點上面一個選項（例如「同意製作」或「要修改」），補充說明會一起送出';g.scrollIntoView({behavior:'smooth',block:'center'});return;}
@@ -196,7 +217,7 @@ layouts:[lay('A','layAName','layAAct'),lay('B','layBName','layBAct')],refs:mine.
 $('send').disabled=true;out.className='out';out.textContent='送出中…';try{const d=await post('/api/requests',b);out.className='out ok';out.textContent='✅ 已送出';setTimeout(()=>location.hash='#/p/'+encodeURIComponent(d.id),800);}
 catch(e){out.className='out err';out.textContent='❌ '+e.message;$('send').disabled=false;}});}
 
-function route(){if(!$('err').hidden)return;const h=location.hash||'#/';const m=/^#\\/p\\/(.+)$/.exec(h);
+function route(){if(!$('err').hidden)return;endPick();const h=location.hash||'#/';const m=/^#\\/p\\/(.+)$/.exec(h);
 if(m)project(decodeURIComponent(m[1]));else if(h==='#/new')newJob();else home();window.scrollTo(0,0);}
 window.addEventListener('hashchange',route);route();
 // 往下拉重新整理（手機 App 模式沒有瀏覽器的下拉更新，自己做）；填表單頁不啟用，避免打的字不見

@@ -23,7 +23,7 @@ const errors = []; page.on("pageerror", (e) => errors.push(e.message));
 const list = async () => (await page.locator("#plist .item b").allTextContents()).join("、");
 const st = (id) => db.prepare("SELECT status FROM projects WHERE id=?").get(id)?.status;
 const shot = (n) => page.screenshot({ path: `${OUT}/${n}.png`, fullPage: true });
-const go = async (id) => { await page.goto(`${base}/#/p/${id}`); await page.waitForSelector("#acts button"); };
+const go = async (id) => { await page.goto("about:blank"); await page.goto(`${base}/#/p/${id}`); await page.waitForSelector("#acts button"); };
 const until = async (id, want) => { for (let i = 0; i < 50 && st(id) !== want; i++) await page.waitForTimeout(50); assert.equal(st(id), want); };
 await page.goto(base); await page.waitForSelector("#plist .item");
 assert.equal(await list(), "主題曲、等一首歌"); await shot("1_進行中");
@@ -37,5 +37,23 @@ await page.click('[data-tab="trash"]'); assert.equal(await list(), "刷刷牙亮
 await go("p2"); await page.click('[data-act="restore"]'); await page.click("#actyes"); await until("p2", "完成"); await page.waitForSelector('[data-act="trash"]'); console.log("✅ 還原後回到完成");
 await page.click('[data-act="trash"]'); await page.click("#actyes"); await until("p2", "已刪除"); await page.waitForSelector("#tabs");
 await go("p2"); await page.click('[data-act="purge"]'); await shot("5_永久刪除確認"); await page.click("#actyes"); await until("p2", undefined); console.log("✅ 永久刪除");
+// 按鈕在第一個畫面內（不用往下滑）
+for (let i = 0; i < 30; i++) db.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message) VALUES ('p1',?,'x',4,'進度','很長的紀錄')").run(t);
+await go("p1"); const y = (await page.locator('[data-act="trash"]').boundingBox()).y; assert.ok(y < 450, "刪除按鈕位置 " + y); await page.screenshot({ path: `${OUT}/6_專案頁按鈕在上方.png` }); console.log("✅ 紀錄很長時，刪除按鈕仍在第一個畫面");
+// 批量
+for (let i = 1; i <= 12; i++) add("d" + i, "完成的影片 " + i, 8, "完成");
+await page.goto(base + "/#/"); await page.waitForSelector("#tabs button"); await page.click('[data-tab="done"]'); await page.click("#pickbtn");
+assert.ok(await page.isDisabled('[data-bact="trash"]')); console.log("✅ 沒勾選時不能按刪除");
+await page.check('[data-pick="d1"]'); await page.check('[data-pick="d2"]'); await page.screenshot({ path: `${OUT}/7_批量勾選.png` });
+await page.click('[data-bact="trash"]'); await page.screenshot({ path: `${OUT}/8_批量確認.png` }); await page.click("#bno"); assert.equal(st("d1"), "完成");
+await page.click('[data-bact="trash"]'); await page.click("#byes"); await page.waitForSelector("text=已移到回收桶 2 個"); assert.equal(st("d1"), "已刪除"); assert.equal(st("d2"), "已刪除"); assert.equal(st("d3"), "完成"); console.log("✅ 批量刪除 2 個，沒勾的不動");
+await page.click("#pickbtn"); await page.click('[data-tab="trash"]'); assert.equal(await page.locator("#bar").count(), 0); console.log("✅ 換分頁會清掉勾選");
+await page.click("#pickbtn"); await page.check('[data-pick="d1"]'); await page.click('[data-bact="restore"]'); await page.click("#byes"); await page.waitForSelector("text=已還原 1 個"); assert.equal(st("d1"), "完成"); console.log("✅ 批量還原");
+await page.click('[data-tab="done"]'); await page.click("#pickbtn"); await page.click("#ball"); await page.click('[data-bact="trash"]'); await page.click("#byes"); await page.waitForSelector("text=已移到回收桶 11 個");
+await page.click('[data-tab="trash"]'); await page.click("#pickbtn"); await page.click("#ball"); await page.locator('[data-pick]').last().scrollIntoViewIfNeeded(); await page.screenshot({ path: `${OUT}/9_回收桶批量.png` });
+db.prepare("UPDATE projects SET status='完成' WHERE id='d5'").run(); // 模擬其中一個同時被還原
+await page.click('[data-bact="purge"]'); await page.screenshot({ path: `${OUT}/10_永久刪除批量確認.png` }); await page.click("#byes"); await page.waitForSelector("text=完成 11 個，失敗 1 個");
+assert.equal(st("d5"), "完成"); assert.equal(st("d6"), undefined); assert.equal(st("p1"), "等總監處理"); console.log("✅ 批量永久刪除；失敗的會列出，其他專案不動");
+await page.click('[data-tab="run"]'); await page.click("#pickbtn"); await page.click('[data-nav="new"]'); await page.waitForSelector("#series"); assert.equal(await page.locator("#bar").count(), 0); console.log("✅ 離開首頁時操作列會消失");
 assert.deepEqual(errors, []); console.log("✅ 畫面沒有程式錯誤");
 await browser.close(); server.close();
