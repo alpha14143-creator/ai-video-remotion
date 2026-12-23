@@ -3,35 +3,50 @@
  "picksDate": "2026-12-22",
  "stocks": {
   "2884": {
-   "snaps": 15,
-   "status": "waiting",
+   "snaps": 16,
+   "status": "nofill",
    "last": {
-    "t": "09:28:32",
+    "t": "09:31:10",
     "h": 38.25,
     "l": 37.7,
     "p": null
-   }
+   },
+   "mode": "rt",
+   "H": 38.25,
+   "L": 37.7,
+   "rangeAt": "09:31",
+   "note": "還沒漲破 09:30 的最高價"
   },
   "2887": {
-   "snaps": 15,
-   "status": "waiting",
+   "snaps": 16,
+   "status": "nofill",
    "last": {
-    "t": "09:28:32",
-    "h": 31.75,
+    "t": "09:31:10",
+    "h": 31.9,
     "l": 31.05,
     "p": null
-   }
+   },
+   "mode": "rt",
+   "H": 31.9,
+   "L": 31.05,
+   "rangeAt": "09:31",
+   "note": "還沒漲破 09:30 的最高價"
   },
   "3481": {
-   "snaps": 15,
-   "status": "waiting",
+   "snaps": 16,
+   "status": "nofill",
    "last": {
-    "t": "09:28:32",
+    "t": "09:31:10",
     "h": 32.45,
     "l": 31.6,
-    "p": 32
-   }
+    "p": null
+   },
+   "mode": "rt",
+   "H": 32.45,
+   "L": 31.6,
+   "rangeAt": "09:31",
+   "note": "還沒漲破 09:30 的最高價"
   }
  },
- "updatedAt": "09:28:32"
+ "updatedAt": "09:31:10"
 }
