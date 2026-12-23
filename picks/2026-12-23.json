@@ -1,9 +1,10 @@
 {
  "date": "2026-12-23",
- "generatedAt": "2026-12-23T06:04:31.729Z",
+ "generatedAt": "2026-12-23T23:42:22.012Z",
  "shortBan": true,
  "us": {
-  "available": false
+  "available": true,
+  "predGap": -0.13
  },
  "picks": [
   {
@@ -26,7 +27,7 @@
     "valid": true,
     "rr": 1.6
    },
-   "estOpen": null,
+   "estOpen": 35.45,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.6%",
@@ -55,11 +56,11 @@
     "valid": true,
     "rr": 1.67
    },
-   "estOpen": null,
+   "estOpen": 42.7,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 3.6%",
-    "20 日均成交 30.2 億",
+    "20 日均成交 30.1 億",
     "近 5 日量增 1.8 倍"
    ],
    "atr": 1.52
@@ -84,7 +85,7 @@
     "valid": true,
     "rr": 1.62
    },
-   "estOpen": null,
+   "estOpen": 45.65,
    "reasons": [
     "多頭趨勢，月線向上",
     "每日波動 4.5%",
@@ -112,7 +113,7 @@
     "valid": true,
     "rr": 1.5
    },
-   "estOpen": null,
+   "estOpen": 31.4,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.0%",
@@ -140,10 +141,10 @@
     "valid": true,
     "rr": 1.92
    },
-   "estOpen": null,
+   "estOpen": 1445,
    "reasons": [
     "帶量突破 20 日高點",
-    "成交量為均量 4.2 倍",
+    "成交量為均量 4.0 倍",
     "RSI 62"
    ],
    "atr": 79.29
@@ -168,7 +169,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": null,
+   "estOpen": 396,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 3.1 倍",
@@ -196,7 +197,7 @@
     "valid": true,
     "rr": 1.95
    },
-   "estOpen": null,
+   "estOpen": 352,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
@@ -224,7 +225,7 @@
     "valid": true,
     "rr": 1.93
    },
-   "estOpen": null,
+   "estOpen": 64.7,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.1 個 ATR",
@@ -252,7 +253,7 @@
     "valid": true,
     "rr": 1.93
    },
-   "estOpen": null,
+   "estOpen": 200.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.5 個 ATR",
@@ -280,7 +281,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": null,
+   "estOpen": 811,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.1 個 ATR",
@@ -308,13 +309,41 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": null,
+   "estOpen": 80.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.0 個 ATR",
     "RSI 61"
    ],
    "atr": 6.21
+  },
+  {
+   "code": "9933",
+   "name": "中鼎",
+   "market": "上市",
+   "kind": "swing",
+   "cheap": true,
+   "plan": {
+    "id": "sw1",
+    "label": "做多・拉回買",
+    "side": "long",
+    "type": "swing",
+    "rec": "good",
+    "when": "拉回到 10 日線附近 56.80 不破時分批買進",
+    "entry": 56.8,
+    "stop": 52.2,
+    "t1": 65.8,
+    "t2": 70.4,
+    "valid": true,
+    "rr": 1.96
+   },
+   "estOpen": 58.9,
+   "reasons": [
+    "多頭趨勢中拉回",
+    "距 10 日線 +0.7 個 ATR",
+    "RSI 45"
+   ],
+   "atr": 3.3
   }
  ]
 }
