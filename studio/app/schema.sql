@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS projects (
   series TEXT NOT NULL,              -- 小玥小則 / XMOTO
   title TEXT NOT NULL,
   stage INTEGER NOT NULL DEFAULT 0,  -- 0 需求 1 企劃 2 分鏡 3 美術 4 配音 5 剪輯 6 品管 7 驗收 8 完成
-  status TEXT NOT NULL DEFAULT '待接單', -- 待接單 / 進行中 / 等你決定 / 暫停 / 完成 / 取消
+  status TEXT NOT NULL DEFAULT '待接單', -- 待接單 / 進行中 / 等你決定 / 暫停 / 完成 / 取消 / 已刪除（回收桶）
   request_json TEXT,                 -- 需求單內容
   credits TEXT,                      -- 花費摘要（文字）
   created_by TEXT,

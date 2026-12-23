@@ -363,6 +363,73 @@ export async function notifyPending(env) {
   return { sent, items: rows.length, errors };
 }
 
+// ---------- 專案操作：停止、繼續、移到回收桶、還原、永久刪除 ----------
+export const TRASHED = "已刪除";
+export const ACTIONS = { stop: "停止", resume: "繼續", trash: "移到回收桶", restore: "還原", purge: "永久刪除" };
+
+// 停止或刪除時，還沒決定、或決定了但還沒開始做的事項一律作廢，避免之後又被拿去執行
+const voidOpen = (env, id, why, email, t) =>
+  env.DB.prepare(
+    "UPDATE events SET decision_note=CASE WHEN decision IS NULL THEN ? ELSE ?||'，原決定：'||decision END,decision='已作廢',decided_by=?,decided_at=?,handled=1 " +
+    "WHERE project_id=? AND needs_decision=1 AND (decision IS NULL OR (handled=0 AND decision<>'已作廢'))"
+  ).bind(why, why, email, t, id);
+
+async function purgeMedia(env, project) {
+  const keys = [];
+  let cursor;
+  do {
+    const r = await env.MEDIA.list({ prefix: `projects/${project.id}/`, cursor });
+    keys.push(...r.objects.map((o) => o.key));
+    cursor = r.truncated ? r.cursor : undefined;
+  } while (cursor);
+  try {
+    for (const a of JSON.parse(project.request_json || "{}").assets || []) if (UPLOAD_KEY.test(a?.key || "")) keys.push(a.key);
+  } catch {}
+  for (let i = 0; i < keys.length; i += 1000) await env.MEDIA.delete(keys.slice(i, i + 1000));
+  return keys.length;
+}
+
+export async function projectAction(env, id, action, email) {
+  const fail = (status, error) => ({ status, body: { error } });
+  if (!Object.hasOwn(ACTIONS, action)) return fail(400, "操作不正確");
+  const p = await env.DB.prepare("SELECT * FROM projects WHERE id=?").bind(id).first();
+  if (!p) return fail(404, "找不到專案");
+  const t = nowIso();
+  const log = (message, prev = null) =>
+    env.DB.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,options_json) VALUES (?,?,'老闆',?,'操作',?,?)").bind(id, t, p.stage, message, prev);
+  const setStatus = (st) => env.DB.prepare("UPDATE projects SET status=?,updated_at=? WHERE id=?").bind(st, t, id);
+  const inTrash = p.status === TRASHED;
+
+  if (action === "stop") {
+    if (inTrash || ["完成", "取消", "暫停"].includes(p.status)) return fail(409, `專案目前是「${p.status}」，不用停止`);
+    await env.DB.batch([voidOpen(env, id, "老闆停止專案", email, t), log("老闆停止專案"), setStatus("暫停")]);
+  } else if (action === "resume") {
+    if (p.status !== "暫停") return fail(409, "只有暫停中的專案可以繼續");
+    // 寫成一筆「老闆已決定」，總監的待辦和自動叫醒才看得到
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,options_json,needs_decision,decision,decided_by,decided_at,notified) VALUES (?,?,'老闆',?,'決定',?,?,1,'繼續製作',?,?,1)").bind(
+        id, t, p.stage, "老闆要繼續這個專案。停止時作廢的估價或確認要重新送給老闆，不可沿用舊的同意。", JSON.stringify(["繼續製作"]), email, t
+      ),
+      setStatus("等總監處理"),
+    ]);
+  } else if (action === "trash") {
+    if (inTrash) return fail(409, "已經在回收桶");
+    await env.DB.batch([voidOpen(env, id, "老闆刪除專案", email, t), log("老闆把專案移到回收桶", JSON.stringify([p.status])), setStatus(TRASHED)]);
+  } else if (action === "restore") {
+    if (!inTrash) return fail(409, "專案不在回收桶");
+    const ev = await env.DB.prepare("SELECT options_json FROM events WHERE project_id=? AND kind='操作' AND options_json IS NOT NULL ORDER BY id DESC LIMIT 1").bind(id).first();
+    const prev = parseList(ev?.options_json)[0];
+    // 完成、取消照舊；其他一律先回到暫停，老闆按「繼續」才會動工
+    await env.DB.batch([log("老闆從回收桶還原專案"), setStatus(["完成", "取消"].includes(prev) ? prev : "暫停")]);
+  } else {
+    if (!inTrash) return fail(409, "要先移到回收桶才能永久刪除");
+    const files = await purgeMedia(env, p); // 先刪檔案：中途失敗時專案還在回收桶，可以再按一次
+    await env.DB.batch([env.DB.prepare("DELETE FROM events WHERE project_id=?").bind(id), env.DB.prepare("DELETE FROM projects WHERE id=?").bind(id)]);
+    return { status: 200, body: { ok: true, files } };
+  }
+  return { status: 200, body: { ok: true } };
+}
+
 // ---------- 主程式 ----------
 export default {
   async scheduled(event, env, ctx) {
@@ -401,7 +468,7 @@ export default {
       if (p.startsWith("/media/") && request.method === "GET") return serveMedia(request, env, decodeURIComponent(p.slice(7)));
 
       if (p === "/api/overview" && request.method === "GET") {
-        const projects = (await env.DB.prepare("SELECT id,series,title,stage,status,credits,updated_at,json_extract(request_json,'$.type') AS type FROM projects ORDER BY updated_at DESC LIMIT 100").all()).results;
+        const projects = (await env.DB.prepare("SELECT id,series,title,stage,status,credits,updated_at,json_extract(request_json,'$.type') AS type FROM projects ORDER BY updated_at DESC LIMIT 300").all()).results;
         const pending = (
           await env.DB.prepare(
             "SELECT e.id,e.project_id,e.kind,e.message,e.at,p.title FROM events e JOIN projects p ON p.id=e.project_id WHERE e.needs_decision=1 AND e.decision IS NULL ORDER BY e.id"
@@ -415,6 +482,13 @@ export default {
         if (!project) return json({ error: "找不到專案" }, 404);
         const events = (await env.DB.prepare("SELECT * FROM events WHERE project_id=? ORDER BY id DESC LIMIT 200").bind(mProj[1]).all()).results;
         return json({ project, events, stages: STAGES });
+      }
+      const mAct = /^\/api\/projects\/([\w\-]+)\/action$/.exec(p);
+      if (mAct && request.method === "POST") {
+        if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "格式錯誤" }, 415);
+        const body = await request.json().catch(() => null);
+        const r = await projectAction(env, mAct[1], String(body?.action || ""), auth.email);
+        return json(r.body, r.status);
       }
       if (p === "/api/wake" && request.method === "POST") {
         // 老闆按「立即叫醒總監」：不用等每 5 分鐘的排程

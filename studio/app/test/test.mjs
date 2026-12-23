@@ -16,6 +16,11 @@ export function makeEnv(allowed = "boss@example.com,staff@example.com") {
   const store = new Map();
   const MEDIA = {
     put: async (k, v, o) => store.set(k, { data: Buffer.from(v), type: o?.httpMetadata?.contentType }),
+    list: async ({ prefix, cursor }) => {
+      const all = [...store.keys()].filter((k) => k.startsWith(prefix)).sort(), at = Number(cursor || 0); // 每頁 2 筆，測分頁
+      return { objects: all.slice(at, at + 2).map((key) => ({ key })), truncated: at + 2 < all.length, cursor: String(at + 2) };
+    },
+    delete: async (ks) => { for (const k of [].concat(ks)) store.delete(k); },
     head: async (k) => (store.has(k) ? { size: store.get(k).data.length } : null),
     get: async (k, opts = {}) => {
       const o = store.get(k);
@@ -337,6 +342,41 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     wdb.prepare("UPDATE wake_state SET fired_at='2000-01-01T00:00:00Z'").run();
     const wr = await call(wenv, "/api/wake", { method: "POST" });
     assert.equal(wr.data.ok, true); ok("App 的 /api/wake 按鈕可以叫醒");
+  }
+
+  // 停止、繼續、回收桶、還原、永久刪除
+  {
+    const { db: d, env: e } = makeEnv();
+    const t = new Date().toISOString();
+    const add = (id, st, rq = "{}") => d.prepare("INSERT INTO projects (id,series,title,stage,status,request_json,created_by,created_at,updated_at) VALUES (?,'XMOTO','專案',3,?,?,'boss@example.com',?,?)").run(id, st, rq, t, t);
+    const ev = (pid, dec, handled = 0) => Number(d.prepare("INSERT INTO events (project_id,at,actor,stage,kind,message,options_json,needs_decision,decision,decided_by,handled) VALUES (?,?,'n8n',3,'估價','m','[\"同意\"]',1,?,?,?)").run(pid, t, dec, dec && "boss@example.com", handled).lastInsertRowid);
+    const act = (id, action, o = {}) => call(e, `/api/projects/${id}/action`, { method: "POST", body: { action }, ...o });
+    const st = (id) => d.prepare("SELECT status FROM projects WHERE id=?").get(id)?.status;
+    const E = (id) => d.prepare("SELECT * FROM events WHERE id=?").get(id);
+    const upKey = "uploads/20261224/00000000-0000-0000-0000-000000000001.jpg";
+    add("a1", "等你決定", JSON.stringify({ assets: [{ key: upKey }, { key: "projects/b1/x.jpg" }] })); add("b1", "完成"); add("c1", "等你決定");
+    const open = ev("a1", null), agreed = ev("a1", "同意"), done = ev("a1", "同意", 1), other = ev("c1", null);
+    assert.equal((await act("a1", "stop", { email: null })).status, 401); assert.equal((await act("a1", "stop", { email: "hacker@example.com" })).status, 401); ok("沒登入或不在名單 → 不能操作專案");
+    assert.equal((await act("a1", "亂打")).status, 400); assert.equal((await act("a1", "constructor")).status, 400); assert.equal((await act("zz", "stop")).status, 404); ok("操作名稱錯誤、專案不存在 → 拒絕");
+    assert.equal((await act("a1", "purge")).status, 409); assert.equal(st("a1"), "等你決定"); ok("沒進回收桶 → 不能直接永久刪除");
+    assert.equal((await act("a1", "stop")).status, 200); assert.equal(st("a1"), "暫停"); ok("停止專案 → 狀態變暫停");
+    assert.equal(E(open).decision, "已作廢"); assert.equal(E(agreed).decision, "已作廢"); assert.match(E(agreed).decision_note, /原決定：同意/); assert.equal(E(done).decision, "同意"); assert.equal(E(other).decision, null);
+    ok("停止時：未決定、同意但未開始的作廢；已執行的紀錄和別的專案不動");
+    assert.equal((await call(e, "/api/overview")).data.pending.length, 1); ok("停止後不再出現在待你處理");
+    assert.equal((await act("a1", "stop")).status, 409); assert.equal((await act("b1", "stop")).status, 409); assert.equal((await act("b1", "resume")).status, 409); ok("重複停止、停止已完成的、繼續沒暫停的 → 拒絕");
+    let fired = 0; e.CLAUDE_FIRE_URL = "x"; e.CLAUDE_FIRE_TOKEN = "y"; e.FETCH = async () => { fired++; return new Response("{}"); };
+    await wakeDirector(e, new Date("2026-12-24T04:00:00Z")); assert.equal(fired, 0);
+    assert.equal((await act("a1", "resume")).status, 200); assert.equal(st("a1"), "等總監處理");
+    await wakeDirector(e, new Date("2026-12-24T04:05:00Z")); assert.equal(fired, 1); ok("停止後不叫醒總監；按繼續 → 進待辦並叫醒");
+    assert.equal((await act("a1", "trash")).status, 200); assert.equal(st("a1"), "已刪除");
+    await wakeDirector(e, new Date("2026-12-24T07:00:00Z")); assert.equal(fired, 1); ok("移到回收桶 → 待辦作廢，不再叫醒");
+    assert.equal((await act("a1", "restore")).status, 200); assert.equal(st("a1"), "暫停"); ok("未完成的專案還原 → 暫停，不會自己動工");
+    await act("b1", "trash"); await act("b1", "restore"); assert.equal(st("b1"), "完成"); ok("已完成的專案還原 → 仍是完成");
+    for (const k of ["projects/a1/1.mp4", "projects/a1/2.jpg", "projects/a1/3.jpg", "projects/a10/1.jpg", "projects/b1/x.jpg", upKey]) await e.MEDIA.put(k, "x");
+    await act("a1", "trash"); const pr = await act("a1", "purge"); assert.equal(pr.status, 200); assert.equal(pr.data.files, 4);
+    assert.equal(st("a1"), undefined); assert.equal(d.prepare("SELECT count(*) n FROM events WHERE project_id='a1'").get().n, 0);
+    assert.equal(await e.MEDIA.head("projects/a1/3.jpg"), null); assert.equal(await e.MEDIA.head(upKey), null); ok("永久刪除 → 專案、紀錄、圖片影片都清掉（含分頁）");
+    assert.ok(await e.MEDIA.head("projects/a10/1.jpg")); assert.ok(await e.MEDIA.head("projects/b1/x.jpg")); assert.equal(st("b1"), "完成"); ok("永久刪除不會動到其他專案的檔案");
   }
 
   console.log(`\n全部 ${n} 項通過`);

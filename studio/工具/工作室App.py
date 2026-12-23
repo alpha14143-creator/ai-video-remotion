@@ -188,6 +188,8 @@ def upload(b, pid: str, files: list[str]) -> list[str]:
 
 def cmd_report(b, a) -> dict:
     p = get_project(b, a.專案ID)
+    if p.get("status") == "已刪除":
+        raise SystemExit("老闆已把這個專案移到回收桶，不能再回報。這次沒有送出，請停止這個專案的工作。")
     if a.類型 not in KINDS:
         raise SystemExit(f"類型要是：{'、'.join(KINDS)}")
     st = stage_index(a.階段)
@@ -200,6 +202,10 @@ def cmd_report(b, a) -> dict:
     status = a.狀態 or ("等你決定" if need else ("完成" if stage == 8 else "進行中"))
     if p.get("status") == "完成" and not need and status in ("等待中", "進行中"):
         status, stage = "完成", 8  # 老闆已驗收通過，結案後的回報不要把狀態改回等待中
+    if p.get("status") == "暫停" and not a.狀態:
+        if need:
+            raise SystemExit("老闆已停止這個專案，不能送新的決定。等老闆在 App 按「繼續」再送。")
+        status = "暫停"  # 停止後才回來的進度只留紀錄，不把專案改回進行中
     if status not in STATUSES:
         raise SystemExit(f"狀態要是：{'、'.join(STATUSES)}")
     t = now_iso()
