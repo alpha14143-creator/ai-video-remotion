@@ -85,6 +85,8 @@ async function handle(req, env, ctx) {
     if (!authed(req, env.MAKE_KEY)) return json({ error: "unauthorized" }, 401);
     const body = await readJson(req);
     const res = await core.handleCommand(db, cfg, body?.userId, body?.text);
+    // Make 的集點分流已經避開 AI 客服，看不懂時要給提示，不能沒有回覆
+    if (!res.handled && body?.mustReply === "1") Object.assign(res, { handled: true, reply: core.HELP_TEXT });
     if (res.handled && body?.replyToken) res.lineBody = core.lineReplyBody(body.replyToken, res);
     flush();
     return json(res);

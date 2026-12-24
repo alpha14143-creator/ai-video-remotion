@@ -157,6 +157,9 @@ function couponImage(cfg, token) {
   return { original: `${cfg.publicBase}/c/${token}`, preview: `${cfg.publicBase}/c/${token}?p=1` };
 }
 
+export const HELP_TEXT =
+  "車牌格式看不懂，請再試一次。\n綁定車牌：綁定 ABC-1234\n取消綁定：取消綁定 ABC-1234\n查詢點數：查點數\n查詢優惠券：我的優惠券";
+
 // 組成 LINE 回覆 API 的完整內容，Make 直接轉送即可（一次最多 5 則訊息）
 export function lineReplyBody(replyToken, res) {
   const messages = [
