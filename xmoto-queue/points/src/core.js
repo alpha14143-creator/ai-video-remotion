@@ -157,6 +157,15 @@ function couponImage(cfg, token) {
   return { original: `${cfg.publicBase}/c/${token}`, preview: `${cfg.publicBase}/c/${token}?p=1` };
 }
 
+// 組成 LINE 回覆 API 的完整內容，Make 直接轉送即可（一次最多 5 則訊息）
+export function lineReplyBody(replyToken, res) {
+  const messages = [
+    { type: "text", text: res.reply },
+    ...(res.images || []).map((i) => ({ type: "image", originalContentUrl: i.original, previewImageUrl: i.preview })),
+  ];
+  return JSON.stringify({ replyToken, messages: messages.slice(0, 5) });
+}
+
 // ---------- 店內電腦回報洗車 ----------
 
 export async function recordWash(db, cfg, { plate, washedAt, eventKey, source }, now) {

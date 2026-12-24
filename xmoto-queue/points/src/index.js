@@ -26,6 +26,10 @@ const authed = (req, secret) => safeEqual(req.headers.get("x-api-key") || "", se
 async function readJson(req) {
   if ((Number(req.headers.get("content-length")) || 0) > 6_000_000) return null;
   try {
+    // Make 用表單格式送，客人文字裡的引號或換行才不會弄壞 JSON
+    if ((req.headers.get("content-type") || "").includes("application/x-www-form-urlencoded")) {
+      return Object.fromEntries(new URLSearchParams(await req.text()));
+    }
     return await req.json();
   } catch {
     return null;
@@ -81,6 +85,7 @@ async function handle(req, env, ctx) {
     if (!authed(req, env.MAKE_KEY)) return json({ error: "unauthorized" }, 401);
     const body = await readJson(req);
     const res = await core.handleCommand(db, cfg, body?.userId, body?.text);
+    if (res.handled && body?.replyToken) res.lineBody = core.lineReplyBody(body.replyToken, res);
     flush();
     return json(res);
   }
