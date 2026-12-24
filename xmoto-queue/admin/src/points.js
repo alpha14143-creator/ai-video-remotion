@@ -79,7 +79,7 @@ if(data.waitingRewards){box.append(el('div','sub','⚠️ 有 '+data.waitingRewa
 function drawMembers(){const box=$('members');box.replaceChildren();const q=norm($('q').value);
 const list=data.members.filter(m=>!q||norm(m.plates||'').includes(q));$('count').textContent='（'+data.members.length+'）';
 if(!list.length)box.append(el('div','sub',data.members.length?'找不到這個車牌':'還沒有人綁定'));
-for(const m of list){const r=el('div','row');const t=el('div','top');const name=(m.plates||'').split(',').filter(Boolean).join('、')||'（已解除綁定）';
+for(const m of list){const r=el('div','row');const t=el('div','top');const name=(m.plates||'').split(',').filter(Boolean).join('、')||'（目前沒有綁定車牌）';
 t.append(el('span','plate',name),el('span','pts',m.balance+' 點'));r.append(t,el('div','sub','加入：'+when(m.created_at)));
 const f=el('div','form');f.hidden=true;const n=el('input');n.inputMode='numeric';n.placeholder='點數';n.setAttribute('aria-label','點數');const note=el('input');note.placeholder='原因（例：機器沒辨識到）';note.maxLength=200;note.setAttribute('aria-label','原因');f.append(n,note);
 const send=(b,sign)=>{const v=Number(n.value.normalize('NFKC'));if(!Number.isInteger(v)||v<1||v>100){say('❌ 點數要填 1 到 100 的整數',true);n.focus();return;}
