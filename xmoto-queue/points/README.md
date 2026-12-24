@@ -1,4 +1,4 @@
-# Xmoto 車牌集點服務（測試版，尚未上線）
+# Xmoto 車牌集點服務（已部署到 points.xmotofy.com，尚未接 LINE）
 
 客人在 LINE 綁定車牌一次，之後每次洗車，店內電腦讀到車牌就自動加 1 點，
 系統用 LINE 通知目前點數；集滿 10 點自動傳一張洗車優惠券（QR Code 圖片）。
@@ -51,7 +51,7 @@ python tools\import_coupons.py 資料夾 --from 2026-12-01 --to 2026-12-31 --url
 
 ## 上線前要做（需俊錡同意）
 
-1. 建立 D1、R2，部署 Worker，設定機密：MAKE_KEY、STORE_KEY、ADMIN_KEY、LINE_TOKEN、ADMIN_LINE_USER_ID。
+1. （已完成）D1、R2、Worker、MAKE_KEY、STORE_KEY、ADMIN_KEY。還要設定機密 LINE_TOKEN、ADMIN_LINE_USER_ID。
 2. Make 分流加一條：文字送到 /api/line/command，handled=true 就回覆 reply（和 images），false 就走原本流程。
 3. 店內電腦接上車牌辨識後呼叫 /api/wash。
 4. 用自己的 LINE 帳號實測，再把 PUSH_ENABLED 改成 1。
