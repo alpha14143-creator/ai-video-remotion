@@ -3,45 +3,45 @@
  "picksDate": "2026-12-23",
  "stocks": {
   "2618": {
-   "snaps": 6,
+   "snaps": 7,
    "status": "waiting",
    "last": {
-    "t": "09:12:43",
+    "t": "09:14:37",
     "h": 46.65,
     "l": 46.1,
     "p": null
    }
   },
   "2880": {
-   "snaps": 6,
+   "snaps": 7,
    "status": "waiting",
    "last": {
-    "t": "09:12:43",
+    "t": "09:14:37",
     "h": 36.35,
     "l": 35.75,
     "p": null
    }
   },
   "2886": {
-   "snaps": 6,
+   "snaps": 7,
    "status": "waiting",
    "last": {
-    "t": "09:12:43",
+    "t": "09:14:37",
     "h": 42.85,
     "l": 42.15,
     "p": null
    }
   },
   "2887": {
-   "snaps": 6,
+   "snaps": 7,
    "status": "waiting",
    "last": {
-    "t": "09:12:43",
+    "t": "09:14:37",
     "h": 31.9,
     "l": 31.4,
-    "p": null
+    "p": 31.8
    }
   }
  },
- "updatedAt": "09:12:43"
+ "updatedAt": "09:14:37"
 }
