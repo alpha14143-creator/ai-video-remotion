@@ -1,0 +1,28 @@
+# Xmoto 車牌集點服務（尚未部署；部署前要先建立 D1 資料庫與 R2 bucket，並由俊錡同意）
+name = "xmoto-points"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "xmoto-points"
+database_id = "REPLACE_AFTER_CREATE"
+
+# 優惠券圖片放在不公開的 bucket，只能透過已發券的隨機網址讀取
+[[r2_buckets]]
+binding = "COUPONS"
+bucket_name = "xmoto-points-coupons"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+POINTS_PER_REWARD = "10"
+MIN_GAP_MINUTES = "60"
+MAX_PLATES_PER_USER = "3"
+LOW_STOCK = "3"
+PUBLIC_BASE = ""
+# "1" 才會真的傳 LINE 訊息；其他值只記錄在 outbox
+PUSH_ENABLED = "0"
+# 機密（用 wrangler secret put 設定，不寫在這裡）：MAKE_KEY、STORE_KEY、ADMIN_KEY、LINE_TOKEN、ADMIN_LINE_USER_ID
