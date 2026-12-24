@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-23T23:44:43.068Z",
+ "generatedAt": "2026-12-24T03:24:56.323Z",
  "window": 40,
  "account": {
   "START": "2026-12-11",
@@ -32,11 +32,11 @@
    "n": 9,
    "fillRate": 26,
    "winRate": 55.6,
-   "avgWinR": 1.35,
+   "avgWinR": 1.39,
    "avgLossR": -0.91,
-   "expR": 0.343,
-   "expRet": 0.236,
-   "pf": 1.84
+   "expR": 0.364,
+   "expRet": 0.262,
+   "pf": 1.9
   },
   "swing": {
    "signals": 28,
@@ -54,11 +54,11 @@
    "n": 44,
    "R": -1.28
   },
-  "totalR": 1.71
+  "totalR": 1.9
  },
  "backtest": {
-  "daytradeExpR": 0.067,
-  "daytradeWin": 50,
+  "daytradeExpR": 0.098,
+  "daytradeWin": 51.9,
   "swingExpR": 0.142,
   "swingWin": 47.2
  },
@@ -125,8 +125,8 @@
      "t1": 31.05,
      "t2": 30.4,
      "status": "filled",
-     "R": 0.82,
-     "ret": 1.03,
+     "R": 1.01,
+     "ret": 1.27,
      "reason": "t1",
      "hold": null,
      "fill": 31.65,
@@ -136,7 +136,7 @@
        "w": 0.5
       },
       {
-       "px": 31.45,
+       "px": 31.3,
        "w": 0.5
       }
      ],

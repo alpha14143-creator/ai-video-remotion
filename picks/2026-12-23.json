@@ -1,12 +1,40 @@
 {
  "date": "2026-12-23",
- "generatedAt": "2026-12-23T23:42:22.012Z",
+ "generatedAt": "2026-12-24T03:16:51.505Z",
  "shortBan": true,
  "us": {
   "available": true,
-  "predGap": -0.13
+  "predGap": 0.66
  },
  "picks": [
+  {
+   "code": "2618",
+   "name": "長榮航",
+   "market": "上市",
+   "kind": "daytrade",
+   "cheap": false,
+   "plan": {
+    "id": "dt2",
+    "label": "做多・回測支撐",
+    "side": "long",
+    "when": "拉回到 45.25（支撐位）附近止跌、出現紅 K 時買進",
+    "entry": 45.25,
+    "stop": 44.6,
+    "t1": 46.3,
+    "t2": 47.3,
+    "type": "daytrade",
+    "rec": "good",
+    "valid": true,
+    "rr": 1.62
+   },
+   "estOpen": 45.9,
+   "reasons": [
+    "多頭趨勢，月線向上",
+    "每日波動 4.5%",
+    "20 日均成交 21.8 億"
+   ],
+   "atr": 2.07
+  },
   {
    "code": "2880",
    "name": "華南金",
@@ -27,7 +55,7 @@
     "valid": true,
     "rr": 1.6
    },
-   "estOpen": 35.45,
+   "estOpen": 35.55,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.6%",
@@ -56,7 +84,7 @@
     "valid": true,
     "rr": 1.67
    },
-   "estOpen": 42.7,
+   "estOpen": 42.8,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 3.6%",
@@ -64,34 +92,6 @@
     "近 5 日量增 1.8 倍"
    ],
    "atr": 1.52
-  },
-  {
-   "code": "2618",
-   "name": "長榮航",
-   "market": "上市",
-   "kind": "daytrade",
-   "cheap": false,
-   "plan": {
-    "id": "dt2",
-    "label": "做多・回測支撐",
-    "side": "long",
-    "when": "拉回到 45.25（支撐位）附近止跌、出現紅 K 時買進",
-    "entry": 45.25,
-    "stop": 44.6,
-    "t1": 46.3,
-    "t2": 47.3,
-    "type": "daytrade",
-    "rec": "good",
-    "valid": true,
-    "rr": 1.62
-   },
-   "estOpen": 45.65,
-   "reasons": [
-    "多頭趨勢，月線向上",
-    "每日波動 4.5%",
-    "20 日均成交 21.8 億"
-   ],
-   "atr": 2.07
   },
   {
    "code": "2887",
@@ -113,7 +113,7 @@
     "valid": true,
     "rr": 1.5
    },
-   "estOpen": 31.4,
+   "estOpen": 31.6,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.0%",
@@ -141,7 +141,7 @@
     "valid": true,
     "rr": 1.92
    },
-   "estOpen": 1445,
+   "estOpen": 1450,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 4.0 倍",
@@ -169,7 +169,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": 396,
+   "estOpen": 397,
    "reasons": [
     "帶量突破 20 日高點",
     "成交量為均量 3.1 倍",
@@ -197,7 +197,7 @@
     "valid": true,
     "rr": 1.95
    },
-   "estOpen": 352,
+   "estOpen": 355.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.3 個 ATR",
@@ -225,7 +225,7 @@
     "valid": true,
     "rr": 1.93
    },
-   "estOpen": 64.7,
+   "estOpen": 65.1,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.1 個 ATR",
@@ -253,7 +253,7 @@
     "valid": true,
     "rr": 1.93
    },
-   "estOpen": 200.5,
+   "estOpen": 201.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.5 個 ATR",
@@ -281,7 +281,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": 811,
+   "estOpen": 815,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.1 個 ATR",
@@ -309,7 +309,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": 80.5,
+   "estOpen": 81,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.0 個 ATR",
@@ -337,7 +337,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": 58.9,
+   "estOpen": 59.3,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.7 個 ATR",
