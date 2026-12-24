@@ -1,9 +1,10 @@
 {
  "date": "2026-12-24",
- "generatedAt": "2026-12-24T06:10:03.664Z",
+ "generatedAt": "2026-12-24T23:41:15.768Z",
  "shortBan": true,
  "us": {
-  "available": false
+  "available": true,
+  "predGap": 0.29
  },
  "picks": [
   {
@@ -26,7 +27,7 @@
     "valid": true,
     "rr": 1.4
    },
-   "estOpen": null,
+   "estOpen": 42.75,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 3.6%",
@@ -55,7 +56,7 @@
     "valid": true,
     "rr": 1.5
    },
-   "estOpen": null,
+   "estOpen": 56.5,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.3%",
@@ -84,7 +85,7 @@
     "valid": true,
     "rr": 1.6
    },
-   "estOpen": null,
+   "estOpen": 36.7,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 4.4%",
@@ -113,7 +114,7 @@
     "valid": true,
     "rr": 1.45
    },
-   "estOpen": null,
+   "estOpen": 32.7,
    "reasons": [
     "空頭趨勢，月線向下",
     "每日波動 5.1%",
@@ -141,7 +142,7 @@
     "valid": true,
     "rr": 1.67
    },
-   "estOpen": null,
+   "estOpen": 45.7,
    "reasons": [
     "多頭趨勢，月線向上",
     "每日波動 4.4%",
@@ -169,10 +170,10 @@
     "valid": true,
     "rr": 1.95
    },
-   "estOpen": null,
+   "estOpen": 235.5,
    "reasons": [
     "帶量突破 20 日高點",
-    "成交量為均量 4.4 倍",
+    "成交量為均量 4.3 倍",
     "RSI 77"
    ],
    "atr": 10.89
@@ -197,7 +198,7 @@
     "valid": true,
     "rr": 1.93
    },
-   "estOpen": null,
+   "estOpen": 278,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.4 個 ATR",
@@ -225,7 +226,7 @@
     "valid": true,
     "rr": 1.93
    },
-   "estOpen": null,
+   "estOpen": 71.3,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.4 個 ATR",
@@ -253,7 +254,7 @@
     "valid": true,
     "rr": 1.95
    },
-   "estOpen": null,
+   "estOpen": 500,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.2 個 ATR",
@@ -281,7 +282,7 @@
     "valid": true,
     "rr": 1.96
    },
-   "estOpen": null,
+   "estOpen": 3685,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.5 個 ATR",
@@ -309,7 +310,7 @@
     "valid": true,
     "rr": 1.97
    },
-   "estOpen": null,
+   "estOpen": 80.9,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.0 個 ATR",
@@ -337,7 +338,7 @@
     "valid": true,
     "rr": 1.93
    },
-   "estOpen": null,
+   "estOpen": 94.4,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 +0.0 個 ATR",
@@ -365,7 +366,7 @@
     "valid": true,
     "rr": 1.98
    },
-   "estOpen": null,
+   "estOpen": 40.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.1 個 ATR",
@@ -393,7 +394,7 @@
     "valid": true,
     "rr": 1.94
    },
-   "estOpen": null,
+   "estOpen": 86.5,
    "reasons": [
     "多頭趨勢中拉回",
     "距 10 日線 -0.2 個 ATR",
@@ -402,8 +403,8 @@
    "atr": 9.33
   },
   {
-   "code": "9933",
-   "name": "中鼎",
+   "code": "6614",
+   "name": "資拓宏宇",
    "market": "上市",
    "kind": "swing",
    "cheap": true,
@@ -413,21 +414,21 @@
     "side": "long",
     "type": "swing",
     "rec": "good",
-    "when": "拉回到 10 日線附近 56.40 不破時分批買進",
-    "entry": 56.4,
-    "stop": 51.8,
-    "t1": 65.4,
-    "t2": 69.9,
+    "when": "拉回到 10 日線附近 75.30 不破時分批買進",
+    "entry": 75.3,
+    "stop": 69.2,
+    "t1": 87.3,
+    "t2": 93.3,
     "valid": true,
-    "rr": 1.96
+    "rr": 1.97
    },
-   "estOpen": null,
+   "estOpen": 81.3,
    "reasons": [
     "多頭趨勢中拉回",
-    "距 10 日線 +0.6 個 ATR",
-    "RSI 44"
+    "距 10 日線 +0.9 個 ATR",
+    "RSI 68"
    ],
-   "atr": 3.18
+   "atr": 6.93
   }
  ]
 }
