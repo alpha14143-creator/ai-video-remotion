@@ -1,6 +1,8 @@
 // Xmoto 店長後台：Cloudflare Access（Email 驗證碼）登入後，切換網頁公告（暫停服務／一般公告／恢復正常）
 // 安全：每個請求都驗證 Access 簽發的 JWT（簽章、AUD、有效期限、Email 白名單），沒設定就一律拒絕（fail closed）
 
+import { handlePoints, POINTS_PAGE } from "./points.js";
+
 const NOTICE_KEY = "notice.json";
 const STATUS_KEY = "status.json";
 const PUBLIC_URL = "https://xmotofy.com/";
@@ -95,6 +97,11 @@ export default {
         httpMetadata: { contentType: "application/json; charset=utf-8", cacheControl: "no-store, max-age=0" } });
       return json({ ok: true, notice });
     }
+    if (url.pathname.startsWith("/api/points/")) return handlePoints(request, env, url, json);
+    if (url.pathname === "/points" && request.method === "GET") {
+      return new Response(POINTS_PAGE, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });
+    }
     if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") {
       return new Response(PAGE.replace("__MSG__", "").replace("__EMAIL__", auth.email), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
@@ -133,6 +140,7 @@ textarea{min-height:80px;resize:vertical}.go{width:100%;min-height:54px;margin-t
 <label for="until">預計恢復時間（可不填）</label><input id="until" maxlength="40" placeholder="例：預計 15:00 恢復"></div>
 <button type="button" class="go" id="go" disabled>選擇上方狀態後送出</button>
 <p class="msg" id="msg" role="status"></p></div>
+<div class="card"><h2>車牌集點</h2><a href="/points">會員點數、補點、綁定申請、優惠券庫存 →</a></div>
 <p><a href="${PUBLIC_URL}" target="_blank" rel="noopener">開啟客人看到的網頁 ↗</a></p>
 </div></main><script>
 {

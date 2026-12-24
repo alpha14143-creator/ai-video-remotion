@@ -113,6 +113,19 @@ test("車牌被別人綁過：要店家核准才轉移", async () => {
   assert.equal(await core.balanceOf(db, U1), 1);
 });
 
+test("車牌綁定申請：店家不核准，原本的綁定不變，之後可以重新申請", async () => {
+  const db = makeDb();
+  await core.handleCommand(db, cfg, U1, "綁定 ABC-1234", t());
+  await core.handleCommand(db, cfg, U2, "綁定 ABC-1234", t(1));
+  const id = db.raw.prepare("SELECT id FROM vehicles WHERE status='pending'").get().id;
+  assert.ok((await core.rejectVehicle(db, id, t(2))).ok);
+  assert.equal((await core.rejectVehicle(db, id, t(3))).error, "not_pending");
+  assert.match(outbox(db, U2).at(-1)[0].text, /未通過/);
+  await wash(db, "ABC1234", 5);
+  assert.equal(await core.balanceOf(db, U1), 1);
+  assert.match((await core.handleCommand(db, cfg, U2, "綁定 ABC-1234", t(6))).reply, /其他帳號綁定/);
+});
+
 test("一個帳號最多 3 台車", async () => {
   const db = makeDb();
   for (const p of ["AAA1111", "BBB2222", "CCC3333"]) {

@@ -108,6 +108,7 @@ async function handle(req, env, ctx) {
     let res;
     if (action === "adjust") res = await core.adjustPoints(db, cfg, body.userId, Number(body.delta), body.note);
     else if (action === "approve") res = await core.approveVehicle(db, Number(body.vehicleId));
+    else if (action === "reject") res = await core.rejectVehicle(db, Number(body.vehicleId));
     else if (action === "fulfill") res = await core.fulfillWaiting(db, cfg);
     else if (action === "flush") res = await core.deliverOutbox(db, lineSender(env));
     else if (action === "coupon") {

@@ -9,6 +9,11 @@ routes = [{ pattern = "admin.xmotofy.com", custom_domain = true }]
 binding = "BUCKET"
 bucket_name = "xmoto-queue"
 
+# 車牌集點服務；金鑰 POINTS_ADMIN_KEY 設為 Worker 機密
+[[services]]
+binding = "POINTS"
+service = "xmoto-points"
+
 [vars]
 # Cloudflare Access（Email 驗證碼登入）設定好後填入；沒填之前後台一律拒絕寫入
 TEAM_DOMAIN = "still-boat-3706.cloudflareaccess.com"

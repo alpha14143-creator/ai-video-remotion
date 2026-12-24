@@ -361,6 +361,14 @@ export async function approveVehicle(db, vehicleId, now) {
   return { ok: true };
 }
 
+export async function rejectVehicle(db, vehicleId, now) {
+  const v = await one(db, "SELECT id, plate, line_user_id, status FROM vehicles WHERE id = ?", vehicleId);
+  if (!v || v.status !== "pending") return { ok: false, error: "not_pending" };
+  await run(db, "UPDATE vehicles SET status = 'removed', updated_at = ? WHERE id = ?", isoNow(now), v.id);
+  await queueMessage(db, v.line_user_id, [{ type: "text", text: `${displayPlate(v.plate)} 的綁定申請未通過，如有疑問請聯絡店家。` }], now);
+  return { ok: true };
+}
+
 export async function overview(db, now) {
   const today = taipeiDate(now);
   const members = await all(
