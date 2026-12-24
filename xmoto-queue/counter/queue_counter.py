@@ -210,6 +210,7 @@ class Counter:
             self.machines.append({
                 "name": m.get("name", f"機器{i + 1}"),
                 "zone": np.array(m["zone"], dtype=np.float32),
+                "change_zone": np.array(m.get("change_zone", m["zone"]), dtype=np.float32),
                 "refs": [img for img in (cv2.imread(r) for r in refs) if img is not None],
                 "ref_paths": refs,
                 "threshold": float(m.get("change_threshold", 0.15)),
@@ -240,11 +241,32 @@ class Counter:
             return None
         size = (640, 360)
         mask = np.zeros(size[::-1], np.uint8)
-        cv2.fillPoly(mask, [(m["zone"] * size).astype(np.int32)], 255)
+        cv2.fillPoly(mask, [(m["change_zone"] * size).astype(np.int32)], 255)
         cur = self._prep(frame, size)
+        # Estimate camera movement from fixed surroundings, excluding the wash bay.
+        background = cv2.bitwise_not(cv2.dilate(mask, np.ones((25, 25), np.uint8)))
+        background[:35] = 0  # camera timestamp
+        background[-35:] = 0
+        points = cv2.goodFeaturesToTrack(cur, 200, 0.015, 9, mask=background)
         scores = []
         for ref in m["refs"]:
-            diff = cv2.absdiff(cur, self._prep(ref, size))
+            baseline = self._prep(ref, size)
+            if points is not None and len(points) >= 16:
+                target, ok, _ = cv2.calcOpticalFlowPyrLK(cur, baseline, points, None)
+                if target is not None and np.count_nonzero(ok) >= 16:
+                    src = target[ok.ravel() == 1].reshape(-1, 2)
+                    dst = points[ok.ravel() == 1].reshape(-1, 2)
+                    transform, inliers = cv2.estimateAffinePartial2D(src, dst, ransacReprojThreshold=2)
+                    if transform is not None and inliers is not None:
+                        fixed = dst[inliers.ravel() == 1]
+                        if (len(fixed) >= max(16, len(dst) * 0.5)
+                                and np.ptp(fixed[:, 0]) > size[0] * 0.35
+                                and np.ptp(fixed[:, 1]) > size[1] * 0.3
+                                and abs(transform[0, 0] - 1) < 0.08
+                                and abs(transform[1, 0]) < 0.08
+                                and max(abs(transform[:, 2])) < 45):
+                            baseline = cv2.warpAffine(baseline, transform, size, borderMode=cv2.BORDER_REPLICATE)
+            diff = cv2.absdiff(cur, baseline)
             changed = (diff > 35) & (mask > 0)
             scores.append(changed.sum() / max(1, (mask > 0).sum()))
         return float(min(scores))
@@ -300,6 +322,36 @@ class Counter:
 
 
 # ---------------------------------------------------------------- parked filter
+def mark_departures(previous, current, width, height):
+    """Match nearby bikes in two consecutive outdoor images; ramp is at lower right."""
+    def position(d):
+        x, y = d["anchor"]
+        return np.array([x / width, y / height])
+
+    def area(d):
+        x1, y1, x2, y2 = d["box"]
+        return max(1, (x2 - x1) * (y2 - y1))
+
+    pairs = []
+    for i, before in enumerate(previous):
+        for j, after in enumerate(current):
+            distance = float(np.linalg.norm(position(before) - position(after)))
+            ratio = area(after) / area(before)
+            if distance < 0.22 and 0.5 < ratio < 2:
+                pairs.append((distance + 0.06 * abs(np.log(ratio)), i, j))
+    for cost, i, j in pairs:
+        if any((k == i or l == j) and (k, l) != (i, j) and c < cost + 0.025
+               for c, k, l in pairs):
+            continue
+        x, y = position(previous[i])
+        nx, ny = position(current[j])
+        # Signed distance proxy from the slanted edge of the metal ramp.
+        start = x + 0.34 * y
+        end = nx + 0.34 * ny
+        if y >= 0.46 and start >= 0.96 and start - end >= 0.032:
+            current[j]["from_wash_exit"] = True
+
+
 class ParkedFilter:
     """太久沒動的機車不算等待。
 
@@ -372,6 +424,8 @@ class ParkedFilter:
             else:
                 t = {"box": b, "first": now, "last": now, "washed": tag_new_as_washed}
                 self.tracks.append(t)
+            if dets[i].get("from_wash_exit"):
+                t["washed"] = True
             stay = now - t["first"]
             dets[i]["stay_min"] = stay / 60
             dets[i]["parked"] = stay >= self.limit
