@@ -368,9 +368,15 @@ class ParkedFilter:
         self.limit = float(pf.get("parked_after_minutes", 30)) * 60
         self.grace = float(pf.get("grace_seconds", 180))
         self.iou_min = float(pf.get("match_iou", 0.4))
+        # 個別區域可用較短的時間，例如左側靠牆：剛到算等待，停滿 5 分鐘沒動就算停放
+        self.zones = [(np.array(z["zone"], dtype=np.float32), float(z["parked_after_minutes"]) * 60)
+                      for z in pf.get("zones", [])]
         self.state_file = Path(state_file)
         self.tracks: list[dict] = []
         self._load()
+
+    def _limit_for(self, anchor, w: int, h: int) -> float:
+        return min([self.limit] + [sec for zone, sec in self.zones if Counter._inside(zone, anchor, w, h)])
 
     @staticmethod
     def _iou(a, b) -> float:
@@ -428,7 +434,7 @@ class ParkedFilter:
                 t["washed"] = True
             stay = now - t["first"]
             dets[i]["stay_min"] = stay / 60
-            dets[i]["parked"] = stay >= self.limit
+            dets[i]["parked"] = stay >= self._limit_for(dets[i]["anchor"], w, h)
             dets[i]["washed"] = bool(t.get("washed"))
         self.tracks = [t for t in self.tracks if now - t["last"] <= self.grace]
         self._save()
