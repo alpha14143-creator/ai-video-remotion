@@ -1,6 +1,8 @@
 // 店長後台：車牌集點頁。瀏覽器只跟後台溝通，點數系統的金鑰留在 Worker 裡。
 const ACTIONS = {
   adjust: (b) => ({ userId: String(b.userId || ""), delta: Number(b.delta), note: String(b.note || "").slice(0, 200) }),
+  wash: (b) => ({ plate: String(b.plate || "").slice(0, 20), washedAt: String(b.washedAt || ""), eventKey: String(b.eventKey || "") }),
+  voidwash: (b) => ({ washId: Number(b.washId) }),
   approve: (b) => ({ vehicleId: Number(b.vehicleId) }),
   reject: (b) => ({ vehicleId: Number(b.vehicleId) }),
   fulfill: () => ({}),
@@ -29,6 +31,9 @@ const ERRORS = {
   bad_delta: "點數要填 1 到 100 的整數",
   no_member: "找不到這位會員",
   negative_balance: "扣除後會變成負數，請確認點數",
+  bad_plate: "車牌格式不對，請再確認一次",
+  bad_time: "洗車時間不對：不能是未來，也不能超過 31 天前",
+  no_wash: "這筆紀錄已經取消了",
   not_pending: "這筆申請已經處理過了",
 };
 
@@ -50,6 +55,9 @@ button.main{background:var(--amber);border-color:var(--amber);color:#15191b}butt
 <a href="/">← 回店長後台</a><h1>車牌集點</h1>
 <div id="msg" role="status" hidden></div>
 <div class="card" id="pendCard" hidden><h2>等你確認的綁定申請</h2><div id="pending"></div></div>
+<div class="card"><h2>登記洗車</h2><form id="washForm"><label class="sub" for="wp">車牌</label><input id="wp" placeholder="例：ABC-1234" autocapitalize="characters" autocomplete="off" maxlength="20" required>
+<label class="sub" for="wt" style="display:block;margin-top:10px">洗車時間</label><input id="wt" type="datetime-local" required>
+<div class="acts"><button class="main">登記</button></div></form><div class="sub" style="margin-top:10px">有綁定 LINE 的車會自動加 1 點；沒綁定的只留紀錄。</div></div>
 <div class="card"><h2>優惠券庫存</h2><div id="stock">讀取中…</div></div>
 <div class="card"><h2>會員 <span id="count"></span></h2><input id="q" type="search" placeholder="搜尋車牌" aria-label="搜尋車牌"><div id="members" style="margin-top:14px"></div></div>
 <div class="card"><h2>最近洗車紀錄</h2><div id="washes"></div></div>
@@ -63,7 +71,7 @@ const say=(t,bad)=>{$('msg').hidden=!t;$('msg').className=bad?'err':'';$('msg').
 async function api(path,body){const r=await fetch('/api/points/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
 let d={};try{d=await r.json();}catch{throw new Error('登入可能已過期，請重新整理頁面');}if(!r.ok)throw new Error(d.error||'發生錯誤');return d;}
 async function act(btn,path,body,done){const all=[...document.querySelectorAll('button')];all.forEach(b=>b.disabled=true);say('處理中…');
-try{const d=await api(path,body);await load();say('✅ '+(typeof done==='function'?done(d):done));}catch(e){all.forEach(b=>b.disabled=false);say('❌ '+e.message,true);}}
+try{const d=await api(path,body);await load();say('✅ '+(typeof done==='function'?done(d):done));}catch(e){say('❌ '+e.message,true);}finally{all.forEach(b=>b.disabled=false);}}
 const button=(text,cls,fn)=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',()=>fn(b));return b;};
 function drawPending(){const box=$('pending');box.replaceChildren();$('pendCard').hidden=!data.pending.length;
 for(const p of data.pending){const r=el('div','row');r.append(el('div','plate',p.plate),el('div','sub','這個車牌已被另一個帳號綁定　'+when(p.created_at)));
@@ -86,9 +94,14 @@ const send=(b,sign)=>{const v=Number(n.value.normalize('NFKC'));if(!Number.isInt
 if(confirm(name+' 要'+(sign>0?'加 ':'扣 ')+v+' 點，確定嗎？'))act(b,'adjust',{userId:m.line_user_id,delta:sign*v,note:note.value},d=>name+' 現在 '+d.balance+' 點');};
 const a=el('div','acts');a.hidden=true;a.append(button('加點','main',b=>send(b,1)),button('扣點','',b=>send(b,-1)));
 const o=el('div','acts');o.append(button('調整點數','',()=>{f.hidden=a.hidden=!f.hidden;if(!f.hidden)n.focus();}));r.append(o,f,a);box.append(r);}}
-function drawWashes(){const box=$('washes');box.replaceChildren();const st={counted:'已加 1 點',unbound:'沒有綁定',too_soon:'間隔太短，不重複加點'};
-if(!data.recentWashes.length)box.append(el('div','sub','還沒有洗車紀錄（車牌攝影機裝好後才會有）'));
-for(const w of data.recentWashes){const r=el('div','row');const t=el('div','top');t.append(el('span','plate',w.plate),el('span','sub',when(w.washed_at)));r.append(t,el('div','sub',st[w.status]||w.status));box.append(r);}}
+function drawWashes(){const box=$('washes');box.replaceChildren();const st={counted:'已加 1 點',unbound:'還沒綁定，沒有加點',too_soon:'間隔太短，不重複加點'};
+if(!data.recentWashes.length)box.append(el('div','sub','還沒有洗車紀錄'));
+for(const w of data.recentWashes){const r=el('div','row');const t=el('div','top');t.append(el('span','plate',w.plate),el('span','sub',when(w.washed_at)));r.append(t,el('div','sub',(w.status==='too_soon'?'':'第 '+w.visit+' 次來　')+(st[w.status]||w.status)));
+const a=el('div','acts');a.append(button('取消這筆','',b=>{if(confirm('取消 '+w.plate+' '+when(w.washed_at)+' 的紀錄？'+(w.status==='counted'?'會扣回 1 點。':'')))act(b,'voidwash',{washId:w.id},w.plate+' 的紀錄已取消');}));r.append(a);box.append(r);}}
+const nowLocal=()=>new Date(Date.now()+288e5).toISOString().slice(0,16);let key=crypto.randomUUID();$('wt').value=nowLocal();
+$('washForm').addEventListener('submit',e=>{e.preventDefault();const plate=$('wp').value;const at=$('wt').value;
+act(e.submitter,'wash',{plate,washedAt:at+':00+08:00',eventKey:'manual-'+key},d=>{key=crypto.randomUUID();$('wp').value='';$('wt').value=nowLocal();const p=norm(plate);
+return d.status==='counted'?p+' 已登記，加 1 點'+(d.issued.length||d.waiting?'，集滿 10 點了！':'，現在 '+d.balance+' 點'):d.status==='unbound'?p+' 已記錄，這台還沒綁定，沒有加點':d.status==='too_soon'?p+' 1 小時內已經記過，沒有重複加點':p+' 已經登記過了';});});
 async function load(){data=await api('overview');drawPending();drawStock();drawMembers();drawWashes();}
 $('q').addEventListener('input',()=>data&&drawMembers());
 load().catch(e=>{$('stock').textContent='';say('❌ 讀取失敗：'+e.message,true);});

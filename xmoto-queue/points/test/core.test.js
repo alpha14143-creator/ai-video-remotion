@@ -187,3 +187,27 @@ test("店家總覽", async () => {
   assert.equal(o.members[0].plates, "ABC1234");
   assert.equal(o.stock[0].n, 3);
 });
+
+test("手動登記：補登順序、時間檢查、取消", async () => {
+  const db = makeDb();
+  await core.handleCommand(db, cfg, U1, "綁定 ABC-1234", t());
+  const m = (plate, min, key = `m${plate}${min}`) => core.manualWash(db, cfg, { plate, washedAt: t(min), eventKey: key }, t(500));
+  assert.equal((await m("ABC-1234", 400)).status, "counted");
+  const early = await m("abc1234", 100);
+  assert.equal(early.status, "counted");
+  assert.equal((await m("ABC1234", 130)).status, "too_soon");
+  assert.equal((await m("ABC1234", 100, "mabc1234100")).status, "duplicate");
+  assert.equal(await core.balanceOf(db, U1), 2);
+  assert.equal((await m("XYZ-5678", 100)).status, "unbound");
+  assert.equal((await m("XYZ-5678", 110)).status, "too_soon");
+  assert.equal((await m("ABC1234", 600)).error, "bad_time");
+  assert.equal((await m("ABC1234", -40 * 24 * 60)).error, "bad_time");
+  assert.equal((await core.manualWash(db, cfg, { plate: "ABC1234", eventKey: "x" }, t())).error, "bad_time");
+  assert.equal((await m("王小明", 100)).error, "bad_plate");
+  const o = await core.overview(db, t(500));
+  assert.deepEqual(o.recentWashes.filter((w) => w.plate === "ABC1234" && w.status === "counted").map((w) => w.visit), [2, 1]);
+  assert.ok((await core.voidWash(db, early.washId, t(500))).ok);
+  assert.equal(await core.balanceOf(db, U1), 1);
+  assert.equal((await core.voidWash(db, early.washId, t(500))).error, "no_wash");
+  assert.equal((await m("ABC1234", 100, "again")).status, "counted"); // 取消後可以重新登記
+});

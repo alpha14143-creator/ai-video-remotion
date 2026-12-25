@@ -182,15 +182,10 @@ export async function recordWash(db, cfg, { plate, washedAt, eventKey, source },
   if (dup) return { ok: true, status: "duplicate", washId: dup.id };
 
   const owner = await one(db, "SELECT line_user_id FROM vehicles WHERE plate = ? AND status = 'active'", p);
-  let status = "unbound";
-  if (owner) {
-    const last = await one(
-      db,
-      "SELECT washed_at FROM washes WHERE plate = ? AND status = 'counted' ORDER BY washed_at DESC LIMIT 1",
-      p,
-    );
-    status = last && minutesBetween(last.washed_at, when) < cfg.minGapMinutes ? "too_soon" : "counted";
-  }
+  // 跟每一筆比，不只最後一筆：手動補登時順序不一定
+  let status = owner ? "counted" : "unbound";
+  const near = await all(db, "SELECT washed_at FROM washes WHERE plate = ? AND status = ?", p, status);
+  if (near.some((w) => minutesBetween(w.washed_at, when) < cfg.minGapMinutes)) status = "too_soon";
   const ins = await run(
     db,
     "INSERT OR IGNORE INTO washes (event_key, plate, washed_at, source, line_user_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -216,6 +211,26 @@ export async function recordWash(db, cfg, { plate, washedAt, eventKey, source },
   if (result.waiting) messages.push({ type: "text", text: "優惠券正在準備中，備妥後會自動傳給您。" });
   await queueMessage(db, userId, messages.slice(0, 5), now);
   return { ok: true, status, washId, balance: bal, issued: result.issued.map((c) => c.valid_to), waiting: result.waiting };
+}
+
+// 店長手動登記：時間不能是未來，也不能超過 31 天前
+export async function manualWash(db, cfg, { plate, washedAt, eventKey }, now) {
+  const age = (Date.parse(isoNow(now)) - Date.parse(washedAt || "")) / 60000;
+  if (!(age >= -5 && age <= 31 * 24 * 60)) return { ok: false, error: "bad_time" };
+  return recordWash(db, cfg, { plate, washedAt, eventKey, source: "manual" }, now);
+}
+
+// 記錯時取消一筆洗車；有加點的話一併扣回
+export async function voidWash(db, washId, now) {
+  const w = await one(db, "SELECT id, line_user_id, status FROM washes WHERE id = ?", washId);
+  if (!w || w.status === "void") return { ok: false, error: "no_wash" };
+  if (w.status === "counted" && (await balanceOf(db, w.line_user_id)) < 1) return { ok: false, error: "negative_balance" };
+  const u = await run(db, "UPDATE washes SET status = 'void' WHERE id = ? AND status = ?", w.id, w.status);
+  if (!u.meta?.changes) return { ok: false, error: "no_wash" };
+  if (w.status === "counted") {
+    await run(db, "INSERT INTO ledger (line_user_id, delta, reason, wash_id, note, created_at) VALUES (?, -1, 'void', ?, '取消洗車紀錄', ?)", w.line_user_id, w.id, isoNow(now));
+  }
+  return { ok: true };
 }
 
 function couponMessages(cfg, c) {
@@ -381,6 +396,8 @@ export async function overview(db, now) {
   const pending = await all(db, "SELECT id, plate, line_user_id, created_at FROM vehicles WHERE status = 'pending' ORDER BY id");
   const stock = await all(db, "SELECT valid_from, valid_to, status, COUNT(*) AS n FROM coupons GROUP BY valid_from, valid_to, status ORDER BY valid_from");
   const waiting = await one(db, "SELECT COUNT(*) AS n FROM rewards WHERE status = 'waiting'");
-  const washes = await all(db, "SELECT plate, washed_at, status FROM washes ORDER BY id DESC LIMIT 50");
+  const washes = await all(db, `SELECT id, plate, washed_at, status,
+            (SELECT COUNT(*) FROM washes x WHERE x.plate = w.plate AND x.status IN ('counted','unbound') AND x.washed_at <= w.washed_at) AS visit
+     FROM washes w WHERE status != 'void' ORDER BY washed_at DESC, id DESC LIMIT 50`);
   return { today, members, pending, stock, waitingRewards: Number(waiting?.n || 0), recentWashes: washes };
 }

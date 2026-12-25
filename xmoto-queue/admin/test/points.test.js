@@ -39,3 +39,14 @@ test("核准申請後車牌轉移", async () => {
   assert.equal((await (await call("/api/points/overview")).json()).members.find((m) => m.line_user_id === "U2").plates, "ABC1234");
   assert.equal((await call("/api/points/reject", { body: { vehicleId: o.pending[0].id } })).status, 400);
 });
+test("登記洗車、取消", async () => {
+  const at = new Date(Date.now() - 60000).toISOString();
+  const w = await (await call("/api/points/wash", { body: { plate: "abc-1234", washedAt: at, eventKey: "manual-1" } })).json();
+  assert.equal(w.status, "counted");
+  assert.equal(w.balance, 1);
+  assert.equal((await call("/api/points/voidwash", { body: { washId: w.washId } })).status, 200);
+  assert.equal(await s.core.balanceOf(s.DB, "U2"), 0);
+  const bad = await call("/api/points/wash", { body: { plate: "12", washedAt: at, eventKey: "manual-2" } });
+  assert.equal(bad.status, 400);
+  assert.match((await bad.json()).error, /車牌格式/);
+});
